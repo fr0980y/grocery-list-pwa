@@ -112,12 +112,18 @@ interface StoreItemAssociation {
 }
 ```
 
+Conceptual Dexie table declaration:
+
+```text
+storeItemAssociations: 'id, branchId, itemId, &[branchId+itemId], [branchId+areaId]'
+```
+
 Indexes:
 
 - `id` primary
 - `branchId`
 - `itemId`
-- `branchId_itemId` compound unique `[branchId+itemId]`
+- `&[branchId+itemId]` compound unique index, preventing duplicate associations for the same branch/item pair
 - `[branchId+areaId]`
 
 `areaId` is a forward-compatible reference to a future shared, predefined area definition with a stable ID. Milestone 1 creates no Area entity and no Unassigned record, and provides no custom-area CRUD. `areaId: null` means presentation-only Unassigned grouping, not an area definition.
