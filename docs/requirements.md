@@ -2,7 +2,37 @@
 
 **Document status:** Initial draft for review  
 **Project:** Grocery List PWA  
-**Scope:** Minimum Viable Product (MVP)
+**Scope:** Product requirements, reconciled with implementation milestones
+
+## Implementation Status
+
+The repository is currently a Next.js App Router scaffold:
+
+- Implemented: static-export Next.js scaffold, React 19, TypeScript, and Tailwind CSS.
+- Not implemented: Dexie.js or IndexedDB, grocery data models, shopping UI, tests, PWA shell, service worker, offline launch, and synchronization.
+- Current milestone: Milestone 1 establishes the local data foundation and the smallest shopping-list operations described below.
+
+This section and the milestones define what is approved for implementation planning. Future behavior elsewhere in this document remains product direction, not evidence that a feature exists today.
+
+## Milestone 1 Scope
+
+Milestone 1 is limited to local persistence and core shopping-list behavior:
+
+1. Dexie.js/IndexedDB initialization and a schema-version/migration foundation.
+2. Stable surrogate IDs and local records for one Store, one StoreBranch, one GroceryItem, one StoreItemAssociation, and one active ShoppingList. The active list is unique per StoreBranch.
+3. Shopping-list add, remove, check, and uncheck operations.
+4. Decimal quantities represented separately from units.
+5. Copy of the GroceryItem default quantity and unit into a new list entry. The entry values are independent and editable.
+6. A ShoppingList-scoped `nextPurchasedSequence` initialized to `1`. An unpurchased-to-purchased transition assigns the counter, sets purchased metadata, and increments the counter atomically in one Dexie transaction. Repeated checks of an already-purchased entry do not allocate a sequence.
+7. Uncheck clears `purchasedSequence` and `purchasedAt` without decrementing the counter. Recheck assigns the next sequence.
+8. Edit, remove, and regenerate-list operations preserve the purchased sequence counter unless a genuinely new ShoppingList identity replaces the list.
+9. One-to-one location and regular designation concepts on StoreItemAssociation. Predefined area definitions belong in future implementation planning; Milestone 1 does not add custom-area CRUD or route learning.
+10. An unassigned item has `areaId: null` and is a presentation-only state. Milestone 1 does not create a separate Unassigned area record.
+11. Offline data operations after initial online loading: disconnect, read/write, reconnect, reload, and verify persisted state. Offline application launch/reload is not part of Milestone 1.
+
+### Milestone 1 Boundary
+
+Milestone 1 does **not** implement full catalog or store management, regular-item workflows, custom area management, the full shopping UI, location prompts, route learning, PWA installability, CSP or security headers, synchronization/export, a backend, or a service worker.
 
 ## 1. Product Overview
 
@@ -52,7 +82,7 @@ Two branches belonging to the same retailer may have completely different layout
 
 ### 3.3 Store Area
 
-A store area represents a department, aisle, counter, or other identifiable shopping area within a physical store branch.
+A store area represents a department, aisle, counter, or other identifiable shopping area. Area definitions are shared, predefined definitions with stable IDs, not branch-specific records created by users.
 
 Examples include:
 
@@ -64,7 +94,9 @@ Examples include:
 - Aisle 5
 - Aisle 12
 
-Store areas are managed independently for each physical branch. Users can create, rename, remove, and reorder them to reflect the store's physical layout and their preferred shopping route.
+Item assignment to an area belongs to the StoreItemAssociation for a physical branch. Custom area creation, renaming, deletion, and branch-local area management are outside the MVP.
+
+For Milestone 1, a location reference may be represented by `areaId` on the association. `areaId: null` represents presentation-only Unassigned grouping, not a separate area definition or record. Shared, predefined stable-ID area definitions and future shopping-route behavior remain future implementation scope. Milestone 1 must not create an Unassigned area record or learn routes.
 
 ### 3.4 Grocery Item
 
@@ -111,6 +143,10 @@ Shopping-list information includes:
 
 Shopping-list quantities are independent of global default quantities.
 
+When a shopping-list entry is created, it copies the grocery item's default quantity and unit. The entry quantity and unit are then independent values that can be edited without changing the item defaults.
+
+The active shopping list has a persistent `nextPurchasedSequence` counter, starting at `1`. A purchase transition assigns the current counter value and increments the counter in the same transaction. The sequence belongs to the ShoppingList, not to the item, area, branch, or application. Repeated purchase actions on an already-purchased entry preserve its sequence. Unchecking clears both purchased metadata fields but does not decrement the counter; a later recheck receives the next sequence.
+
 ## 4. Shopping List Creation and Management
 
 ### 4.1 Create an Empty List
@@ -139,7 +175,7 @@ Each physical store branch maintains its own persistent active list.
 
 Switching between branches must not affect the other branches' lists.
 
-The application supports one active list per branch in the MVP. Multiple named lists, archived lists, and shopping sessions are outside the initial scope.
+The application supports one active list per branch in the MVP. The local database must enforce the branch uniqueness invariant, and creating or retrieving a list must not silently create a second list. Multiple named lists, archived lists, and shopping sessions are outside the initial scope.
 
 ## 5. Adding Grocery Items
 
@@ -221,22 +257,13 @@ Users should be able to:
 - Add, edit, and remove stores.
 - Add, edit, and remove physical branches.
 - View branches belonging to each store.
-- Manage each branch's store areas.
 - Manage grocery items associated with each branch.
 
 ### 7.1 Store Area Management
 
-Users should be able to:
+Custom area management is deferred. The future implementation will use shared, predefined store-area definitions with stable IDs. It may allow users to assign or remove a predefined area through the branch-specific StoreItemAssociation.
 
-- Create departments, aisles, counters, and other store areas.
-- Rename existing areas.
-- Remove areas.
-- Reorder areas to match their preferred shopping route.
-- Assign grocery items to areas.
-
-Store areas must support both numbered aisles and named departments or locations.
-
-The application must not assume every store area is a numbered aisle.
+Future area behavior must support both numbered aisles and named departments or locations without assuming every area is a numbered aisle. Custom area creation, renaming, deletion, and branch-specific area-definition management are not MVP requirements.
 
 ### 7.2 Multiple Branches
 
@@ -309,7 +336,7 @@ When a user checks off an item without an assigned store area, the application s
 
 **Where did you find this item?**
 
-The user should be able to select an existing store area or create a new one.
+The user should be able to select an existing predefined store area.
 
 Saving this information updates the store-item association for that physical branch.
 
@@ -379,17 +406,15 @@ Switching branches should be readily accessible.
 
 ## 12. Offline Operation and Local Data
 
-The application must be installable as a Progressive Web App.
+Milestone 1 requires local persistence and offline data operations after the application and browser origin have been loaded online:
 
-The MVP must support:
+- Disconnect the browser/device network.
+- View and write data using IndexedDB/Dexie.
+- Add, edit, remove, check, and uncheck shopping-list entries while disconnected.
+- Reconnect and reload the app normally.
+- Verify that the persisted state matches the disconnected operations.
 
-- Installation on compatible mobile devices.
-- Launching from the device's home screen.
-- Offline application launch after the application has been loaded and cached.
-- Viewing shopping lists without an internet connection.
-- Adding, editing, and removing items offline.
-- Checking and unchecking shopping-list items offline.
-- Saving changes locally without requiring a network connection.
+Offline launch/reload is **not** required for Milestone 1. The service worker, cache-first or app-shell caching, PWA installability, worker updates, and offline launch/reload belong to Milestone 5.
 
 All application data is stored locally on the user's device.
 
@@ -429,6 +454,15 @@ The application should be maintainable, accessible, responsive, and structured t
 
 The following features are not required for the initial MVP:
 
+- Full management workflows: editing/removing stores, branches, catalog items, and associations.
+- Full regular-item designation workflows.
+- Custom area CRUD and route learning.
+- Full shopping UI, location prompts, and automatic shopping-order learning.
+- PWA installability and service-worker/offline launch in Milestone 1.
+- Service worker caching and worker updates (Milestone 5).
+- Offline application launch/reload (Milestone 5).
+- CSP/security headers (not Milestone 1).
+
 - Item prices and price tracking.
 - Estimated shopping totals.
 - Multiple named shopping lists per branch.
@@ -452,7 +486,7 @@ The following details should be resolved before or during the relevant implement
 2. Whether learned shopping order automatically becomes the default list ordering or remains a selectable option.
 3. Exact category list and whether users can create their own categories.
 4. Supported quantity formats and units.
-5. Detailed behavior when a store area is deleted while grocery items are assigned to it.
+5. Future lifecycle behavior for predefined or administratively managed store areas while grocery-item associations reference their stable IDs.
 6. Detailed behavior when a physical store branch is deleted.
 7. Whether an item can be assigned to more than one store area at the same branch (expected to be no for the MVP unless a clear use case emerges).
 

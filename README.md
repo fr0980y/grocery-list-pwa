@@ -16,6 +16,12 @@ A responsive grocery-list progressive web app built with Next.js, React, and Typ
 - TypeScript
 - Tailwind CSS
 
+## Implementation status
+
+The repository is currently at the Next.js scaffold stage. Grocery data, Dexie.js/IndexedDB persistence, PWA/offline shell behavior, and shopping features are planned rather than implemented.
+
+See [Product Requirements](docs/requirements.md) for settled scope and the [Milestone 1 Implementation Plan](docs/milestone-1-plan.md) for the concrete data and delivery plan.
+
 ## Development
 
 Install dependencies:
