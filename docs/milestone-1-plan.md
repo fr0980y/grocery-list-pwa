@@ -120,7 +120,7 @@ Indexes:
 - `branchId_itemId` compound unique `[branchId+itemId]`
 - `[branchId+areaId]`
 
-`areaId` is a forward-compatible reference. Milestone 1 creates no Area entity and no Unassigned record. `areaId: null` means presentation-only unassigned.
+`areaId` is a forward-compatible reference to a future shared, predefined area definition with a stable ID. Milestone 1 creates no Area entity and no Unassigned record, and provides no custom-area CRUD. `areaId: null` means presentation-only Unassigned grouping, not an area definition.
 
 ### ShoppingList
 

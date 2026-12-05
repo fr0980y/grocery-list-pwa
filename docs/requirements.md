@@ -82,7 +82,7 @@ Two branches belonging to the same retailer may have completely different layout
 
 ### 3.3 Store Area
 
-A store area represents a department, aisle, counter, or other identifiable shopping area within a physical store branch.
+A store area represents a department, aisle, counter, or other identifiable shopping area. Area definitions are shared, predefined definitions with stable IDs, not branch-specific records created by users.
 
 Examples include:
 
@@ -94,9 +94,9 @@ Examples include:
 - Aisle 5
 - Aisle 12
 
-Store areas are managed independently for each physical branch. Users can create, rename, remove, and reorder them to reflect the store's physical layout and their preferred shopping route.
+Item assignment to an area belongs to the StoreItemAssociation for a physical branch. Custom area creation, renaming, deletion, and branch-local area management are outside the MVP.
 
-Area management and custom-area creation are deferred. For Milestone 1, a location reference may be represented by `areaId` on the association, with `null` representing presentation-only Unassigned behavior. Predefined/shared area definitions are deferred for a future implementation plan. Milestone 1 must not create an Unassigned area record or learn routes.
+For Milestone 1, a location reference may be represented by `areaId` on the association. `areaId: null` represents presentation-only Unassigned grouping, not a separate area definition or record. Shared, predefined stable-ID area definitions and future shopping-route behavior remain future implementation scope. Milestone 1 must not create an Unassigned area record or learn routes.
 
 ### 3.4 Grocery Item
 
@@ -257,22 +257,13 @@ Users should be able to:
 - Add, edit, and remove stores.
 - Add, edit, and remove physical branches.
 - View branches belonging to each store.
-- Manage each branch's store areas.
 - Manage grocery items associated with each branch.
 
 ### 7.1 Store Area Management
 
-Users should be able to:
+Custom area management is deferred. The future implementation will use shared, predefined store-area definitions with stable IDs. It may allow users to assign or remove a predefined area through the branch-specific StoreItemAssociation.
 
-- Create departments, aisles, counters, and other store areas.
-- Rename existing areas.
-- Remove areas.
-- Reorder areas to match their preferred shopping route.
-- Assign grocery items to areas.
-
-Store areas must support both numbered aisles and named departments or locations.
-
-The application must not assume every store area is a numbered aisle.
+Future area behavior must support both numbered aisles and named departments or locations without assuming every area is a numbered aisle. Custom area creation, renaming, deletion, and branch-specific area-definition management are not MVP requirements.
 
 ### 7.2 Multiple Branches
 
@@ -345,7 +336,7 @@ When a user checks off an item without an assigned store area, the application s
 
 **Where did you find this item?**
 
-The user should be able to select an existing store area or create a new one.
+The user should be able to select an existing predefined store area.
 
 Saving this information updates the store-item association for that physical branch.
 
@@ -495,7 +486,7 @@ The following details should be resolved before or during the relevant implement
 2. Whether learned shopping order automatically becomes the default list ordering or remains a selectable option.
 3. Exact category list and whether users can create their own categories.
 4. Supported quantity formats and units.
-5. Detailed behavior when a store area is deleted while grocery items are assigned to it.
+5. Future lifecycle behavior for predefined or administratively managed store areas while grocery-item associations reference their stable IDs.
 6. Detailed behavior when a physical store branch is deleted.
 7. Whether an item can be assigned to more than one store area at the same branch (expected to be no for the MVP unless a clear use case emerges).
 
