@@ -2,7 +2,37 @@
 
 **Document status:** Initial draft for review  
 **Project:** Grocery List PWA  
-**Scope:** Minimum Viable Product (MVP)
+**Scope:** Product requirements, reconciled with implementation milestones
+
+## Implementation Status
+
+The repository is currently a Next.js App Router scaffold:
+
+- Implemented: static-export Next.js scaffold, React 19, TypeScript, and Tailwind CSS.
+- Not implemented: Dexie.js or IndexedDB, grocery data models, shopping UI, tests, PWA shell, service worker, offline launch, and synchronization.
+- Current milestone: Milestone 1 establishes the local data foundation and the smallest shopping-list operations described below.
+
+This section and the milestones define what is approved for implementation planning. Future behavior elsewhere in this document remains product direction, not evidence that a feature exists today.
+
+## Milestone 1 Scope
+
+Milestone 1 is limited to local persistence and core shopping-list behavior:
+
+1. Dexie.js/IndexedDB initialization and a schema-version/migration foundation.
+2. Stable surrogate IDs and local records for one Store, one StoreBranch, one GroceryItem, one StoreItemAssociation, and one active ShoppingList.
+3. Shopping-list add, remove, check, and uncheck operations.
+4. Decimal quantities represented separately from units.
+5. Copy of the GroceryItem default quantity and unit into a new list entry. The entry values are independent and editable.
+6. A ShoppingList-scoped `nextPurchasedSequence` initialized to `1`. An unpurchased-to-purchased transition assigns the counter, sets purchased metadata, and increments the counter atomically in one Dexie transaction. Repeated checks of an already-purchased entry do not allocate a sequence.
+7. Uncheck clears `purchasedSequence` and `purchasedAt` without decrementing the counter. Recheck assigns the next sequence.
+8. Edit, remove, and regenerate-list operations preserve the purchased sequence counter unless a genuinely new ShoppingList identity replaces the list.
+9. One-to-one location and regular designation concepts on StoreItemAssociation. Predefined area definitions belong in future implementation planning; Milestone 1 does not add custom-area CRUD or route learning.
+10. An unassigned item has `areaId: null` and is a presentation-only state. Milestone 1 does not create a separate Unassigned area record.
+11. Offline data operations after initial online loading: disconnect, read/write, reconnect, reload, and verify persisted state. Offline application launch/reload is not part of Milestone 1.
+
+### Milestone 1 Boundary
+
+Milestone 1 does **not** implement full catalog or store management, regular-item workflows, custom area management, the full shopping UI, location prompts, route learning, PWA installability, CSP or security headers, synchronization/export, a backend, or a service worker.
 
 ## 1. Product Overview
 
@@ -66,6 +96,8 @@ Examples include:
 
 Store areas are managed independently for each physical branch. Users can create, rename, remove, and reorder them to reflect the store's physical layout and their preferred shopping route.
 
+Area management and custom-area creation are deferred. For Milestone 1, a location reference may be represented by `areaId` on the association, with `null` representing presentation-only Unassigned behavior. Predefined/shared area definitions are deferred for a future implementation plan. Milestone 1 must not create an Unassigned area record or learn routes.
+
 ### 3.4 Grocery Item
 
 A grocery item is a reusable, global catalog entry.
@@ -110,6 +142,10 @@ Shopping-list information includes:
 - Position or ordering information.
 
 Shopping-list quantities are independent of global default quantities.
+
+When a shopping-list entry is created, it copies the grocery item's default quantity and unit. The entry quantity and unit are then independent values that can be edited without changing the item defaults.
+
+The active shopping list has a persistent `nextPurchasedSequence` counter, starting at `1`. A purchase transition assigns the current counter value and increments the counter in the same transaction. The sequence belongs to the ShoppingList, not to the item, area, branch, or application. Repeated purchase actions on an already-purchased entry preserve its sequence. Unchecking clears both purchased metadata fields but does not decrement the counter; a later recheck receives the next sequence.
 
 ## 4. Shopping List Creation and Management
 
@@ -379,17 +415,15 @@ Switching branches should be readily accessible.
 
 ## 12. Offline Operation and Local Data
 
-The application must be installable as a Progressive Web App.
+Milestone 1 requires local persistence and offline data operations after the application and browser origin have been loaded online:
 
-The MVP must support:
+- Disconnect the browser/device network.
+- View and write data using IndexedDB/Dexie.
+- Add, edit, remove, check, and uncheck shopping-list entries while disconnected.
+- Reconnect and reload the app normally.
+- Verify that the persisted state matches the disconnected operations.
 
-- Installation on compatible mobile devices.
-- Launching from the device's home screen.
-- Offline application launch after the application has been loaded and cached.
-- Viewing shopping lists without an internet connection.
-- Adding, editing, and removing items offline.
-- Checking and unchecking shopping-list items offline.
-- Saving changes locally without requiring a network connection.
+Offline launch/reload is **not** required for Milestone 1. The service worker, cache-first or app-shell caching, PWA installability, worker updates, and offline launch/reload belong to Milestone 5.
 
 All application data is stored locally on the user's device.
 
@@ -428,6 +462,15 @@ The application should be maintainable, accessible, responsive, and structured t
 ## 14. Explicitly Deferred Enhancements
 
 The following features are not required for the initial MVP:
+
+- Full management workflows: editing/removing stores, branches, catalog items, and associations.
+- Full regular-item designation workflows.
+- Custom area CRUD and route learning.
+- Full shopping UI, location prompts, and automatic shopping-order learning.
+- PWA installability and service-worker/offline launch in Milestone 1.
+- Service worker caching and worker updates (Milestone 5).
+- Offline application launch/reload (Milestone 5).
+- CSP/security headers (not Milestone 1).
 
 - Item prices and price tracking.
 - Estimated shopping totals.
