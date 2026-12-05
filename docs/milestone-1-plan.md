@@ -134,7 +134,9 @@ interface ShoppingList {
 }
 ```
 
-Indexes: `id` primary, `branchId`. One active list per branch is maintained by the repository invariant. Identity replacement means a new `ShoppingList.id`, not a regenerated entry set on the existing list.
+Dexie table schema: `id, &branchId, nextPurchasedSequence, createdAt, updatedAt`.
+
+Indexes: `id` primary, `&branchId` unique. The unique branch index is the database invariant for one ShoppingList per branch; it is not merely a repository convention. Identity replacement means a new `ShoppingList.id`, not a regenerated entry set on the existing list.
 
 ### ShoppingListItem
 
@@ -206,6 +208,10 @@ Repositories should expose narrow methods:
 - `checkEntry(entryId)`.
 - `uncheckEntry(entryId)`.
 
+`createShoppingList(branchId)` must first retrieve and return the existing ShoppingList for that branch. It must never silently insert a second list. If a race or direct insert attempts to create a duplicate branch record, the repository must catch `ConstraintError` or the Dexie-equivalent duplicate-key failure, retrieve the existing record, and return it only when the operation is intentionally idempotent. An unexpected duplicate result must be reported rather than replaced or deleted.
+
+`getActiveShoppingList(branchId)` must retrieve one record from the unique `&branchId` index and must not create a missing record as a side effect. A missing-list response is a repository result handled explicitly by the caller.
+
 The check operation is a Dexie read-write transaction covering:
 
 1. Read the ShoppingList and ShoppingListItem.
@@ -246,6 +252,7 @@ Define repository/domain errors for:
 - Missing StoreItemAssociation.
 - Invalid decimal quantity or unit input.
 - Duplicate compound branch/item association.
+- Duplicate ShoppingList branch key (`ConstraintError` or Dexie equivalent).
 
 The UI should not claim success after a rejected transaction. Errors should be local, concise, and retryable. Do not log grocery data to remote services or telemetry.
 
@@ -278,6 +285,9 @@ Domain tests:
 - New ShoppingList identity initializes counter to `1`.
 - Compound `[branchId+itemId]` rejects duplicates.
 - `areaId: null` remains unassigned and creates no area record.
+- The unique `&branchId` index rejects a second ShoppingList for the same branch.
+- Duplicate creation race returns or reports the existing invariant safely without creating or replacing another list.
+- Retrieval of an active list does not silently create a second list.
 
 Integration tests:
 
@@ -316,7 +326,7 @@ No PWA, service-worker, or offline-launch check belongs to Milestone 1.
 ## 14. Acceptance criteria
 
 1. The database opens as Dexie version 1 and exposes the five core entities plus ShoppingListItem.
-2. Exactly one active ShoppingList can be resolved for the fixture branch.
+2. Exactly one active ShoppingList can be resolved for the fixture branch, enforced by the unique `&branchId` Dexie index.
 3. Association uniqueness is enforced by `[branchId+itemId]`.
 4. Entry creation copies quantity/unit without creating a link to item defaults.
 5. Independent entry quantity and unit edits do not alter GroceryItem defaults.

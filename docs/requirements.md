@@ -19,7 +19,7 @@ This section and the milestones define what is approved for implementation plann
 Milestone 1 is limited to local persistence and core shopping-list behavior:
 
 1. Dexie.js/IndexedDB initialization and a schema-version/migration foundation.
-2. Stable surrogate IDs and local records for one Store, one StoreBranch, one GroceryItem, one StoreItemAssociation, and one active ShoppingList.
+2. Stable surrogate IDs and local records for one Store, one StoreBranch, one GroceryItem, one StoreItemAssociation, and one active ShoppingList. The active list is unique per StoreBranch.
 3. Shopping-list add, remove, check, and uncheck operations.
 4. Decimal quantities represented separately from units.
 5. Copy of the GroceryItem default quantity and unit into a new list entry. The entry values are independent and editable.
@@ -175,7 +175,7 @@ Each physical store branch maintains its own persistent active list.
 
 Switching between branches must not affect the other branches' lists.
 
-The application supports one active list per branch in the MVP. Multiple named lists, archived lists, and shopping sessions are outside the initial scope.
+The application supports one active list per branch in the MVP. The local database must enforce the branch uniqueness invariant, and creating or retrieving a list must not silently create a second list. Multiple named lists, archived lists, and shopping sessions are outside the initial scope.
 
 ## 5. Adding Grocery Items
 
