@@ -491,7 +491,7 @@ The following details should be resolved before or during the relevant implement
 1. Exact behavior for combining shopping-order observations across multiple trips.
 2. Whether learned shopping order automatically becomes the default list ordering or remains a selectable option.
 3. Exact category list and whether users can create their own categories.
-4. Future category behavior and store-area lifecycle details beyond the settled MVP rules.
+4. Future store-area lifecycle details beyond the settled MVP rules.
 5. Future lifecycle behavior for predefined or administratively managed store areas while grocery-item associations reference their stable IDs.
 6. Detailed behavior when a physical store branch is deleted.
 7. Whether an item can be assigned to more than one store area at the same branch (expected to be no for the MVP unless a clear use case emerges).
