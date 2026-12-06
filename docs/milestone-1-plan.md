@@ -12,6 +12,8 @@ Included:
 - Seed or create one Store, StoreBranch, GroceryItem, StoreItemAssociation, and active ShoppingList for the smallest test UI.
 - Add/remove/check/uncheck shopping-list entries.
 - Preserve independent entry quantity and unit values.
+- Enforce finite, greater-than-zero quantities with at most two decimal places; reject excess precision instead of rounding.
+- Treat units as optional free text without a predefined catalog or arbitrary length limit.
 - Enforce the ShoppingList-scoped purchased sequence rules transactionally.
 - Verify disconnected data operations persist after reconnect and reload.
 
@@ -87,8 +89,8 @@ Indexes: `id` (primary), `storeId`.
 interface GroceryItem {
   id: string;
   name: string;
-  defaultQuantity: number;
-  defaultUnit: string;
+  defaultQuantity?: number;
+  defaultUnit?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -97,6 +99,10 @@ interface GroceryItem {
 Indexes: `id` (primary), `name`.
 
 Quantity is a decimal `number`; unit is a separate free-text string for Milestone 1. Persist no formatted quantity/unit string as source of truth.
+
+Quantity validation requires a finite value greater than zero and at most two decimal places. Reject values with more than two decimal places; do not round them. Unit is optional free text, with no predefined unit catalog, unit conversion, or arbitrary 32-character or other fixed limit.
+
+All timestamp fields, including `purchasedAt`, `createdAt`, and `updatedAt`, are JavaScript `number` values containing Unix milliseconds.
 
 ### StoreItemAssociation
 
@@ -270,15 +276,19 @@ Use a minimal existing-compatible stack; the repository has no test runner today
 
 - Vitest for pure domain and repository tests.
 - Fake IndexedDB for Dexie integration tests.
-- React Testing Library for the smallest test UI only if components are introduced.
-- Playwright for one browser persistence workflow if the implementation adds a test script.
+- React Testing Library with jsdom for the smallest test UI only if components are introduced.
 
-Dexie and test dependencies require separate approval before package changes. This plan does not itself authorize them.
+Dexie remains the database dependency. Vitest and Fake IndexedDB are the approved test dependencies for Milestone 1. React Testing Library with jsdom may be added if components are introduced and component behavior warrants testing. Zod, Dexie React Hooks, and Playwright remain deferred unless implementation demonstrates a genuine need.
+
+Tests must accompany each implementation step. Add focused tests with the database foundation, domain rules, repository methods, and UI surface rather than deferring validation to a final test phase.
 
 ## 11. Required tests
 
 Domain tests:
 
+- Finite positive quantities with at most two decimal places are accepted.
+- Zero, negative, infinite, NaN, and more-than-two-decimal-place quantities are rejected without rounding.
+- Optional free-text units are preserved and no unit catalog or conversion is assumed.
 - New list initializes `nextPurchasedSequence` at `1`.
 - Unpurchased-to-purchased assigns `1`, updates timestamp, and increments to `2`.
 - Repeated check of the same purchased entry does not increment or change sequence.
@@ -300,18 +310,18 @@ Integration tests:
 - Dexie opens version 1 and creates all expected tables/indexes.
 - Check transaction rolls back fully on an induced failure.
 - Reload reads persisted entry state and sequence.
-- Offline browser workflow: load once online, disconnect, perform read/write operations, reconnect, reload, and verify persisted state.
+- Disconnected operation boundary: load the application successfully online, then disconnect and verify IndexedDB/Dexie read and write operations persist locally. Reconnect and reload, then verify the persisted state.
 
-Offline launch/reload is not an acceptance requirement.
+This boundary validates disconnected data operations only. Offline application launch/reload is not an acceptance requirement and remains deferred to Milestone 5. It does not require Playwright or a service-worker test.
 
 ## 12. Implementation order
 
-1. Add Dexie and a test stack, only if approved.
-2. Add typed database schema and version 1 migration foundation.
-3. Add pure domain types and sequence/default rules.
-4. Add repositories and transaction methods.
-5. Add the smallest test UI.
-6. Add focused domain/integration tests.
+1. Add the approved dependencies and typed database schema, plus focused schema/version tests.
+2. Add pure domain types and quantity/default/purchase-sequence rules, plus focused unit tests.
+3. Add repositories and transaction methods, plus Dexie/Fake IndexedDB integration tests.
+4. Add the smallest test UI and component tests if React components are introduced.
+5. Add and run the disconnected-operation test boundary after the application fixture has loaded online.
+6. Complete final cross-checking of domain, repository, UI, and persistence behavior.
 7. Run lint, unit tests, build/static export, and the disconnect/reconnect browser check.
 8. Update this plan and requirements if implementation reveals a settled decision or constraint.
 
@@ -324,7 +334,6 @@ npm install
 npm run lint
 npm run build
 npm test
-npx playwright test
 ```
 
 No PWA, service-worker, or offline-launch check belongs to Milestone 1.
@@ -346,13 +355,16 @@ No PWA, service-worker, or offline-launch check belongs to Milestone 1.
 13. `areaId: null` is presentation-only Unassigned behavior and is not backed by an area record.
 14. A disconnected data read/write/reconnect/reload workflow verifies persistence.
 15. Milestone 1 does not claim or validate offline application launch/reload.
+16. Quantities are finite and greater than zero with at most two decimal places, and excess precision is rejected rather than rounded.
+17. Units are optional free text and are not limited to a predefined catalog or arbitrary character count.
+18. Timestamp fields are JavaScript numbers representing Unix milliseconds.
 
 ## 15. Risks and mitigations
 
 - **Browser persistence loss:** Dexie state can be cleared or blocked. Mitigation: explain device-local storage and handle open/quota failures explicitly.
 - **Counter divergence:** UI-only increments can lose updates or duplicate sequences. Mitigation: perform every check transactionally in the repository.
 - **Identity confusion:** regenerating entries may accidentally create a new ShoppingList. Mitigation: distinguish entry replacement from new list identity in repository APIs.
-- **Decimal precision:** JavaScript `number` may display or round poorly. Mitigation: validate decimal input and choose display/rounding rules before UI entry editing. Do not store formatted strings.
+- **Decimal precision:** JavaScript `number` may display or round poorly. Mitigation: validate the finite numeric value and its decimal-place count before persistence, reject excess precision, and display the numeric value without storing a formatted quantity string.
 - **Unassigned semantics:** creating an Area record with name Unassigned would violate the model. Mitigation: keep `areaId: null` and handle presentation in the UI.
 - **Migration assumptions:** future fields may require upgrades. Mitigation: start with explicit version 1 and test each later migration.
 - **Browser compatibility:** IndexedDB and crypto APIs vary. Mitigation: feature-detect database support and provide an injectable ID generator.
@@ -360,9 +372,4 @@ No PWA, service-worker, or offline-launch check belongs to Milestone 1.
 
 ## 16. Remaining unresolved decisions
 
-- Quantity precision: maximum decimal places and rounding/display rules.
-- Supported unit values: free-text, predefined unit list, or a small future enum.
 - Exact behavior for a duplicate association encountered by seed or fixture creation.
-- Test stack and dependency versions: Vitest, Fake IndexedDB, React Testing Library, and Playwright are recommendations pending approval.
-- Whether timestamps use Unix milliseconds or an alternative consistent format.
-- Whether quantity `0` or negative values are permitted; validation should be decided before implementation.

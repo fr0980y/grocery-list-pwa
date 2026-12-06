@@ -53,20 +53,22 @@ Decisions may be revisited when requirements change or implementation experience
 
 ### DEC-004: Dexie Live Queries for Persistent React State
 
-**Decision:** Use Dexie's React integration, particularly `useLiveQuery`, as the primary way to read persistent data into React.
+**Status:** Deferred unless implementation demonstrates a genuine need.
+
+**Decision:** Dexie React Hooks, particularly `useLiveQuery`, are not approved for Milestone 1 or the settled MVP implementation baseline.
 
 **Rationale:**
-- Keeps the UI synchronized with database changes.
-- Avoids maintaining duplicate copies of persistent data in React state.
-- Reduces manual synchronization logic.
+- The application can start with narrower repository and React integration patterns.
+- A live-query dependency is unnecessary until a demonstrated synchronization or UI pattern requires it.
+- Keeping it deferred avoids introducing a framework integration without a concrete need.
 
 Temporary interface state remains in React state.
 
 ### DEC-005: Zod for Runtime Validation
 
-**Status:** Proposed, not established.
+**Status:** Deferred unless implementation demonstrates a genuine need.
 
-**Decision:** Zod is a candidate for runtime validation alongside TypeScript.
+**Decision:** Zod is not approved for Milestone 1 or the settled MVP implementation baseline.
 
 **Rationale:**
 - TypeScript alone cannot validate runtime input.
@@ -77,7 +79,7 @@ Temporary interface state remains in React state.
 - Relying exclusively on TypeScript types.
 - Implementing separate custom validation logic throughout the application.
 
-This dependency has not been approved by the current implementation plan. No Zod import or validation architecture should be treated as settled before dependency evaluation.
+Use custom application or repository validation for the settled quantity and data-integrity rules. Reconsider Zod only if implementation demonstrates a concrete need.
 
 ### DEC-006: Dexie Transactions for Related Data Changes
 
@@ -240,7 +242,7 @@ The operation requires confirmation when replacing an existing list.
 - Prevents temporary shopping changes from modifying catalog defaults.
 - Keeps quantities and units structured rather than storing them as combined text.
 
-Decimal quantities are supported. Unit conversion is outside the MVP scope.
+Quantities must be finite numbers greater than zero and support at most two decimal places. Values with more than two decimal places must be rejected, not silently rounded. Units are optional free-text strings. Unit conversion and a predefined unit catalog are outside the MVP scope, and no arbitrary unit-length limit is a product requirement.
 
 ### DEC-019: Learn Shopping Order from Check-Off Activity
 
@@ -283,6 +285,15 @@ Assignments will be saved to the branch-specific StoreItemAssociation.areaId. `a
 - Catalog and store-management screens remain responsible for editing item information.
 
 Users can leave an item unchecked if it is not needed.
+
+### DEC-022: Timestamp Representation
+
+**Decision:** Store all timestamp fields as JavaScript `number` values containing Unix milliseconds.
+
+**Rationale:**
+- Unix milliseconds provide an unambiguous numeric representation.
+- JavaScript number values work directly with the application's TypeScript and IndexedDB model.
+- A consistent timestamp representation avoids mixing date strings and alternative timestamp formats across entities.
 
 ## 5. Scope and Deferred Enhancements
 

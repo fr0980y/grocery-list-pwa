@@ -185,7 +185,9 @@ Shopping-list quantities are independent of catalog defaults.
 
 ### 6.1 Quantity Format
 
-The application uses decimal quantities. Maximum precision, rounding/display rules, and whether zero or negative values are allowed remain unresolved.
+The application uses decimal quantities.
+
+Every quantity must be finite and greater than zero. Quantities support a maximum of two decimal places. Values with more than two decimal places must be rejected rather than silently rounded.
 
 Examples:
 
@@ -198,7 +200,7 @@ Quantity and unit are stored separately.
 
 ### 6.2 Units
 
-The exact unit model remains unresolved: free text, predefined choices, or a future enum. Custom units and automatic unit conversion are deferred.
+Units are optional free-text strings. The MVP does not provide a predefined unit catalog or unit conversion. There is no arbitrary character limit.
 
 ## 7. Shopping Screen
 
@@ -400,7 +402,7 @@ Shopping activity is saved immediately.
 This includes:
 
 - Checking and unchecking items.
-- Reordering items and areas.
+- Automatic ordering changes based on purchase sequence and, when learned area order is implemented, learned area order; not user-controlled manual reordering. Manual drag-and-drop reordering remains deferred.
 - Assigning StoreAreas to previously unassigned items.
 - Switching branches and updating the last-used branch.
 - Creating and updating shopping lists.

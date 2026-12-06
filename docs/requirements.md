@@ -21,7 +21,7 @@ Milestone 1 is limited to local persistence and core shopping-list behavior:
 1. Dexie.js/IndexedDB initialization and a schema-version/migration foundation.
 2. Stable surrogate IDs and local records for one Store, one StoreBranch, one GroceryItem, one StoreItemAssociation, and one active ShoppingList. The active list is unique per StoreBranch.
 3. Shopping-list add, remove, check, and uncheck operations.
-4. Decimal quantities represented separately from units.
+4. Decimal quantities represented separately from units. Quantities must be finite numbers greater than zero and have no more than two decimal places; values with more than two decimal places must be rejected rather than rounded. Units are optional free-text strings and must not use an arbitrary character limit.
 5. Copy of the GroceryItem default quantity and unit into a new list entry. The entry values are independent and editable.
 6. A ShoppingList-scoped `nextPurchasedSequence` initialized to `1`. An unpurchased-to-purchased transition assigns the counter, sets purchased metadata, and increments the counter atomically in one Dexie transaction. Repeated checks of an already-purchased entry do not allocate a sequence.
 7. Uncheck clears `purchasedSequence` and `purchasedAt` without decrementing the counter. Recheck assigns the next sequence.
@@ -115,6 +115,8 @@ Categories are global rather than store-specific.
 
 An item's default quantity and unit provide a starting point when adding it to a shopping list. Changing the quantity on a shopping list must not change the global default.
 
+Quantity values must be finite and greater than zero. They support at most two decimal places; values with more than two decimal places must be rejected rather than silently rounded. Units are optional free-text strings, with no predefined unit catalog, unit conversion, or arbitrary unit-length limit for the MVP.
+
 ### 3.5 Store Item Association
 
 A store item association connects a global grocery item to a particular physical store branch.
@@ -146,6 +148,8 @@ Shopping-list quantities are independent of global default quantities.
 When a shopping-list entry is created, it copies the grocery item's default quantity and unit. The entry quantity and unit are then independent values that can be edited without changing the item defaults.
 
 The active shopping list has a persistent `nextPurchasedSequence` counter, starting at `1`. A purchase transition assigns the current counter value and increments the counter in the same transaction. The sequence belongs to the ShoppingList, not to the item, area, branch, or application. Repeated purchase actions on an already-purchased entry preserve its sequence. Unchecking clears both purchased metadata fields but does not decrement the counter; a later recheck receives the next sequence.
+
+All timestamp fields use Unix milliseconds stored as JavaScript numbers.
 
 ## 4. Shopping List Creation and Management
 
@@ -306,9 +310,11 @@ Interactions:
 
 ### 8.3 Purchased Items
 
-Within each store area, unpurchased items appear first.
+Within each store area, purchased items appear before unpurchased items.
 
-When an item is checked off, it moves to the bottom of the purchased items within its assigned area.
+Purchased items are ordered by their purchase sequence, with the lowest purchased sequence first. Unpurchased items retain their relative order.
+
+When an item is checked off, it enters the purchased portion in sequence order. When an item is unchecked, it returns to the unpurchased portion without changing the relative order of the remaining unpurchased items.
 
 Purchased items remain visible and are visually distinguished, such as through a checkmark and crossed-out text.
 
@@ -485,7 +491,7 @@ The following details should be resolved before or during the relevant implement
 1. Exact behavior for combining shopping-order observations across multiple trips.
 2. Whether learned shopping order automatically becomes the default list ordering or remains a selectable option.
 3. Exact category list and whether users can create their own categories.
-4. Supported quantity formats and units.
+4. Future category behavior and store-area lifecycle details beyond the settled MVP rules.
 5. Future lifecycle behavior for predefined or administratively managed store areas while grocery-item associations reference their stable IDs.
 6. Detailed behavior when a physical store branch is deleted.
 7. Whether an item can be assigned to more than one store area at the same branch (expected to be no for the MVP unless a clear use case emerges).

@@ -83,6 +83,8 @@ Examples include Produce, Dairy, Meat, Bakery, Frozen Foods, Canned Goods, Bever
 
 Quantity and unit are stored separately. The application will not implement unit conversion in the MVP.
 
+`defaultQuantity`, when present, must be finite, greater than zero, and have no more than two decimal places. More than two decimal places must be rejected rather than rounded. `defaultUnit` is optional free text with no predefined catalog or arbitrary length limit.
+
 ### StoreItemAssociation
 
 Associates a GroceryItem with a StoreBranch and contains branch-specific information.
@@ -137,6 +139,10 @@ Represents an individual item on a ShoppingList.
 | purchasedAt | number \| null | Timestamp of the purchase transition |
 
 The entry references the global GroceryItem but maintains its own quantity and unit. Changes to an entry must not change the GroceryItem's default quantity or unit.
+
+Shopping-list quantity values must follow the same finite, greater-than-zero, maximum-two-decimal-place rules as catalog default quantities. Unit values are optional free text. The unit field is not constrained by a predefined catalog or an arbitrary character limit.
+
+All timestamp fields use Unix milliseconds and are stored as JavaScript `number` values. This includes `purchasedAt` and all `createdAt` and `updatedAt` fields.
 
 Checked status and shopping-list ordering belong to the entry, not the catalog item or store association.
 
