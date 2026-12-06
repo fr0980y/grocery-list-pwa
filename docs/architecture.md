@@ -24,11 +24,12 @@ The application will use Next.js with static export and run entirely in the brow
 | Styling | Tailwind CSS 4 |
 | Local database | IndexedDB |
 | Database wrapper | Dexie.js |
-| Database-to-React integration | Candidate: Dexie React Hooks (`useLiveQuery`) |
-| Runtime validation | Candidate: Zod; not approved without separate evaluation |
-| Unit testing | Candidate: Vitest; not approved without separate evaluation |
-| Component testing | Candidate: React Testing Library |
-| End-to-end testing | Candidate: Playwright |
+| Database-to-React integration | Deferred: Dexie React Hooks (`useLiveQuery`) unless a demonstrated need arises |
+| Runtime validation | Deferred: Zod unless implementation demonstrates a genuine need |
+| Unit testing | Vitest |
+| IndexedDB integration testing | Fake IndexedDB |
+| Component testing | React Testing Library with jsdom when needed |
+| End-to-end testing | Playwright deferred |
 | PWA / Service Worker | Deferred to Milestone 5; implementation remains to be selected |
 | Hosting | Cloudflare Pages |
 | Build output | Next.js static export |
@@ -174,16 +175,16 @@ Related operations that must succeed or fail together should use IndexedDB trans
 
 Persistent application data belongs in IndexedDB.
 
-Dexie's React integration, particularly `useLiveQuery`, will be the primary mechanism for reading persistent data into React components.
+Dexie React Hooks, particularly `useLiveQuery`, are deferred unless implementation demonstrates a genuine need. Do not add Dexie React Hooks or make them a Milestone 1 dependency.
 
-When data changes in IndexedDB, live queries update the relevant UI automatically.
+Persistent reads and UI updates may use repository methods and ordinary React state or other demonstrated patterns until live-query integration is justified.
 
 For example:
 
 1. The user checks off a grocery item.
 2. The shopping repository runs a read-write Dexie transaction.
 3. The transaction validates the shopping-list and entry relationship, assigns the list-scoped purchase sequence, and persists the change.
-4. The live-query mechanism detects the change when adopted.
+4. The UI refreshes through the selected non-live-query integration pattern.
 5. React renders the updated shopping list.
 
 Avoid maintaining separate React state copies of persistent records.
@@ -211,14 +212,15 @@ The database should be designed around the entities and relationships defined in
 
 TypeScript provides compile-time type checking, but it does not validate data at runtime.
 
-Zod is a candidate for runtime validation, not an approved dependency. If it is adopted, use schemas to validate data at application boundaries, including user input and operations that create or modify persisted records.
+Zod is deferred rather than an approved dependency. Validate runtime constraints through small application or repository rules until a demonstrated need justifies Zod or another validation package.
 
 Validation should cover relevant constraints such as:
 
 - Required names and identifiers.
 - Valid relationships between records.
-- Positive decimal quantities.
-- Valid quantity units.
+- Finite quantities greater than zero.
+- Quantities with no more than two decimal places; reject excess precision rather than rounding.
+- Optional free-text units with no predefined catalog, conversion behavior, or arbitrary character limit.
 - Valid references to stores, branches, areas, and grocery items.
 
 Keep validation close to the relevant feature or repository and avoid duplicating rules across components and services.
@@ -314,7 +316,7 @@ Testing will be introduced alongside feature development rather than building a 
 
 ### Unit Tests — Vitest
 
-Vitest is a candidate test runner for business logic and services, not a dependency already approved.
+Vitest is an approved test runner for business logic and services.
 
 Prioritize tests for:
 
@@ -337,23 +339,11 @@ Examples include:
 - Editing item details.
 - Confirming destructive operations.
 
-### End-to-End Tests — Playwright
+### IndexedDB and Component Tests
 
-Use Playwright for complete application workflows.
+Use Fake IndexedDB for Dexie repository integration tests. Use React Testing Library with jsdom only if components are introduced and component behavior warrants a test.
 
-Important scenarios include:
-
-- First-run application initialization.
-- Creating stores and branches.
-- Adding grocery items.
-- Generating a list from regular items.
-- Shopping and observing the dynamic ordering behavior.
-- Assigning previously unknown StoreAreas.
-- Switching branches and verifying independent lists.
-- Deleting records and verifying dependent cleanup.
-- Reloading the application and verifying persisted data.
-
-Milestone 1 should test disconnected read/write operations after loading, reconnecting, and reloading. Offline application launch/reload is deferred to Milestone 5.
+Milestone 1 tests disconnected IndexedDB read/write operations after the application fixture has loaded online, then reconnecting and reloading to verify persisted data. Offline application launch/reload is deferred to Milestone 5. Playwright remains deferred.
 
 ## 11. Architecture Guidelines
 
@@ -364,7 +354,7 @@ The following principles should guide future implementation:
 3. Keep Dexie-specific details behind the data access layer.
 4. Keep feature boundaries clear without creating unnecessary abstraction.
 5. Use transactions for operations that must maintain related data consistency.
-6. Validate data at application boundaries with the selected runtime-validation approach; Zod remains a candidate, not an established dependency.
+6. Validate data at application boundaries with small application or repository rules; Zod remains deferred unless a demonstrated need arises.
 7. Keep database schema definitions separate from initialization.
 8. Keep browser-only functionality in Client Components.
 9. Preserve static-export compatibility and local-first operation.
