@@ -48,7 +48,7 @@ On larger screens, the navigation may adapt to a suitable desktop layout, but al
 | Shopping | Manage and use the active shopping list for the selected branch. |
 | Stores | Manage stores, branches, and branch-specific grocery-item associations. |
 | Grocery Catalog | Manage the global grocery item catalog. |
-| Settings | Configure the application's theme preference. |
+| Settings | Configure Theme and the Undo duration. |
 
 ### 3.3 Navigation Behavior
 
@@ -64,13 +64,12 @@ On larger screens, the navigation may adapt to a suitable desktop layout, but al
 
 Settings should be accessible without occupying a primary navigation position.
 
-The MVP Settings screen contains only the theme preference:
+The Settings screen contains exactly two preferences:
 
-- System
-- Light
-- Dark
+- Theme: System, Light, or Dark.
+- Undo duration: a range from 10 to 100 seconds, defaulting to 10 seconds.
 
-No additional general settings are included in the MVP.
+The Undo duration is persisted and must not change a timer already in progress. A change applies to subsequent undoable operations.
 
 ## 4. Shared Interface Principles
 
@@ -227,7 +226,11 @@ Areas without purchased items retain their predefined relative order.
 
 Unassigned is always displayed last, even if it contains purchased entries.
 
-The application must derive this ordering from current purchase state and branch-specific locations. It must not require the user to manually reorder areas.
+The application must persist actual branch-specific route history rather than reconstructing visits only from current purchased entries.
+Unchecking an item, later purchases, and moving purchased or unpurchased items must not erase or rewrite route visits.
+Purchasing an Unassigned item and assigning a destination through the prompt makes that destination visited.
+Clear resets route history. Default items regeneration resets route history.
+Undo restores the exact prior route history.
 
 ### 5.6 Item Ordering Within an Area
 
@@ -297,6 +300,7 @@ Unchecking an item:
 - Returns it to the unpurchased portion of its area.
 - Preserves its quantity and unit.
 - Updates the progress summary.
+- Leaves the area's recorded route visit unchanged.
 
 Neither action requires confirmation.
 
@@ -348,9 +352,11 @@ The Make this a regular item checkbox is initially unchecked.
 If the user saves:
 
 - Update the branch association's location.
-- Update its regular designation according to the checkbox.
+- Checking **Make this a regular item** marks the item regular.
+- Leaving the checkbox unchecked does not remove an existing regular designation.
 - Preserve the entry's purchased state and purchase sequence.
 - Reposition the entry and shopping area as necessary.
+- When the prompt assigns a destination for the purchased item, make that destination visited.
 
 If the user dismisses the prompt:
 
@@ -359,6 +365,8 @@ If the user dismisses the prompt:
 - Keep the item purchased.
 
 Items that already have an assigned location do not display this prompt when purchased.
+
+Resolve this location prompt before displaying the completion prompt when it is triggered by the purchase that completes the list.
 
 ### 5.12 Adding Items
 
@@ -595,6 +603,7 @@ There is no configured maximum aisle number.
 When an aisle is selected, display the appropriate numeric input.
 
 When a department is selected, display the predefined department choices.
+The exact built-in department choices are: Produce, Meat, Seafood, Deli, Bakery, Dairy, Frozen, Floral, Pharmacy, Health & Beauty, Prepared Foods, and Seasonal.
 
 When Unassigned is selected, no additional value is required.
 
@@ -914,6 +923,10 @@ Search filters the entire global catalog.
 
 An empty search field displays all catalog items alphabetically.
 
+Provide category filters for All categories, each individual built-in category, and No category.
+Combine category filtering with text search.
+The built-in category labels are exact: Produce, Meat & Seafood, Dairy & Eggs, Bakery, Deli, Frozen Foods, Pantry, Breakfast & Cereal, Baking Supplies, Condiments & Sauces, Beverages, Snacks & Candy, Household, Personal Care, Health & Wellness, Baby, and Pet Supplies.
+
 The catalog does not need to display:
 
 - Branch-specific shopping locations.
@@ -995,6 +1008,24 @@ Examples:
 - Item removed from this store — Undo
 - Shopping list cleared — Undo
 
+The application provides one global Undo slot for these operations.
+The slot covers the most-recent undoable action only; a subsequent undoable action replaces the previous opportunity and first finalizes it.
+Branch switching and unrelated operations do not invalidate the slot.
+An operation that conflicts with the pending action must first finalize it.
+
+The Undo control displays its remaining opportunity and is keyboard operable.
+Announce meaningful status changes such as availability, successful Undo, completion, and expiration. Do not announce a countdown every second.
+The remaining opportunity may be displayed visually, but assistive technology receives meaningful availability, completion, and expiration status only.
+
+The duration is measured in real elapsed time, including time spent in the background.
+The setting affects subsequent operations only.
+Close or reload finalizes pending work rather than offering Undo in a later session.
+After an unexpected termination, finalize recoverable pending work at the next startup; Undo must not cross sessions.
+Persist sufficient pending-operation recovery data to restore the exact affected records or safely finalize the operation.
+This recovery must not depend on guaranteed browser unload callbacks. Restoring and finalizing related records must be atomic.
+
+If pending-work finalization fails, preserve the recoverable data, block conflicting changes, explain the failure in plain language, and offer retry.
+
 Undo must restore the exact prior state, including:
 
 - Quantity and unit.
@@ -1043,7 +1074,10 @@ The prompt should clearly communicate what each choice does.
 
 Selecting Default items begins the merge-and-regenerate operation.
 
+Default items is explicitly available as a Shopping-screen action for an empty list, a partially completed list, and a fully completed list.
 Before purchased entries are discarded, display a confirmation explaining that purchased entries will be removed.
+No confirmation is needed for an empty or unchecked-only list.
+Cancelling confirmation leaves the list unchanged.
 
 If the user confirms:
 
@@ -1055,6 +1089,8 @@ If the user confirms:
 - Leave all resulting entries unchecked.
 
 If the user cancels the confirmation, leave the existing list unchanged.
+
+Successful regeneration resets the current-trip route history.
 
 ### 15.2 Clear List
 
@@ -1086,8 +1122,7 @@ If the user adds a new item after dismissing the prompt:
 - The completion prompt appears again when the new item is purchased and the list becomes complete.
 
 ## 16. Settings Screen
-
-The Settings screen contains only the theme preference in the MVP.
+The Settings screen contains exactly Theme and Undo duration.
 
 ### 16.1 Theme Options
 
@@ -1109,7 +1144,16 @@ Light and Dark explicitly override the system preference.
 - When System is selected, respond to operating-system theme changes.
 - Switching themes must not alter application data or navigation state.
 
-No other general settings are included in the MVP.
+### 16.3 Undo Duration
+
+Provide an adjustable control that allows 10 through 100 seconds.
+
+The default is 10 seconds.
+
+- Persist the selected duration in AppSettings.
+- The control is available before the user performs an undoable operation.
+- A duration change affects later operations only.
+- A running Undo opportunity retains the duration selected when that operation began.
 
 ## 17. Application Startup and Empty Setup
 
@@ -1148,6 +1192,11 @@ The application is designed to work locally after its first successful online lo
 
 ### 18.1 Offline Use
 
+Before claiming offline readiness, the application shell and every screen must be successfully cached.
+While the initial shell is loading or caching, show clear loading/setup status.
+If caching fails, explain the failure, offer retry, and allow online use where possible.
+Do not claim offline readiness before all required assets are available.
+
 After the application shell has been successfully cached:
 
 - The application can be reopened without an internet connection.
@@ -1180,6 +1229,8 @@ When an application update is available:
 - Reload in a controlled manner when the user accepts the update.
 - Preserve local data.
 
+If database compatibility blocks an upgrade, explain the block and do not reset or discard local data.
+
 ### 18.4 Storage Limitations
 
 The application should request persistent browser storage where supported.
@@ -1200,7 +1251,8 @@ Where browser locking capabilities are supported:
 - A second instance detects that another instance is active.
 - The second instance displays a message asking the user to close the other instance before continuing.
 
-Where the locking capability is unavailable, use a safe fallback that avoids claiming multi-tab synchronization or conflict resolution.
+Where the locking capability is unavailable, warn that exclusivity cannot be assured, use a safe fallback, and remain usable.
+Do not claim multi-tab synchronization or conflict resolution.
 
 The MVP does not support simultaneous editing across multiple tabs.
 
@@ -1239,6 +1291,10 @@ The interface must provide:
 - Validation errors must be associated with their fields.
 - Dynamic status updates must be announced appropriately without excessive interruptions.
 - Dialogs must expose their purpose and available actions.
+- Undo availability, completion, and expiration must be announced meaningfully.
+- Do not announce the remaining Undo countdown every second.
+- WCAG 2.2 Success Criterion 2.2.1 (Timing Adjustable) is addressed by the pre-encounter 10–100 second Undo duration control, with a 10-second default.
+- WCAG 2.2 Success Criterion 4.1.3 (Status Messages) applies to the meaningful Undo availability, completion, and expiration announcements.
 
 ### 20.4 Touch Accessibility
 
@@ -1275,6 +1331,14 @@ The application is mobile-first, but all functionality must remain usable on lar
 - Avoid stretching narrow forms and controls unnecessarily.
 - Preserve the same information hierarchy and interaction behavior.
 - Desktop visual optimization is not an MVP requirement.
+
+Supported browsers:
+
+- The current stable and previous major versions of Chrome, Edge, Firefox, and Safari on desktop and mobile, where the required APIs are available.
+- Core workflows remain usable in regular browser tabs without installation.
+- Browser-specific installation and optional capabilities are progressive enhancements.
+- Platform limitations must be explained rather than presented as unsupported guarantees.
+- Core workflows must be validated in real browsers.
 
 The application must not require a mobile device to function.
 

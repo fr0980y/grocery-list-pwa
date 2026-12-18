@@ -115,6 +115,26 @@ The MVP supports:
 - Unassigned, when the location is unknown.
 
 Departments are predefined and shared across branches.
+The fixed built-in departments and their stable internal IDs have these exact labels:
+- Produce
+- Meat
+- Seafood
+- Deli
+- Bakery
+- Dairy
+- Frozen
+- Floral
+- Pharmacy
+- Health & Beauty
+- Prepared Foods
+- Seasonal
+
+Departments, their IDs, and aisles are part of the three distinct location types:
+- Aisle: a positive whole number.
+- Department: a stable predefined department ID.
+- Unassigned: the fallback location used when no aisle or department has been assigned.
+
+Built-in departments and the built-in category list are neither user-created nor user-managed. Users cannot add, rename, delete, or reorder them.
 
 Aisle numbers are entered freely as positive whole numbers. There is no configured maximum or fixed aisle count.
 
@@ -131,6 +151,25 @@ Categories are global and predefined for the MVP.
 Each GroceryItem may have zero or one category.
 
 Users cannot create, rename, or delete categories in the MVP.
+
+The fixed built-in categories and their stable internal IDs have these exact labels:
+- Produce
+- Meat & Seafood
+- Dairy & Eggs
+- Bakery
+- Deli
+- Frozen Foods
+- Pantry
+- Breakfast & Cereal
+- Baking Supplies
+- Condiments & Sauces
+- Beverages
+- Snacks & Candy
+- Household
+- Personal Care
+- Health & Wellness
+- Baby
+- Pet Supplies
 
 ### 4.7 Shopping List
 
@@ -163,6 +202,7 @@ Users must be able to:
 Creating a store requires only its name. A store may exist without any branches.
 
 Store names must be unique globally, ignoring capitalization and leading/trailing whitespace.
+Names must be trimmed on submission. When editing, the current record must be excluded from the uniqueness check, and capitalization-only changes must be allowed and persisted. If a submitted name is unchanged after normalization, the application must avoid an unnecessary name write while still allowing other edited fields to save.
 
 Renaming a store must not affect its branches, associations, or shopping lists.
 
@@ -182,6 +222,7 @@ Users must be able to:
 Creating a branch requires only its name.
 
 Branch names must be unique within their parent store, ignoring capitalization and leading/trailing whitespace. Different stores may have branches with the same name.
+Names must be trimmed on submission. When editing, the current record must be excluded from the uniqueness check, and capitalization-only changes must be allowed and persisted. If a submitted name is unchanged after normalization, the application must avoid an unnecessary name write while still allowing other edited fields to save.
 
 A new branch must start with:
 - No grocery item associations.
@@ -271,6 +312,9 @@ Users must be able to edit global item information:
 Changes to global item information must be reflected wherever that GroceryItem is displayed.
 
 Editing global information must not overwrite existing shopping-list entry quantities or units.
+
+Grocery item names must be trimmed on submission and compared case-insensitively for uniqueness.
+When editing, exclude the current GroceryItem from the uniqueness check. Capitalization-only changes must be persisted. If the normalized name is unchanged, the application must avoid an unnecessary write and may still save other changed fields.
 
 ### 6.4 Deleting Grocery Items
 
@@ -369,6 +413,9 @@ Each branch's list must persist independently of other branches.
 Switching branches must preserve all existing list entries and purchase states.
 
 The database must enforce the one-active-list-per-branch invariant.
+
+Every active ShoppingListEntry must reference an existing GroceryItem and exactly one matching StoreItemAssociation for the active shopping list's owning branch.
+Related creation and deletion operations must be atomic.
 
 Multiple named lists, archived lists, and historical shopping sessions are outside the MVP.
 
@@ -492,6 +539,12 @@ Shopping areas must progressively reorder during the trip:
 - Unvisited areas retain their predefined relative order.
 - Unassigned always appears last, including when it contains purchased items.
 
+Route history is persistent, independent per branch and list, and represents actual shopping progress.
+Unchecking an item, subsequent purchases, and location moves of purchased or unpurchased items must not erase or rewrite an area's visit.
+When an Unassigned purchased item receives a location through the purchase prompt, its assigned destination becomes visited.
+Moving an item to or from Unassigned through item settings does not create or rewrite route visits.
+Route history must not be derived solely from currently purchased entries.
+
 Changing an item's location immediately changes its displayed position while preserving purchased status and purchase sequence.
 
 ### 8.8 Shopping-Area Presentation
@@ -551,6 +604,10 @@ If the user adds an item after dismissing the completion prompt, the list become
 
 The prompt may appear again when the newly active list becomes fully purchased.
 
+The location assignment prompt for a purchased Unassigned item must be resolved before the completion prompt is displayed.
+If the user saves a location, checking Make this a regular item must mark the item regular; leaving it unchecked must preserve an existing regular designation.
+If the location prompt is dismissed, the item must remain Unassigned and its existing regular designation must be preserved.
+
 ### 9.2 Generate from Regular Items
 
 Generating a new list from regular items must perform a merge-and-regenerate operation:
@@ -564,9 +621,16 @@ Generating a new list from regular items must perform a merge-and-regenerate ope
 
 A retained unchecked entry representing a regular item must not be duplicated or have its quantity and unit overwritten.
 
-The operation requires confirmation because purchased entries will be discarded and the list will be modified.
+The operation requires confirmation only when purchased entries will be discarded.
+It requires no confirmation for an empty or unchecked-only list.
+Cancelling a required confirmation leaves the existing list unchanged.
 
-Canceling leaves the existing list unchanged.
+The application must also provide Default items as an explicit Shopping-screen action for an empty, partially completed, or fully completed list.
+Require confirmation only when purchased entries will be discarded.
+Do not require confirmation for an empty or unchecked-only list.
+On confirmation or on an operation that requires no confirmation, apply the merge-and-regenerate rules above.
+Cancelling confirmation leaves the list unchanged.
+Regeneration resets the current-trip route history.
 
 ### 9.3 Clear List
 
@@ -574,7 +638,8 @@ Clearing a list immediately removes all entries from the visible shopping list.
 
 The application must offer Undo without requiring a separate confirmation.
 
-Undo restores the exact previous entries and their states.
+Undo restores the exact previous entries and their states and restores the exact route history.
+Clear resets the route history. Default items regeneration resets the route history.
 
 Permanent deletion occurs after the Undo period expires.
 
@@ -633,7 +698,11 @@ The Shopping screen must provide a clearly accessible store/branch selector and 
 
 The user must be able to access Settings without disrupting shopping-list state.
 
-The only general application setting required for the MVP is Theme.
+Settings contains exactly two preferences:
+- Theme: System, Light, or Dark.
+- Undo duration: 10 to 100 seconds, defaulting to 10 seconds and persisted in AppSettings.
+
+Changing the Undo duration affects subsequent undoable operations only.
 
 ---
 
@@ -652,8 +721,6 @@ Light and Dark explicitly override the system preference.
 The selected theme must persist across application launches.
 
 When System is selected, changes to the system preference must be reflected automatically.
-
-Additional configurable settings are not required for the MVP unless a concrete product requirement establishes their necessity.
 
 ---
 
@@ -682,6 +749,11 @@ Offline launch and reload must be supported as part of the PWA implementation.
 
 The initial application load and initial caching require an internet connection.
 
+The complete application shell, including every screen, must be cached before offline readiness is claimed.
+During initial loading and caching, show clear setup/loading status.
+If required assets cannot be cached, explain the failure, offer retry, and allow online use where possible.
+Do not report offline readiness until all required assets are available.
+
 ### 13.3 Local Data Isolation
 
 Each browser profile and device maintains an independent local database.
@@ -706,6 +778,10 @@ A migration failure must not silently reset, overwrite, or discard existing data
 
 If a migration cannot complete safely, the application must preserve existing data and report the problem clearly.
 
+Database updates and application updates must maintain compatibility with existing local data.
+If an upgrade is blocked or a migration cannot complete safely, explain the block and preserve the existing database.
+The application must never silently reset or discard local data during an upgrade.
+
 ### 13.6 Application Updates
 
 New application versions must be prepared in the background when online.
@@ -724,7 +800,8 @@ Use the Web Locks API where supported to coordinate access.
 
 If another active instance is detected, explain that the user must close the other instance.
 
-Where Web Locks are unsupported, provide an appropriate fallback.
+Where Web Locks are unsupported, provide a fallback that warns that exclusivity cannot be assured and remains usable.
+Do not claim stronger synchronization or conflict-resolution guarantees than the available browser capability provides.
 
 Multi-tab synchronization and conflict resolution are not MVP requirements.
 
@@ -759,18 +836,40 @@ Requirements include:
 - Accessible dialogs and confirmation workflows.
 - Status communication that does not rely on color alone.
 
-### 14.3 Responsive Compatibility
+The Undo control must be keyboard operable.
+Assistive technology must receive meaningful announcements for Undo availability, completion, and expiration, but not a per-second countdown.
+The 10–100 second duration is adjustable to provide an accessible opportunity and address WCAG 2.2 Success Criterion 2.2.1 (Timing Adjustable).
+The meaningful Undo availability, completion, and expiration announcements address WCAG 2.2 Success Criterion 4.1.3 (Status Messages).
+Elapsed time must include background suspension.
+
+### 14.3 Undo Lifecycle
+
+The application must use one global, most-recent Undo opportunity for shopping-list entry removal, branch association removal, and Clear list.
+
+- The user may set the opportunity to any duration from 10 through 100 seconds. The default is 10 seconds and the setting persists in AppSettings.
+- A change applies only to subsequently started undoable operations; an operation already running keeps the duration selected when it began.
+- Measure elapsed real time, including background suspension.
+- A subsequent undoable action replaces the previous opportunity only after the previous action is finalized.
+- Branch switching and unrelated operations do not invalidate the opportunity.
+- An operation that conflicts with pending Undo work must first finalize that work.
+- Closing or reloading the application finalizes pending work. Unexpected termination must finalize pending work on startup. Undo must not cross sessions.
+- Durable recovery may not depend on guaranteed browser unload callbacks.
+- Persist sufficient pending-operation recovery data to restore the exact affected records or safely finalize the operation.
+- If finalization fails, preserve recoverable data, block conflicting changes, explain the failure in plain language, and offer retry.
+- Restoration and finalization of related records must be atomic.
+
+### 14.4 Responsive Compatibility
 
 The application must be usable on:
-- Modern Chrome on Android.
-- Safari on iPhone and iPad.
-- Chrome and Edge on desktop.
+- The current stable and previous major versions of Chrome, Edge, Firefox, and Safari on desktop and mobile, where the required APIs are available.
 
 The application must remain functional when used in a regular browser without installation.
 
 Platform-specific limitations involving storage, installation, background behavior, and browser APIs must be handled appropriately.
+Unsupported capabilities must progressively enhance rather than prevent core use.
+Core workflows must be validated in real browsers, and platform-specific differences must be documented.
 
-### 14.4 Reliability and Data Integrity
+### 14.5 Reliability and Data Integrity
 
 The application must preserve data integrity during normal operations and failures.
 
@@ -785,7 +884,7 @@ The application must not:
 
 Storage failures and other operational errors must be communicated in understandable language.
 
-### 14.5 Maintainability
+### 14.6 Maintainability
 
 The implementation must:
 - Separate presentation, business logic, data access, and persistence.
