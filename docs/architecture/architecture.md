@@ -184,25 +184,17 @@ Browser-specific behavior must be isolated so that domain logic and most applica
 
 Dependencies should flow toward the domain and application abstractions rather than allowing lower-level implementation details to spread throughout the application.
 
-The intended dependency direction is:
+Source-code dependencies and runtime calls are distinct. The intended source dependency direction is:
 
 ```text
-Presentation
-    |
-    v
-Application
-    |
-    v
-Domain
-    |
-    v
-Data Access
-    |
-    v
-Persistence / Browser Integration
+Presentation --> Application-facing abstractions
+Application --> Domain rules
+Application --> Data Access abstractions
+Data Access implementation --> Persistence / Browser Integration
 ```
 
-This diagram represents the conceptual separation of responsibilities, not a requirement that every function call pass through every layer.
+Domain logic must not depend on React, Dexie, or browser APIs.
+This diagram represents source-code dependency direction, not a prohibition on runtime calls in the reverse presentation direction.
 
 The following rules apply:
 
@@ -406,6 +398,8 @@ In particular:
 - A shopping-list entry belongs to one list and references one global grocery item.
 - The branch of an entry is derived through its shopping list.
 - Application settings may reference the last-used branch.
+- Every active shopping-list entry must reference an existing global grocery item and exactly one association matching the entry's owning branch and grocery item.
+- Persistent route-history state belongs to the individual branch and shopping list and must not be reconstructed solely from current purchase state.
 
 The database must prevent duplicate branch associations and duplicate shopping-list entries for the same grocery item.
 
@@ -432,6 +426,7 @@ Examples include:
 ### Store and Branch Operations
 
 - Create store.
+- Create branch with its empty shopping list and last-used branch update as one atomic operation.
 - Rename store.
 - Delete store.
 - Create branch.
@@ -463,9 +458,13 @@ Examples include:
 - Edit shopping-list quantity and unit.
 - Mark an item purchased.
 - Mark an item unpurchased.
+- Record and preserve persistent branch/list route visits without rewriting them for item rechecks or location moves.
+- Assign a destination visit when an Unassigned purchase is assigned through the approved prompt.
 - Remove an item from the shopping list.
 - Clear the active list.
 - Generate a list from regular items.
+- Reset route history after successful list regeneration.
+- Restore exact prior route history when a Clear list operation is undone.
 - Calculate shopping progress.
 - Derive shopping-area and item ordering.
 
@@ -473,6 +472,9 @@ Examples include:
 
 - Retrieve application settings.
 - Update the theme preference.
+- Retrieve and update the persisted Undo-duration preference.
+- Validate Undo duration within the inclusive `10`–`100` second range.
+- Capture the configured duration when an undoable operation begins; preserve that operation's captured deadline if the setting changes.
 - Update the last-used branch reference.
 
 ### 8.1 Operation Boundaries
@@ -508,15 +510,21 @@ The following operations require atomic behavior:
 
 | Operation | Records involved |
 |---|---|
-| Create and Add from Shopping | GroceryItem, StoreItemAssociation, ShoppingListEntry |
-| Add existing item to a branch and shopping list | StoreItemAssociation, ShoppingListEntry |
-| Remove from this store | StoreItemAssociation, optional ShoppingListEntry |
+| Create and Add from Shopping | GroceryItem, StoreItemAssociation, ShoppingListEntry, and `ShoppingList.nextAddSequence` |
+| Create branch | StoreBranch, ShoppingList, and relevant AppSettings last-used branch update |
+| Add existing item to a branch and shopping list | StoreItemAssociation, ShoppingListEntry, and `ShoppingList.nextAddSequence` |
+| Remove shopping-list entry | Entry snapshot/removal and pending-Undo state/deadline |
+| Remove from this store | StoreItemAssociation, optional ShoppingListEntry snapshot/removal, and pending-Undo state/deadline |
+| Restore shopping-list or branch-association Undo | Affected snapshots, pending-Undo state, and exact route-history state where relevant |
 | Delete global grocery item | GroceryItem, all related associations and entries |
 | Delete branch | StoreBranch, associations, ShoppingList, entries, relevant settings |
 | Delete store | Store, branches, associations, lists, entries, relevant settings |
-| Generate default items | Existing entries and newly generated entries |
-| Clear shopping list | All active entries and their Undo lifecycle state |
+| Generate default items | Existing entries, newly generated entries, `ShoppingList.nextAddSequence`, and branch/list route-history reset |
+| Clear shopping list | All active entries, route-history snapshot/restoration state, and Undo lifecycle state |
 | Finalize an Undoable removal | All records belonging to the pending deletion operation |
+| Assign Unassigned purchase destination | StoreItemAssociation location and regular designation, `StoreBranch.lastUsedAisleNumber` when an aisle is assigned, persistent route-history update, and entry purchase metadata |
+| Purchase item | `ShoppingList.nextPurchaseSequence`, ShoppingListEntry purchase metadata, and persisted route-history state if this is the area's first visit |
+| Unpurchase item | ShoppingListEntry purchase metadata only; route-history state remains unchanged |
 
 The exact transaction scopes and implementation should be established alongside the corresponding application operations.
 
@@ -564,8 +572,16 @@ When an undoable operation occurs:
 3. The affected records remain recoverable during the Undo period.
 4. Undo restores the exact prior state.
 5. Expiration permanently finalizes the deletion.
+6. The opportunity belongs to one global most-recent slot across the application.
 
 Related records removed by one operation must share one logical Undo action.
+The deadline duration is captured from `AppSettings.undoDurationSeconds` when the operation begins.
+Subsequent setting changes must not alter a running opportunity.
+Elapsed time includes time spent in the background.
+
+Only one undoable action may occupy the global slot. A new undoable action replaces the prior opportunity after the prior action is finalized.
+Branch switching and unrelated operations do not replace or invalidate the slot.
+An operation that conflicts with pending recovery work must finalize that work before proceeding.
 
 ### 10.2 Persistence Requirements
 
@@ -573,13 +589,16 @@ Undo state must not exist only in component state or another temporary in-memory
 
 The implementation must account for:
 
-- Page reloads.
-- Browser closure.
-- Application restarts.
+- Close or reload finalizing pending work.
+- Unexpected termination finalizing pending work on startup.
 - Interrupted application sessions.
 - Expired Undo operations discovered during startup.
+- No cross-session Undo opportunity.
 
 A pending deletion must have enough information to identify and restore or finalize every affected record.
+For Clear list, pending recovery must include sufficient state to restore the exact list entries and exact route history.
+If finalization fails, the pending operation and all affected recoverable data remain available, conflicting mutations are blocked, the user receives understandable failure and retry status, and no partial finalization is reported as successful.
+Restoration or finalization of the pending operation and every related record must use the same atomic transaction boundary.
 
 ### 10.3 Implementation Decision
 
@@ -593,7 +612,9 @@ Possible approaches include:
 
 The chosen design must preserve atomicity, restore exact prior state, and support expiration after interruptions.
 
-The exact Undo duration is a product/UX detail to be finalized before implementation. It must not be hardcoded independently in multiple features.
+The 10-second default and inclusive 10–100 second range are approved product decisions.
+The architecture must persist the configured duration in `AppSettings` and capture an operation-specific duration/deadline when the opportunity begins.
+The countdown must not require guaranteed browser unload callbacks.
 
 Permanent global item, branch, and store deletions bypass this lifecycle and require confirmation.
 
@@ -612,6 +633,7 @@ Persistent state belongs in IndexedDB and includes:
 - Shopping lists.
 - Shopping-list entries.
 - Theme preference.
+- Undo-duration preference.
 - Last-used branch reference.
 - Any durable metadata required for pending Undo operations.
 
@@ -731,6 +753,10 @@ The application shell should include the resources necessary to:
 
 The application must distinguish between an initial load that has not yet been cached and a subsequent offline launch.
 
+Offline readiness must not be reported until the complete application shell and every navigable screen are cached successfully, including screens never visited.
+The initial UI must show setup/loading state while required assets are cached.
+If caching fails or remains incomplete, explain that offline readiness is not established, offer retry, and allow normal online use where possible.
+
 ### 13.2 Local Data Operations
 
 Normal application operations use IndexedDB through Dexie.
@@ -744,6 +770,7 @@ This includes:
 - Branch associations.
 - Shopping-list operations.
 - Theme preference.
+- Undo-duration preference.
 - Undo operations.
 
 No cloud service or remote API is part of the MVP data path.
@@ -763,6 +790,8 @@ The architecture must support:
 - User notification when an update is ready.
 - Controlled activation and reload after user acceptance.
 - No forced interruption during active use.
+- Database/application compatibility checks before activation.
+- Clear reporting and no automatic reset if a database upgrade or migration is blocked.
 
 The service worker must not silently replace application resources in a way that disrupts an active session.
 
@@ -781,6 +810,9 @@ The application must provide the appropriate installability support for platform
 Platform-specific installation behavior must be treated as a browser capability, not assumed to be identical across Android, iOS, and desktop browsers.
 
 The application remains usable through a normal browser even when installation is unavailable.
+
+The formally supported targets are Chrome on Android, Safari on iPhone and iPad, and Chrome and Edge on desktop.
+Browser-specific installation and optional capabilities remain progressive enhancements. Unsupported capabilities must not prevent core application use in the supported targets.
 
 ## 14. Browser Storage and Data Protection
 
@@ -841,6 +873,10 @@ Migrations must:
 - Handle invalid or unexpected legacy records safely.
 - Be tested against representative prior database states.
 
+Migrating legacy records must preserve referential integrity and the logical data-model constraints.
+Where the correct recovery of ambiguous or inconsistent data cannot be determined, the migration must be blocked and the problem reported clearly. It must not silently discard valid data, manufacture route history, or proceed with an unsafe database state.
+The exact repair, recovery, and blocking strategy remains an implementation decision.
+
 ### 15.2 Migration Failure
 
 A failed migration must not silently reset, delete, or overwrite the user's database.
@@ -880,6 +916,8 @@ The architecture must provide a safe fallback for browsers that do not support i
 
 The fallback must not claim that multi-tab synchronization or conflict resolution exists.
 
+When exclusive access cannot be established reliably, warn the user that concurrent use may cause conflicts, but keep the application usable.
+
 The precise fallback mechanism must be evaluated during implementation and documented in the relevant technical decision.
 
 ### 16.3 Scope
@@ -910,6 +948,10 @@ Architectural requirements include:
 - Accessible validation and error messages.
 - Adequate touch targets.
 - Focus management for overlays and navigation transitions.
+- Keyboard-operable Undo controls.
+- Meaningful assistive-technology announcements for Undo availability, completion, and expiration.
+- No per-second countdown announcements.
+- The Undo duration control is available before the user performs an undoable operation. It is adjustable from 10 through 100 seconds, with a 10-second default.
 
 Accessibility behavior should be implemented and tested as components and workflows are developed, not postponed until final release.
 
@@ -980,6 +1022,8 @@ Examples include:
 - Transaction behavior.
 - Atomic multi-record operations.
 - Undo persistence and restoration.
+- Undo-duration persistence and migration; active countdown snapshots must remain independent of later setting changes.
+- Route-history persistence and exact Clear/Undo and Default-items reset/restoration behavior.
 - Schema migrations.
 
 Tests should verify failure cases as well as successful operations.
@@ -1035,6 +1079,10 @@ Browser-level tests are particularly valuable for:
 - Browser locking.
 - Responsive layout.
 - End-to-end shopping workflows.
+- Complete offline navigation, including screens not previously visited.
+- Service-worker update compatibility and blocked-upgrade recovery.
+- Storage failures and recovery guidance.
+- Instance detection and fallback behavior.
 
 The absence of Playwright in the initial test setup does not remove the requirement to validate these behaviors before release.
 
@@ -1049,6 +1097,7 @@ Tests must verify:
 - New fields receive appropriate values.
 - Removed or changed fields are handled safely.
 - Migration failure does not silently reset the database.
+- Migration tests cover representative existing settings, valid and invalid data states, referential integrity, sequence preservation or safe blocking, route-history preservation or no-invention, and pending-Undo reconciliation or finalization.
 
 ## 20. Deployment Architecture
 
@@ -1096,6 +1145,7 @@ Before a release, validate:
 - PWA installation works on supported platforms.
 - Core shopping operations work without network access.
 - Accessibility and responsive behavior remain acceptable.
+- The formal support targets are validated on Chrome on Android, Safari on iPhone and iPad, and Chrome and Edge on desktop.
 
 ## 21. Security and Privacy Considerations
 
@@ -1164,7 +1214,7 @@ The architecture is considered correctly implemented when:
 4. Domain rules can be tested independently of React and browser APIs.
 5. Multi-record operations use appropriate transaction boundaries.
 6. Failed operations do not leave partially updated records.
-7. Undo operations remain reliable across reloads and interrupted sessions.
+7. Undo operations restore or safely finalize exactly once, survive startup recovery as needed, and never offer cross-session Undo.
 8. IndexedDB schema changes use controlled migrations.
 9. Migration failure does not silently reset user data.
 10. Browser-only APIs are not accessed during static generation or server-side rendering.

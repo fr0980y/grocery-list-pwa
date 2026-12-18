@@ -37,6 +37,10 @@ The MVP uses the following persistent entities:
 | `ShoppingListEntry` | Represents an individual grocery item on a branch's active shopping list. |
 | `AppSettings` | Stores application-wide preferences and the last-used branch reference. |
 
+Each shopping list also has persisted route-history state that records areas that have been visited during the current shopping trip.
+
+Pending undoable operations require enough persisted recovery state to restore or finalize the affected records. The physical representation is an implementation choice.
+
 Categories and shopping departments are predefined application data, not user-managed database entities in the MVP.
 
 ## 4. Entity Definitions
@@ -257,6 +261,9 @@ It references the global grocery item and its owning shopping list. The branch i
 - Editing an entry does not change its original addition sequence.
 - Editing an entry does not change its purchased state or purchase sequence.
 - The shopping-list entry does not store its own location or regular-item designation. Those values belong to its branch's `StoreItemAssociation`.
+- Purchased entries must have `isPurchased = true`, a non-null `purchaseSequence`, and a non-null `purchasedAt`.
+- Unpurchased entries must have `isPurchased = false`, `purchaseSequence = null`, and `purchasedAt = null`.
+- Purchase and unpurchase operations must update these fields as one atomic metadata change.
 
 #### Addition ordering
 
@@ -275,7 +282,11 @@ This provides deterministic ordering without relying on timestamps, which may no
 `purchaseSequence` records the order in which entries were marked purchased.
 
 - When an unchecked entry becomes purchased, assign the next available purchase sequence and set `purchasedAt`.
+- Purchase-sequence allocation and entry metadata updates must occur in one atomic transaction.
+- A sequence is consumed only when the purchase transaction commits successfully.
+- If the transaction fails, neither the entry metadata nor `ShoppingList.nextPurchaseSequence` may remain inconsistent.
 - When a purchased entry becomes unchecked, clear both `purchaseSequence` and `purchasedAt`.
+- Unpurchasing must preserve `ShoppingList.nextPurchaseSequence`; it only clears the entry metadata.
 - Re-purchasing an entry assigns a new purchase sequence.
 - Editing quantity, unit, or location does not change purchase ordering.
 - Purchase sequence values are not reused after an entry is unchecked or deleted.
@@ -294,6 +305,7 @@ The MVP requires one logical settings record.
 |---|---|---|---|
 | `id` | String | Yes | Fixed identifier for the singleton settings record. |
 | `theme` | String | Yes | Selected theme preference. |
+| `undoDurationSeconds` | Number | Yes | User-selected Undo duration in seconds. |
 | `lastUsedBranchId` | String or null | Yes | Identifier of the last-used branch, if one is available. |
 | `createdAt` | Number | Yes | Creation timestamp in Unix milliseconds. |
 | `updatedAt` | Number | Yes | Last modification timestamp in Unix milliseconds. |
@@ -306,10 +318,25 @@ The supported values are:
 - `light`
 - `dark`
 
+**Undo duration**
+
+The supported range is:
+
+- Default: `10` seconds.
+- Minimum: `10` seconds.
+- Maximum: `100` seconds.
+
 **Rules**
 
 - Only one logical settings record exists.
 - The theme preference defaults to `system`.
+- The Undo duration defaults to `10` seconds and must remain in the inclusive `10`–`100` second range.
+- Database initialization or migration must atomically create the singleton with the approved theme and Undo-duration defaults when no settings record exists.
+- Initialization must not overwrite an existing settings record or discard an existing `theme` or `lastUsedBranchId`.
+- If legacy storage contains multiple settings records, migration must preserve valid existing settings and must not proceed unsafely. The exact strategy for resolving the legacy records remains an implementation decision, subject to the approved data-preservation and integrity guarantees.
+- A duration change affects subsequent undoable operations only.
+- When an undoable operation begins, its application service captures the current configured duration as the operation-specific deadline duration.
+- Changing `AppSettings.undoDurationSeconds` must not change the deadline of an already-running Undo opportunity.
 - `lastUsedBranchId` references a valid branch when populated.
 - If the referenced branch is deleted, the setting must be cleared.
 - If no valid last-used branch exists, the application must prompt the user to select a branch rather than silently choosing another.
@@ -329,7 +356,26 @@ Grocery categories are predefined identifiers used to organize and describe glob
 - Category definitions are application constants.
 - Users cannot add, rename, delete, or reorder categories in the MVP.
 - Categories do not determine shopping-list area ordering or route capture.
-- Exact category names and identifiers will be established during UX and implementation planning.
+- Categories have stable internal IDs and the following exact user-facing labels:
+  - `Produce`
+  - `Meat & Seafood`
+  - `Dairy & Eggs`
+  - `Bakery`
+  - `Deli`
+  - `Frozen Foods`
+  - `Pantry`
+  - `Breakfast & Cereal`
+  - `Baking Supplies`
+  - `Condiments & Sauces`
+  - `Beverages`
+  - `Snacks & Candy`
+  - `Household`
+  - `Personal Care`
+  - `Health & Wellness`
+  - `Baby`
+  - `Pet Supplies`
+
+Exact internal ID strings are an implementation choice, but IDs must remain stable and the labels must remain fixed.
 
 ### 5.2 Shopping Departments
 
@@ -339,7 +385,21 @@ Shopping departments are predefined location choices used by branch associations
 - Users cannot create, rename, delete, or reorder departments in the MVP.
 - Departments are distinct from grocery categories.
 - Department values belong to a branch-specific `StoreItemAssociation`.
-- Exact department names and identifiers will be established during UX and implementation planning.
+- Departments have stable internal IDs and the following exact user-facing labels:
+  - `Produce`
+  - `Meat`
+  - `Seafood`
+  - `Deli`
+  - `Bakery`
+  - `Dairy`
+  - `Frozen`
+  - `Floral`
+  - `Pharmacy`
+  - `Health & Beauty`
+  - `Prepared Foods`
+  - `Seasonal`
+
+Exact internal ID strings are an implementation choice, but IDs must remain stable and the labels must remain fixed.
 
 Neither categories nor departments require separate user-managed database tables in the MVP.
 
@@ -388,6 +448,8 @@ The logical model requires the following constraints.
 | Store item association | Unique combination of `storeBranchId` and `groceryItemId`. |
 | Shopping list | Unique `storeBranchId`; exactly one list per branch. |
 | Shopping-list entry | Unique combination of `shoppingListId` and `groceryItemId`. |
+| Shopping-list entry integrity | Every entry must reference an existing `GroceryItem` and exactly one `StoreItemAssociation` matching both the entry's owning branch and grocery item. |
+| Route history | Route-history state belongs to one active shopping list and records visits independent of the current purchased-state set. |
 | Aisle number | Positive whole number, with no configured maximum. |
 | Grocery category | Null or a valid predefined category identifier. |
 | Shopping department | A valid predefined department identifier when the location type is `Department`. |
@@ -397,6 +459,10 @@ Uniqueness checks must be enforced when the user submits a create or add operati
 Where names are compared, leading and trailing whitespace is ignored and capitalization does not affect uniqueness.
 
 The physical database schema must enforce these constraints as reliably as IndexedDB permits. Operations that depend on multiple records must use appropriate transaction boundaries.
+
+When a migration encounters legacy records that could violate these constraints, it must preserve valid existing data and maintain referential integrity.
+If the correct recovery cannot be determined safely, the migration must be blocked and the problem reported clearly. The exact repair or recovery strategy remains an implementation decision.
+Migration must not silently discard valid records, introduce duplicate names or relationships, create invalid sequence values, or manufacture route-history visits.
 
 ## 8. Quantity and Unit Validation
 
@@ -443,18 +509,24 @@ Within a shopping area:
 
 ### 9.2 Shopping-area ordering
 
-Shopping-area ordering is derived from the branch associations and purchase sequence of the entries.
+Shopping-area ordering combines the branch associations and purchase sequence with persisted route-history state.
 
-- Areas containing purchased items are considered visited.
+- A visit is recorded only by a first purchase or by the approved purchase-time assignment of a location to an Unassigned purchase.
+- Areas containing purchased items are not considered visited solely because a purchased entry currently exists.
+- The first purchase in an area records a visit and that visit position is retained.
 - Visited areas are ordered by the purchase sequence of the first item purchased in each area.
 - Subsequent purchases within an already visited area do not change that area's position.
 - Returning to an already visited area does not change its position.
 - Areas without purchased items retain their predefined relative order.
 - `Unassigned` is always presented last, including when it contains purchased items.
 
-No separate persisted route-order record is required for the MVP.
+Route history is independent per branch and shopping list. It is not derived solely from currently purchased entries.
+Unchecking an entry, changing quantity or unit, moving a purchased or unpurchased item, or later purchases must not erase or rewrite an existing visit.
+When an item that is purchased while `Unassigned` receives a location through the purchase prompt, the assigned destination becomes a visit.
+Moving a location without that purchase-time assignment does not create a route visit.
+Unassigned itself is not a route visit. A route-history record must be unique per visited area within a branch/list, must reference a valid Aisle or Department location, and must preserve a position consistent with the purchase sequence that recorded the first visit.
 
-The application derives the displayed ordering from current shopping-list entries, their purchase metadata, and their branch-specific associations.
+The exact persisted representation of route history is an implementation choice.
 
 ### 9.3 Location changes
 
@@ -463,6 +535,8 @@ Changing an item's branch association location must not modify the entry's purch
 The application recalculates the displayed area placement using the new location while preserving the current-trip purchase history.
 
 If an item is purchased while its location is `Unassigned`, the user may assign a location through the purchase-time prompt. Dismissing that prompt leaves the association unchanged.
+
+If the assignment is an aisle number, the branch's `lastUsedAisleNumber` must be updated together with the association, route history, and shopping-list purchase metadata. The update must not leave the branch preference inconsistent with a failed or partial destination assignment.
 
 ## 10. List Generation and Regeneration
 
@@ -480,6 +554,7 @@ When the user chooses to generate a list from the branch's regular items:
 6. Leave unavailable default values blank.
 7. Set all resulting entries to unchecked.
 8. Preserve the addition sequence of retained entries and assign new sequence values to generated entries.
+9. Reset the branch/list route history after successful regeneration.
 
 A regular item already represented by a retained unchecked entry must not be duplicated.
 
@@ -489,7 +564,9 @@ If the branch has no regular items, the resulting list contains only the retaine
 
 Clearing the list removes all entries from the active list from the user's immediate view.
 
-The operation must support Undo. The affected records remain recoverable during the Undo period and are permanently deleted when that period expires.
+The operation must support Undo. The affected records and exact prior route history remain recoverable during the operation's captured Undo opportunity.
+Undo restores the prior list and route history exactly.
+When the opportunity expires or is otherwise finalized, the pending deletion completes.
 
 The shopping-list record itself remains in place.
 
@@ -572,6 +649,16 @@ The logical data requirements are:
 - Undo must restore the exact previous state.
 - Expiration must finalize the deletion.
 - Related records removed by one user operation must be restored or finalized together.
+- One global most-recent Undo opportunity applies across the application.
+- A subsequent undoable action replaces the previous opportunity only after the previous action is finalized.
+- Branch switching and unrelated operations do not invalidate the opportunity.
+- An operation that conflicts with pending Undo work must finalize the pending work first.
+- The configured duration is read only when an undoable operation begins; changing the setting does not alter an active opportunity.
+- Elapsed time includes application suspension in the background.
+- Close or reload finalizes pending work.
+- Unexpected termination is reconciled by finalizing pending work on startup rather than offering cross-session Undo.
+- Finalization failure preserves recoverable data, blocks conflicting changes, explains the failure, and offers retry.
+- Restoration and finalization of every related record remain atomic.
 
 Examples include:
 
@@ -581,7 +668,9 @@ Examples include:
 
 A single Undo operation may represent multiple related records. For example, removing a branch association and its shopping-list entry must restore both together.
 
-The exact physical implementation of pending deletions is intentionally deferred to the architecture document. That document must determine how pending deletions are represented, how their expiration is recorded, and how Undo remains reliable across reloads, browser closure, or interrupted application sessions.
+The exact physical implementation of pending deletions is intentionally deferred to the architecture and technical decisions documents. Those documents must determine how pending operations are represented, how their captured deadlines are recorded, and how restoration or finalization remains safe across startup and interrupted sessions.
+
+Pending recovery must include sufficient state to restore exact records and route history or to finalize the deletion safely. It must not depend on guaranteed browser unload callbacks.
 
 Permanent deletion operations, including global grocery-item deletion and branch/store deletion, do not use this Undo lifecycle.
 
@@ -624,7 +713,7 @@ The following information does not require its own persistent entity in the MVP:
 | Grocery categories | Predefined application data. |
 | Shopping departments | Predefined application data. |
 | Individual aisle definitions | Aisles are positive whole numbers stored directly in branch associations. |
-| Shopping-area route order | Derived from current purchase sequence and branch-specific locations. |
+| Shopping-area route history | Persisted as route-progress state for an individual branch and shopping list. It is not derived solely from current purchased entries. |
 | Shopping-list progress | Derived from purchased and total entry counts. |
 | Expanded/collapsed area state | Temporary interface state, not persisted. |
 | Search text and filters | Temporary interface state. |
@@ -666,9 +755,11 @@ The following implementation details remain for the architecture and technical d
 5. Physical representation of the discriminated `location` value.
 6. Exact predefined category and department identifiers.
 7. Implementation of the `AppSettings` singleton.
-8. Physical representation and lifecycle management of pending deletions.
-9. Transaction boundaries for multi-record operations.
-10. Safe schema migration and recovery behavior.
+8. Physical representation and migration of `undoDurationSeconds`.
+9. Physical representation and lifecycle management of pending deletions and captured operation deadlines.
+10. Physical representation and lifecycle management of persistent route history.
+11. Transaction boundaries for multi-record operations.
+12. Safe schema migration and recovery behavior.
 
 These details must implement the logical constraints in this document without changing approved product behavior.
 
