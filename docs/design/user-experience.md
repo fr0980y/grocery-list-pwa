@@ -1334,7 +1334,9 @@ The application is mobile-first, but all functionality must remain usable on lar
 
 Supported browsers:
 
-- The current stable and previous major versions of Chrome, Edge, Firefox, and Safari on desktop and mobile, where the required APIs are available.
+- Chrome on Android.
+- Safari on iPhone and iPad.
+- Chrome and Edge on desktop.
 - Core workflows remain usable in regular browser tabs without installation.
 - Browser-specific installation and optional capabilities are progressive enhancements.
 - Platform limitations must be explained rather than presented as unsupported guarantees.

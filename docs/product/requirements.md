@@ -861,7 +861,9 @@ The application must use one global, most-recent Undo opportunity for shopping-l
 ### 14.4 Responsive Compatibility
 
 The application must be usable on:
-- The current stable and previous major versions of Chrome, Edge, Firefox, and Safari on desktop and mobile, where the required APIs are available.
+- Chrome on Android.
+- Safari on iPhone and iPad.
+- Chrome and Edge on desktop.
 
 The application must remain functional when used in a regular browser without installation.
 
