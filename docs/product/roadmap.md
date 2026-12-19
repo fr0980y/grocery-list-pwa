@@ -157,6 +157,8 @@ At the end of this milestone, a user should be able to create and manage stores 
   - Light
   - Dark
 - Persist the theme preference and respond to system theme changes when System is selected.
+- Implement the persisted Undo-duration preference with a 10-second default and an adjustable 10–100 second range.
+- Apply the Undo-duration setting to subsequently started undoable operations, without changing an active countdown.
 
 **Store management**
 
@@ -215,6 +217,7 @@ At the end of this milestone, a user should be able to create and manage stores 
 - Switching branches preserves each branch's independent shopping list.
 - Store and branch deletion preserves global catalog records and removes the appropriate branch-specific data.
 - Theme selection works and persists.
+- Undo duration defaults to 10 seconds, accepts only the 10–100 second range, persists in AppSettings, and affects subsequent undoable operations without changing an active countdown.
 - Empty states and confirmation flows match the approved UX specification.
 - Automated tests cover lifecycle, selection, uniqueness, and deletion behavior.
 - Linting and production build pass.
@@ -414,6 +417,9 @@ This is the milestone that delivers the core user-facing purpose of the applicat
 - Preserve the completed list unchanged when the user cancels.
 - Clear all entries when Clear list is selected, with Undo.
 - Generate a new list from regular items when Default items is selected.
+- Provide Default items as an explicit Shopping-screen action for empty, partially completed, and fully completed lists.
+- Require confirmation before Default items regeneration only when purchased entries will be discarded.
+- Do not require confirmation for an empty or unchecked-only list.
 - Implement merge-and-regenerate behavior:
   - Retain existing unchecked entries and their current quantity/unit.
   - Discard purchased entries.
@@ -422,7 +428,9 @@ This is the milestone that delivers the core user-facing purpose of the applicat
   - Leave unspecified values blank.
   - Ensure all resulting entries are unchecked.
   - Preserve the existing entry for a regular item already represented by an unchecked entry.
-- Require confirmation before regeneration because purchased entries will be discarded.
+- Preserve route history as actual branch/list visit progress, retaining visit order during the trip.
+- Reset route history after successful Default items regeneration.
+- Restore exact route history when Clear list is undone.
 - Avoid repeatedly showing the completion prompt simply because a completed list is revisited.
 - Allow a newly added unchecked item to make a completed list active again.
 
@@ -456,6 +464,9 @@ This is the milestone that delivers the core user-facing purpose of the applicat
 - Item settings and information changes are reflected immediately without losing shopping-list state.
 - Removal and Clear list support the approved Undo behavior.
 - Completion choices behave correctly.
+- Default items remains available on empty, partially completed, and fully completed lists.
+- Default items confirmation occurs only when purchased entries are discarded.
+- Persistent route history retains the trip's visit order, resets after successful regeneration, and restores exactly through Clear Undo.
 - Default items generation implements merge-and-regenerate rather than full replacement.
 - Progress counts and the progress bar reflect the current visible list state.
 - Shopping area expansion/collapse behavior matches the approved temporary-state rules.
@@ -491,6 +502,9 @@ Normal application data operations should already work offline by the end of ear
 
 - Implement the service worker and app-shell caching strategy.
 - Cache the application shell after the first successful online load.
+- Cache every navigable screen and required application asset before reporting offline readiness.
+- Show clear setup/loading status while required assets are cached.
+- If complete caching fails, explain that offline readiness is not established, offer retry, and allow online use where possible.
 - Support closing and reopening the application while offline after successful initial caching.
 - Support normal navigation and application startup offline.
 - Avoid caching strategies that can silently serve incompatible application assets or corrupt application state.
@@ -513,7 +527,7 @@ Normal application data operations should already work offline by the end of ear
   - Chrome and Edge desktop installation.
 - Ensure the application remains fully functional when used in a regular browser without installation.
 - Validate the supported browser targets:
-  - Modern Chrome on Android.
+  - Chrome on Android.
   - Safari on iPhone and iPad.
   - Chrome and Edge on desktop.
 
@@ -561,6 +575,8 @@ Normal application data operations should already work offline by the end of ear
 - The application can be installed where supported.
 - The application works in a normal browser without installation.
 - After a successful initial online load, the app shell can launch offline.
+- After a successful initial online load, every navigable screen is cached before offline readiness is reported.
+- Cache-failure handling shows setup/loading status, explains the failure, offers retry, and permits online use where possible.
 - All normal shopping, catalog, store, and branch operations work offline.
 - Service-worker updates are prepared in the background and applied with user control.
 - Application updates do not erase or corrupt IndexedDB data.

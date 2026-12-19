@@ -27,7 +27,7 @@ The architecture must support the following goals:
 4. **Separation of concerns:** Presentation, application workflows, domain rules, and persistence must have clearly defined responsibilities.
 5. **Maintainability:** Features should be organized so that related functionality can evolve without unnecessary coupling.
 6. **Testability:** Business rules and application operations must be testable independently of the user interface.
-7. **Accessibility:** The architecture must support WCAG 2.2 AA throughout the application.
+7. **Accessibility:** The architecture targets WCAG 2.2 AA throughout the application.
 8. **Static deployment:** The application must be compatible with static export and deployment to Cloudflare Pages.
 9. **Progressive enhancement:** Browser capabilities must be detected and handled gracefully rather than assumed.
 10. **Controlled evolution:** Database migrations and application updates must preserve existing user data.
@@ -935,7 +935,7 @@ This limitation must be communicated clearly when another instance is detected.
 
 Accessibility must be supported by shared components, screen structure, and interaction patterns.
 
-The application must meet WCAG 2.2 AA.
+The architecture targets WCAG 2.2 AA.
 
 Architectural requirements include:
 
@@ -949,7 +949,7 @@ Architectural requirements include:
 - Adequate touch targets.
 - Focus management for overlays and navigation transitions.
 - Keyboard-operable Undo controls.
-- Meaningful assistive-technology announcements for Undo availability, completion, and expiration.
+- Meaningful assistive-technology announcements for Undo availability, countdown status at appropriate intervals, successful completion, and expiration.
 - No per-second countdown announcements.
 - The Undo duration control is available before the user performs an undoable operation. It is adjustable from 10 through 100 seconds, with a 10-second default.
 
@@ -1222,7 +1222,7 @@ The architecture is considered correctly implemented when:
 12. Application updates do not force an interruption during active use.
 13. The application remains compatible with static export and Cloudflare Pages.
 14. Browser capabilities are detected and unsupported features have safe fallbacks.
-15. The application meets WCAG 2.2 AA.
+15. The architecture targets WCAG 2.2 AA.
 16. Automated tests cover domain rules, persistence, and critical workflows.
 17. The application does not transmit user data or introduce prohibited tracking and analytics.
 18. The architecture remains minimal and maintainable without unnecessary dependencies or abstractions.

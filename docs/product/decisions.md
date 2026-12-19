@@ -990,7 +990,9 @@ These operations do not provide Undo.
 
 ## PDR-064 — Offline application use is an MVP requirement
 
-**Status:** Approved
+**Status:** Superseded in part by PDR-070
+
+The following offline requirement remains approved. The browser-support portion below is superseded by PDR-070.
 
 After the first successful online load and complete caching of the application shell and all screens, including screens not yet visited, users must be able to close and reopen the application and navigate offline.
 
@@ -1007,6 +1009,10 @@ Normal application operations must work offline, including:
 The first successful application load and initial caching require internet access.
 
 Show clear initial setup/loading until all required assets are cached; do not claim offline readiness earlier. Explain caching failures, offer retry, and allow online use where possible.
+
+Formal browser-support targets are established by PDR-070; this offline requirement remains applicable to every formally supported target.
+
+The following browser-compatibility text is historical and is superseded by PDR-070:
 
 Target the current stable and previous major versions of Chrome, Edge, Firefox, and Safari on desktop and mobile where the required APIs are available. Browser-specific capabilities and installability are progressive enhancements; document platform limitations.
 
@@ -1074,6 +1080,32 @@ Close or reload finalizes the pending operation. Unexpected termination finalize
 
 The duration is user-adjustable to provide an accessible opportunity without introducing unrelated settings.
 
+## PDR-070 — Formal browser support targets
+
+**Status:** Approved
+
+This decision supersedes only the browser-compatibility portion of PDR-064 and establishes the formal MVP browser-support targets:
+
+- Chrome on Android.
+- Safari on iPhone and iPad.
+- Chrome and Edge on desktop.
+
+Firefox and other browser/platform combinations are not formal MVP support commitments.
+
+The application must remain usable through regular browser access; installation is not required.
+
+Browser-specific installation and optional capabilities remain progressive enhancements. Platform-specific installation, storage, background, and API limitations must be handled and documented appropriately.
+
+PDR-064's offline-operation requirement remains fully approved and applies to the formal support targets.
+
+No browser-version range is established by this decision.
+
+**Rationale:**
+
+- Focuses implementation and validation on the product's approved mobile and desktop targets.
+- Avoids implying formal support commitments for Firefox or additional browser/platform combinations.
+- Preserves regular-browser use and graceful progressive enhancement.
+
 ---
 
 # 13. Explicitly deferred product capabilities
@@ -1112,6 +1144,7 @@ The following earlier approaches are no longer authoritative:
 | Earlier approach | Current decision |
 |---|---|
 | PDR-004 theme-only settings restriction | Superseded in part by PDR-069: Settings contains Theme and Undo duration; the theme choices remain unchanged. |
+| PDR-064 browser-compatibility portion | Superseded in part by PDR-070: offline-operation requirements remain approved, while formal browser targets are now Chrome on Android, Safari on iPhone/iPad, and Chrome and Edge on desktop. |
 | Shared StoreAreaDefinition model for all shopping locations | Numeric aisle locations plus predefined departments |
 | Fixed or configurable aisle count | User-entered positive whole-number aisle values, with no configured maximum |
 | Full replacement when generating default items | Merge-and-regenerate |

@@ -178,9 +178,7 @@ Documentation changes should be reviewed for consistency with the rest of the sp
 
 ## 8. Current Development Status
 
-The project is in the product-definition and architecture-planning phase.
-
-The current documentation establishes:
+The current authoritative documentation set establishes:
 
 - Product requirements and MVP scope.
 - Approved product decisions.
@@ -189,8 +187,6 @@ The current documentation establishes:
 - Logical data model and relationships.
 - Application architecture and technical decisions.
 
-The next phase is a documentation consistency review, followed by AI-SDT review and preparation of a documentation-focused pull request.
+These documents are maintained as the implementation baseline and source of truth for product behavior, UX, data structure, architecture, technical decisions, and sequencing.
 
-Implementation planning will proceed milestone by milestone after the documentation baseline is approved.
-
-No implementation authorization is implied by the existence of these documents.
+Contributors should reconcile changes across the affected documents and retain PDR/TDR supersession history. No implementation authorization is implied by the existence of these documents.

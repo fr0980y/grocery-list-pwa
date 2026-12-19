@@ -837,9 +837,9 @@ Requirements include:
 - Status communication that does not rely on color alone.
 
 The Undo control must be keyboard operable.
-Assistive technology must receive meaningful announcements for Undo availability, completion, and expiration, but not a per-second countdown.
+Assistive technology must receive meaningful announcements for Undo availability, countdown status, successful completion, and expiration, but not a countdown every second.
 The 10–100 second duration is adjustable to provide an accessible opportunity and address WCAG 2.2 Success Criterion 2.2.1 (Timing Adjustable).
-The meaningful Undo availability, completion, and expiration announcements address WCAG 2.2 Success Criterion 4.1.3 (Status Messages).
+The meaningful Undo availability, countdown status, successful completion, and expiration announcements address WCAG 2.2 Success Criterion 4.1.3 (Status Messages).
 Elapsed time must include background suspension.
 
 ### 14.3 Undo Lifecycle

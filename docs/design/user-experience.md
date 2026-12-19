@@ -23,7 +23,7 @@ The primary experience goals are:
 5. **Useful trip ordering:** The shopping list should gradually reflect the user's current shopping route as items are purchased.
 6. **Data confidence:** Destructive operations should have appropriate confirmation or Undo behavior.
 7. **Mobile usability:** The primary interface should be comfortable to use on a phone while shopping.
-8. **Accessibility:** The application must meet WCAG 2.2 AA requirements.
+8. **Accessibility:** The application targets WCAG 2.2 Level AA.
 
 ## 3. Application Structure and Navigation
 
@@ -1014,8 +1014,8 @@ Branch switching and unrelated operations do not invalidate the slot.
 An operation that conflicts with the pending action must first finalize it.
 
 The Undo control displays its remaining opportunity and is keyboard operable.
-Announce meaningful status changes such as availability, successful Undo, completion, and expiration. Do not announce a countdown every second.
-The remaining opportunity may be displayed visually, but assistive technology receives meaningful availability, completion, and expiration status only.
+Announce meaningful status changes such as availability, countdown status at appropriate intervals, successful Undo completion, and expiration. Do not announce a countdown every second.
+The remaining opportunity may be displayed visually, but assistive technology receives meaningful availability, countdown status, successful completion, and expiration status only.
 
 The duration is measured in real elapsed time, including time spent in the background.
 The setting affects subsequent operations only.
@@ -1260,7 +1260,7 @@ The experience should make it clear when the user needs to return to the active 
 
 ## 20. Accessibility Requirements
 
-The application must meet WCAG 2.2 AA.
+The application targets WCAG 2.2 Level AA.
 
 Accessibility is a cross-cutting requirement, not a final polish task.
 
@@ -1291,14 +1291,14 @@ The interface must provide:
 - Validation errors must be associated with their fields.
 - Dynamic status updates must be announced appropriately without excessive interruptions.
 - Dialogs must expose their purpose and available actions.
-- Undo availability, completion, and expiration must be announced meaningfully.
-- Do not announce the remaining Undo countdown every second.
-- WCAG 2.2 Success Criterion 2.2.1 (Timing Adjustable) is addressed by the pre-encounter 10–100 second Undo duration control, with a 10-second default.
-- WCAG 2.2 Success Criterion 4.1.3 (Status Messages) applies to the meaningful Undo availability, completion, and expiration announcements.
+- Undo availability, countdown status at appropriate intervals, successful completion, and expiration must be announced appropriately.
+- Do not announce a countdown every second.
+- WCAG 2.2 Success Criterion 2.2.1 (Timing Adjustable) is addressed by a 10–100 second Undo duration control available before the user performs an undoable operation, with a 10-second default.
+- WCAG 2.2 Success Criterion 4.1.3 (Status Messages) applies to the meaningful Undo availability, countdown status, successful completion, and expiration announcements.
 
 ### 20.4 Touch Accessibility
 
-- Touch targets must meet applicable WCAG 2.2 AA target-size requirements or qualifying spacing exceptions.
+- Touch targets should target applicable WCAG 2.2 AA target-size requirements or qualifying spacing exceptions.
 - Adjacent actions must be distinguishable.
 - The three-dot item menu must not be confused with the row's check/uncheck interaction.
 - Floating actions must not obscure content.

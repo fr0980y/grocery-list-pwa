@@ -597,7 +597,11 @@ The exact fallback mechanism must be determined during implementation and must n
 
 ### TDR-024: Browser Compatibility Must Be Explicit
 
-**Status:** Accepted
+**Status:** Superseded in part by TDR-034
+
+Only the broad browser/version matrix below is superseded. Ordinary browser access and progressive enhancement remain approved requirements.
+
+The following browser/version text is retained as historical context and is no longer current authority:
 
 **Decision:**
 
@@ -613,6 +617,32 @@ Browser-specific capabilities and installability are progressive enhancements. P
 - Users should not be forced to install the application.
 - Browser capabilities differ across platforms.
 - The application must provide a usable experience even when a platform does not support every optional capability.
+
+### TDR-034: Formal Browser and Platform Targets
+
+**Status:** Accepted
+
+**Decision:**
+
+Supersede TDR-024's broad browser compatibility matrix. The formal technical support targets are:
+
+- Chrome on Android.
+- Safari on iPhone and iPad.
+- Chrome and Edge on desktop.
+
+Firefox and other browser/platform combinations are not formal MVP support commitments.
+
+The application must remain usable in a regular browser without requiring installation.
+
+Browser-specific installation and optional capabilities remain progressive enhancements. Service-worker installation, persistent storage, background behavior, and browser APIs must be handled gracefully and their platform-specific limitations documented.
+
+No browser-version range is established by this decision.
+
+**Rationale:**
+
+- Aligns implementation and validation with PDR-070 and PDR-065.
+- Keeps browser compatibility commitments narrow and verifiable.
+- Preserves offline, PWA installation, regular-browser access, and progressive-enhancement requirements.
 
 ---
 
@@ -858,6 +888,7 @@ Historical decisions are retained to explain how the technical design evolved. T
 | Earlier location suggestion behavior based on the most recently purchased location | Superseded. Use the current purchase-time location prompt behavior. |
 | Earlier milestone assumption that offline and PWA capabilities could be deferred beyond the MVP | Superseded. Offline operation and PWA installability are current MVP requirements. |
 | TDR-018 cross-session Undo | Superseded by TDR-033. Recoverable pending state persists, but Undo ends on close or reload and interrupted work is finalized on startup. |
+| TDR-024 broad browser compatibility matrix | Superseded in part by TDR-034. Formal targets are Chrome on Android, Safari on iPhone/iPad, and Chrome and Edge on desktop; ordinary browser access and progressive enhancement remain approved. |
 | Earlier technical document's mixed `DEC` identifiers | Replaced by the `TDR` identifiers in this document. |
 
 The current Product Decisions document contains the authoritative history of superseded product behavior. This section records only the technical and architectural implications of those changes.
