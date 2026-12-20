@@ -165,28 +165,11 @@ Additional expectations:
 - Continue assigned work when safe and practical; observations should not unnecessarily interrupt development or become a separate workflow stage.
 - Do not independently modify shared AI-SDT instructions or framework policy based on an observation. Framework changes require the appropriate review and user approval.
 
-## 12. Evaluate and Retain Observations Appropriately
+## 12. Observation Evaluation and Retention
 
-The Engineering Manager / Orchestrator is responsible for evaluating observations reported by agents and recognizing patterns across assignments.
+The Engineering Manager / Orchestrator is responsible for evaluating reported observations, identifying recurring patterns, and determining appropriate follow-up and retention.
 
-The Engineering Manager should:
-
-- Review observations for relevance, evidence, impact, and potential recurrence.
-- Confirm observations where practical before treating suspected issues as established problems.
-- Identify patterns that may not be apparent from any single assignment.
-- Distinguish project-specific defects or improvements from reusable AI-SDT framework improvements.
-- Determine whether an observation warrants further investigation, normal project issue tracking, or consideration for future framework refinement.
-- Avoid creating permanent records for trivial or unsubstantiated observations.
-
-Retention depends on the nature of the observation:
-
-- **Project-specific issues:** Record them through the consuming project's normal issue, decision, or documentation processes when appropriate.
-- **Reusable framework improvements:** Retain them in the AI-SDT framework development process when appropriate and when ready for consideration.
-- **Routine observations:** Keep them in the relevant assignment handoff or completion report when no additional record is warranted.
-
-Do not create or maintain a permanent Agent Observations Log in every consuming project as a default framework requirement. Do not place experimental AI-SDT development history in consuming-project documentation.
-
-The Engineering Manager may identify and recommend framework improvements, but changes to the reusable AI-SDT baseline require user review and approval.
+Follow the observation evaluation, handling, and retention procedures defined in **Section 13 of `.github/instructions/workflow.instructions.md` — Observation Handling and Continuous Improvement**.
 
 ---
 
