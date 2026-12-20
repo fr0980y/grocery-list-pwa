@@ -1,11 +1,14 @@
 ---
 applyTo: "**"
 ---
+
 # Security Instructions
 
 These instructions define the security principles and practices that all AI-SDT agents must follow when working on software projects. They apply across projects, technologies, and development environments.
 
 They must be followed alongside the common agent instructions, workflow instructions, and applicable role-specific agent definitions.
+
+**Security requirements take precedence over conflicting workflow guidance or role-specific instructions.** Workflow procedures, assignment classifications, execution modes, and user-approved task scopes do not authorize an agent to violate these requirements or bypass applicable safeguards. If instructions conflict or authorization is unclear, stop the affected activity and seek clarification.
 
 ## 1. Apply Least Privilege
 
@@ -85,10 +88,14 @@ They must be followed alongside the common agent instructions, workflow instruct
 
 ## 9. Include Security in Quality Assurance and Code Review
 
-- Security is part of the mandatory QA and independent Code Review process.
-- QA and Code Review must consider security implications relevant to the changes and project.
-- Findings must be documented with sufficient detail to understand their impact and recommended remediation, without unnecessarily exposing sensitive information.
-- Material security findings must be resolved and independently re-evaluated before completion, unless the Product Owner explicitly accepts an exception through the approved workflow.
+- Security must be considered throughout requirements analysis, design, implementation, testing, and verification whenever relevant to the work.
+- QA and independent Code Review must assess security implications within their respective responsibilities when those assessments are applicable to the assignment.
+- Formal QA and Code Review assignments follow the risk-based selection criteria in the workflow instructions. This does not remove the obligation to identify, report, and address security concerns during other work.
+- Changes with meaningful security, privacy, access-control, data-protection, or other security-sensitive implications require appropriate security-focused verification and independent scrutiny.
+- High-risk security-sensitive work must receive the applicable independent quality and security checks regardless of assignment size.
+- Security findings must be documented with sufficient detail to understand their impact and recommended remediation, without unnecessarily exposing sensitive information.
+- Material security findings must be resolved and independently re-evaluated before the applicable work is declared complete, unless the user explicitly accepts a documented exception through the approved workflow.
+- Agents must not accept security findings or waive security requirements on the user's behalf.
 - Do not claim that a project is secure solely because tests pass or automated scans report no findings.
 - Clearly distinguish verified security results from untested areas, known limitations, and residual risks.
 

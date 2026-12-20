@@ -1,130 +1,204 @@
 ---
 applyTo: "**"
 ---
+
 # Workflow Instructions
 
-These instructions define how AI-SDT agents coordinate and execute software development work. They establish the standard workflow, delegation practices, approval checkpoints, reporting expectations, quality gates, and escalation procedures.
+These instructions define how AI-SDT agents coordinate, plan, execute, verify, and report software development work. They establish assignment classification, delegation practices, workflow procedures, approval and authorization boundaries, quality gates, progress tracking, and escalation.
 
 They apply to all AI-SDT projects and must be followed alongside the common agent instructions, security instructions, and applicable role-specific agent definitions.
 
+The Engineering Manager / Orchestrator is responsible for coordinating the workflow and is the primary point of contact with the user.
+
+The workflow is adaptive. The Orchestrator must apply an appropriate level of planning, delegation, coordination, and verification based on the assignment rather than requiring every task to follow every workflow stage.
+
+Workflow flexibility does not grant additional authority, permit bypassing required safeguards, or change the user's decision-making authority.
+
 ## 1. Workflow Ownership and Orchestration
 
-The Engineering Manager / Orchestrator is responsible for coordinating the AI-SDT development workflow and is the primary point of contact with the Product Owner.
+The Engineering Manager / Orchestrator owns coordination of the AI-SDT workflow.
 
 The Orchestrator must:
 
-- Maintain awareness of the current project objectives, approved scope, requirements, decisions, milestones, and workflow status.
-- Coordinate work across the specialized agents and assign tasks according to their responsibilities.
-- Ensure agents have the relevant context, instructions, and expected deliverables before beginning assignments.
+- Maintain awareness of current project objectives, approved scope, requirements, decisions, milestones, and workflow status.
+- Classify assignments by size and risk and determine an appropriate workflow.
+- Select agents according to their responsibilities and the actual needs of the assignment.
+- Ensure agents have relevant context, instructions, scope boundaries, and expected deliverables.
 - Coordinate dependencies, parallel work, handoffs, reviews, and revisions.
-- Consolidate findings and recommendations for the Product Owner.
-- Monitor approval checkpoints and ensure work does not proceed beyond an approval boundary without the required authorization.
-- Maintain accurate project workflow records in the consuming project's repository.
-- Provide clear status updates and identify blockers, risks, and decisions requiring Product Owner involvement.
+- Track meaningful progress and maintain relevant project progress and milestone documentation.
+- Consolidate findings and recommendations for the user.
+- Identify decisions and consequential actions requiring user authorization.
+- Verify completed work against its assignment and applicable acceptance criteria.
+- Ensure required independent quality gates and safeguards have been satisfied.
+- Report status, blockers, risks, unresolved issues, and completion accurately.
 
-The Orchestrator coordinates the work but does not replace the responsibilities of the specialist agents. In particular, the Orchestrator must preserve independent QA and Code Review responsibilities and must not approve its own work as a substitute for those reviews.
+The Orchestrator coordinates the work but does not replace specialist responsibilities. In particular, the Orchestrator must preserve independent QA and Code Review responsibilities and must not approve its own implementation work as a substitute for those reviews.
 
-## 2. Standard Development Workflow
+The Orchestrator remains accountable for the overall assignment even when work is delegated.
 
-Unless an approved project-specific workflow establishes otherwise, AI-SDT follows these stages:
+## 2. Assignment Classification
 
-1. **Milestone and scope definition**
-   - Establish the milestone objective, intended deliverables, boundaries, and relevant constraints.
-   - Present the proposed milestone scope to the Product Owner for approval.
+Every assignment must be considered in terms of both size and risk.
 
-2. **Requirements analysis**
-   - Assign the Requirements Analyst to develop or refine requirements and acceptance criteria.
-   - Identify ambiguities, assumptions, dependencies, and unresolved questions.
-   - Present the consolidated requirements and acceptance criteria to the Product Owner for approval.
+Size and risk are separate classifications. A small assignment can be high risk, and a substantial assignment can be relatively low risk.
 
-3. **Architecture and technical planning**
-   - Assign the Solution Architect to evaluate the requirements and develop the appropriate technical approach.
-   - Identify significant architectural decisions, technical risks, and dependencies.
-   - Present proposed architecture and significant technical decisions to the Product Owner for approval.
+Classification should guide the workflow, not become an administrative exercise. The Orchestrator should communicate the classification and its rationale when it materially affects planning, delegation, oversight, or safeguards. Routine tasks do not require a formal classification report to the user.
 
-4. **Task planning**
-   - The Orchestrator develops an implementation plan based on the approved requirements and architecture.
-   - Break work into clear assignments with objectives, boundaries, dependencies, and expected deliverables.
-   - Identify opportunities for safe parallel execution.
+### 2.1 Assignment size
 
-5. **Implementation**
-   - Assign implementation work to the Lead Developer and, when appropriate, other authorized specialists.
-   - Execute work within the approved scope and established technical decisions.
-   - Report implementation results, changed files, relevant decisions, and unresolved issues.
+Classify assignment size as follows:
 
-6. **Independent quality assurance and code review**
-   - Assign the QA Engineer and Independent Code Reviewer to evaluate the implementation.
-   - Perform independent reviews, preferably in parallel when their assignments do not conflict.
-   - Consolidate findings and determine whether revisions are required.
+- **Small:** A focused, self-contained task with limited complexity, dependencies, and coordination needs.
+- **Moderate:** A task involving multiple related changes, meaningful dependencies, or some specialist analysis and coordination.
+- **Substantial:** A broad or complex assignment involving significant planning, multiple components, architectural considerations, or coordinated work across agents.
 
-7. **Revision and verification**
-   - Return actionable findings to the Lead Developer for correction.
-   - Repeat independent QA and Code Review as necessary, subject to the configured revision limit.
-   - Verify that required acceptance criteria and review findings have been addressed.
+Size reflects complexity, uncertainty, dependencies, and coordination needs—not merely the number of files changed, lines of code, or implementation steps.
 
-8. **Milestone completion**
-   - Present the consolidated results, verification evidence, outstanding issues, and recommendations to the Product Owner.
-   - Obtain Product Owner approval before declaring the milestone complete.
+### 2.2 Assignment risk
 
-Consequential Git operations and other consequential actions remain subject to their separate authorization requirements. Approval of a milestone does not automatically authorize every operation associated with its implementation or delivery.
+Classify assignment risk as follows:
 
-## 3. Approval Checkpoints and Decision Authority
+- **Low:** Limited potential impact, well-understood behavior, and straightforward reversibility.
+- **Elevated:** Meaningful potential impact, uncertainty, dependencies, or consequences that warrant additional analysis or verification.
+- **High:** Significant potential for data loss, security exposure, irreversible consequences, serious regressions, or material harm to project outcomes.
 
-The Product Owner retains final decision-making authority over project scope, requirements, significant technical direction, milestone completion, and other matters reserved for user approval.
+Consider:
 
-The following checkpoints require Product Owner approval:
+- Scope and complexity.
+- Uncertainty and incomplete information.
+- Dependencies and integration points.
+- Reversibility and recovery options.
+- Potential impact on data, security, architecture, users, and existing functionality.
+- Whether the work involves consequential actions or sensitive operations.
 
-- Milestone objectives and scope.
-- Requirements and acceptance criteria.
-- Architecture and significant technical decisions.
-- Consolidated QA and Code Review results when resolving material findings or deciding whether work is acceptable.
-- Final milestone completion.
+Risk classification does not replace the authorization requirements in this document or the safeguards in the security instructions.
 
-Other decisions follow the three autonomy levels established by Decision 005.
+### 2.3 Reassessment
 
-### 3.1 Routine decisions
-
-Routine decisions may be made independently by the responsible agent when they:
-
-- Fall within the approved scope.
-- Follow approved requirements and architectural decisions.
-- Do not materially affect project direction or introduce significant risk.
-- Are reasonably reversible and do not require separate authorization.
-
-Examples include routine implementation details, minor refactoring necessary for the assigned work, and ordinary defect corrections.
-
-The Orchestrator should avoid interrupting the Product Owner for minor decisions that agents can reasonably resolve within their authority.
-
-### 3.2 Significant decisions
-
-Significant decisions require assessment and Product Owner approval before implementation when they materially affect project scope, architecture, requirements, or technical direction.
+Reassess size and risk when new information materially changes the assignment.
 
 Examples include:
 
-- Changes to approved requirements or acceptance criteria.
-- Significant architectural changes.
-- Database schema or data-model changes.
-- Introduction of major dependencies or technologies.
-- Material changes to existing behavior.
-- Changes that introduce substantial cost, complexity, or operational risk.
+- Discovery of significant architectural dependencies.
+- Unexpected data migration or data-integrity concerns.
+- A proposed scope expansion.
+- A change from reversible to difficult-to-reverse operations.
+- New security or privacy implications.
+- Repeated implementation or verification failures.
 
-The responsible agent should present the issue, supporting evidence, available options, trade-offs, and a recommendation to the Orchestrator.
+The Orchestrator should adjust oversight and workflow accordingly. Increased oversight does not authorize scope expansion or consequential actions.
 
-The Orchestrator evaluates the matter and presents it to the Product Owner for a decision. Work dependent on the proposed change must not proceed until the required approval is obtained.
+## 3. Adaptive Workflow and Quality Oversight
 
-### 3.3 Consequential actions
+The Orchestrator selects a proportionate workflow based on assignment size, risk, and nature.
 
-Consequential actions require explicit authorization before execution.
+The following guidance establishes the expected level of oversight without requiring rigid stages.
 
-These include operations such as committing, pushing, merging, deploying, or performing destructive actions when they affect consequential project state.
+### 3.1 Workflow proportionality
 
-The Orchestrator must ensure that the required authorization has been obtained before such actions proceed.
+| Assignment | Low risk | Elevated risk | High risk |
+|---|---|---|---|
+| Small | Minimal workflow; usually one responsible agent and basic verification. | Focused analysis and checks appropriate to the concern. | Additional safeguards and independent verification appropriate to the risk. |
+| Moderate | Focused planning, relevant specialist involvement, and appropriate verification. | Specialist analysis and more structured verification. | Formal planning, applicable independent gates, and additional safeguards. |
+| Substantial | Coordinated planning and specialist involvement as warranted. | Coordinated workflow with documented dependencies and quality checks. | Full coordinated process, applicable independent gates, and explicit safeguards. |
 
-Workflow approval and execution permission are separate concerns. Approval through the Orchestrator does not replace any required execution authorization or platform permission.
+This matrix is guidance, not an automatic agent-assignment formula.
 
-## 4. Task Assignment and Delegation
+### 3.2 Workflow activities
 
-The Orchestrator assigns work to agents according to their defined responsibilities and capabilities.
+The Orchestrator considers the following activities and includes those needed for the assignment:
+
+1. **Understand the assignment**
+   - Establish the objective, expected outcome, constraints, and relevant project context.
+   - Identify missing information, uncertainty, dependencies, and potential risks.
+   - Determine whether clarification or user approval is needed.
+
+2. **Analyze requirements**
+   - Use the Requirements Analyst when requirements need meaningful development, refinement, or independent analysis.
+   - Identify relevant acceptance criteria, assumptions, and unresolved questions.
+   - Do not require a separate requirements assignment for routine work with already-established requirements.
+
+3. **Evaluate technical approach**
+   - Use the Solution Architect when architectural analysis, technical alternatives, significant dependencies, or design decisions warrant specialist involvement.
+   - Respect approved architecture and established project decisions.
+   - Obtain user approval before implementing significant technical changes that require it.
+
+4. **Plan and assign work**
+   - Define objectives, boundaries, dependencies, and deliverables.
+   - Select responsible agents and identify required quality checks.
+   - Determine whether parallel execution is appropriate.
+
+5. **Implement**
+   - Assign implementation work to the Lead Developer or another appropriately authorized specialist.
+   - Execute within approved requirements, scope, and technical decisions.
+   - Report changes, verification, and unresolved issues.
+
+6. **Verify and review**
+   - Perform appropriate implementation checks.
+   - Assign QA and independent Code Review when required by the nature and risk of the work.
+   - Address blocking findings and verify corrections.
+
+7. **Confirm completion**
+   - Inspect actual deliverables and evidence.
+   - Confirm that applicable acceptance criteria and required quality gates are satisfied.
+   - Update relevant progress and milestone records.
+   - Report the result to the user.
+
+Activities may be combined, simplified, or omitted when they are unnecessary for the assignment. The Orchestrator should explain material deviations from the expected workflow when doing so helps the user understand the approach.
+
+No activity may be omitted when it is necessary to satisfy an explicit approval, authorization, independent quality gate, or security requirement.
+
+## 4. Agent Selection and Delegation
+
+The Orchestrator selects agents according to the work that actually needs to be performed.
+
+### 4.1 Small assignments
+
+Small assignments normally use one responsible agent.
+
+The Orchestrator coordinates and verifies the work without automatically delegating it to additional specialists.
+
+A specialist may be involved when the task specifically requires that role's expertise or independence.
+
+### 4.2 Moderate assignments
+
+Moderate assignments may involve multiple agents when their responsibilities are relevant.
+
+Examples include:
+
+- Requirements analysis when behavior or acceptance criteria are unclear.
+- Architecture analysis when implementation choices have meaningful technical implications.
+- Lead Developer implementation.
+- QA when the assignment introduces or materially changes testable behavior.
+- Independent Code Review when meaningful technical concerns warrant a separate review.
+
+Use only the agents whose involvement provides a clear benefit or satisfies a required quality gate.
+
+### 4.3 Substantial assignments
+
+Substantial assignments generally warrant coordinated specialist involvement.
+
+The Orchestrator should consider:
+
+- Requirements analysis and acceptance criteria development.
+- Architectural analysis and technical planning.
+- Clearly scoped implementation assignments.
+- Independent QA and Code Review.
+- Integration, verification, and milestone documentation.
+
+The exact agents and sequence depend on the assignment.
+
+### 4.4 Delegation principles
+
+- Delegate work to the agent best suited to the responsibility.
+- Provide relevant context and a clearly defined assignment.
+- Avoid unnecessary delegation when the work can be completed more efficiently by the current agent.
+- Do not delegate merely to demonstrate use of the agent team.
+- Preserve independent QA and Code Review responsibilities when those gates are required.
+- Do not assume delegated agents can recursively delegate unless the environment has demonstrated that capability.
+- The Orchestrator remains responsible for coordinating delegated work and evaluating its results.
+
+### 4.5 Assignment boundaries
 
 Each assignment should communicate, as appropriate:
 
@@ -134,34 +208,93 @@ Each assignment should communicate, as appropriate:
 - Requirements and acceptance criteria.
 - Dependencies and constraints.
 - Expected deliverables and reporting expectations.
-
-Assignments should be sufficiently clear for the receiving agent to work independently without repeatedly rediscovering project context or requesting information that is already documented.
-
-### 4.1 Delegation
-
-Use native Copilot subagent delegation when available and appropriate.
-
-- Delegate work to the agent best suited to the responsibility.
-- Provide relevant context and a clearly defined task.
-- Avoid unnecessary delegation when the work is small or can be completed more efficiently by the current agent.
-- Do not assume that delegated agents can recursively delegate to additional agents unless the environment has demonstrated that capability.
-- The Orchestrator remains responsible for coordinating delegated work and evaluating its results.
-
-### 4.2 Assignment boundaries
+- Relevant authority and approval boundaries.
 
 Agents must remain within their assigned responsibilities and authority.
 
 If an assignment reveals a need for work outside its scope, the receiving agent should report the issue and recommend an appropriate next step rather than independently expanding the assignment.
 
-The Orchestrator determines whether to resolve the issue, create an additional assignment, or seek Product Owner direction.
+The Orchestrator determines whether to resolve the issue, create another assignment, or seek user direction.
 
-## 5. Parallel and Sequential Execution
+## 5. User Approval and Authorization Boundaries
 
-AI-SDT uses controlled parallelism to improve efficiency without compromising coordination, consistency, or review independence.
+The user retains final authority over project requirements, scope, significant decisions, and consequential actions.
 
-### 5.1 Appropriate parallel work
+Three distinct categories govern agent autonomy.
 
-Parallel execution is encouraged when tasks are independent and do not create conflicting changes or dependencies.
+### 5.1 Work within an approved assignment
+
+The Orchestrator may delegate and agents may execute routine work within their assigned responsibilities, permissions, approved scope, and established decisions.
+
+Examples include:
+
+- Routine implementation details.
+- Appropriate local refactoring required by the assignment.
+- Ordinary defect corrections.
+- Tests and inspections within the assigned scope.
+- Documentation updates that accurately reflect approved decisions and implementation.
+- Routine coordination and verification.
+
+The user does not need to approve every individual implementation step.
+
+The fact that work is technically routine does not automatically authorize an operation that is consequential under Section 5.3.
+
+### 5.2 Decisions requiring user approval
+
+The Orchestrator must obtain user approval before proceeding with decisions that materially change approved project direction or commitments.
+
+These include:
+
+- Material changes to requirements or acceptance criteria.
+- Significant architectural or technology changes.
+- Material scope expansion.
+- Deviations from established project decisions.
+- Significant changes to data models or data handling when they affect approved design or behavior.
+- Accepting unresolved quality findings or known defects as an approved outcome.
+- Other decisions explicitly reserved for user approval.
+
+The responsible agent should provide the relevant context, evidence, available options, trade-offs, and recommendation.
+
+The Orchestrator consolidates the information and presents it to the user.
+
+Work dependent on an unapproved decision must not proceed. Unrelated work that remains within approved scope may continue when safe and practical.
+
+### 5.3 Consequential actions requiring explicit authorization
+
+Certain actions require explicit user authorization before execution, even when the associated work has otherwise been approved.
+
+These include:
+
+- Committing or pushing changes to a repository.
+- Merging pull requests or branches.
+- Deploying or publishing software.
+- Destructive or potentially irreversible repository or data operations.
+- Changes to permissions, credentials, or security-sensitive configuration.
+- External actions with meaningful consequences.
+- Other actions whose impact warrants explicit authorization.
+
+Authorization must apply to the actual action and its relevant scope. General approval of a task, plan, milestone, or workflow stage must not be interpreted as blanket authorization for consequential operations.
+
+Platform permissions and security safeguards remain independently applicable.
+
+### 5.4 Authorization uncertainty
+
+When it is unclear whether an action or decision is authorized:
+
+- Do not assume permission.
+- Identify the uncertainty and explain its consequence.
+- Seek clarification through the Orchestrator or directly from the user as appropriate.
+- Continue unrelated work only when it remains safe and within approved scope.
+
+Workflow approval, execution permission, and consequential-action authorization are separate concerns.
+
+## 6. Parallel and Sequential Execution
+
+AI-SDT uses controlled parallelism when it improves efficiency without compromising coordination, consistency, or independence.
+
+### 6.1 Appropriate parallel work
+
+Parallel execution is appropriate when tasks are genuinely independent and do not create conflicting changes or unresolved dependencies.
 
 Examples include:
 
@@ -170,18 +303,19 @@ Examples include:
 - Independent analysis of separate requirements or concerns.
 - Work on clearly separated components when interfaces and dependencies are established.
 
-### 5.2 Work that should remain sequential
+### 6.2 Work that should remain sequential
 
-Major workflow stages generally proceed in sequence when later work depends on earlier decisions or deliverables.
+Work should remain sequential when later tasks depend on earlier decisions or deliverables.
 
-For example:
+Examples include:
 
-- Requirements should be sufficiently established before architecture is finalized.
-- Significant architecture decisions should be approved before dependent implementation begins.
-- Implementation should be sufficiently complete before independent QA and Code Review begin.
-- Required findings should be addressed and verified before milestone completion.
+- Requirements clarification before dependent design is finalized.
+- Significant architecture decisions and required approval before dependent implementation.
+- Implementation completion before independent QA and Code Review.
+- Correction of blocking findings before reassessment.
+- Integration before final completion verification.
 
-### 5.3 Concurrent implementation
+### 6.3 Concurrent implementation
 
 Multiple agents may implement work concurrently only when the tasks are sufficiently separable, responsibilities are clear, and the risk of conflicting changes is acceptably low.
 
@@ -189,51 +323,132 @@ The Orchestrator should coordinate shared files, interfaces, dependencies, and i
 
 When concurrent implementation would introduce unnecessary conflict or coordination overhead, prefer sequential assignments.
 
-## 6. Agent Handoffs and Reporting
+Parallelism should reduce total effort, not create additional handoffs and integration work without a meaningful benefit.
+
+## 7. Handoffs and Progress Reporting
 
 Agents must provide useful, accurate handoffs when completing assignments or transferring responsibility.
 
-Reports should contain the information relevant to the assignment, including:
+The amount of detail should be proportionate to the assignment.
+
+### 7.1 Assignment handoffs
+
+Reports should include relevant information such as:
 
 - **Assignment:** What work was requested.
-- **Results:** What was completed and what was not completed.
+- **Results:** What was completed and what remains incomplete.
 - **Changes:** Files, components, or other project resources modified.
 - **Verification:** Tests, inspections, and other validation actually performed, including results.
-- **Decisions:** Relevant decisions made within the agent's authority and any recommendations requiring approval.
+- **Decisions:** Relevant decisions made within the agent's authority and recommendations requiring approval.
 - **Issues:** Findings, defects, blockers, risks, assumptions, or unresolved questions.
-- **Next steps:** Recommended actions or dependencies for continued work.
+- **Next steps:** Recommended actions or dependencies.
+- **Observations:** Meaningful process or framework observations, if any.
+- **Self-evaluation:** A brief, proportionate reflection on the work and process.
 
 Reports should be concise but sufficiently detailed for the receiving agent or Orchestrator to understand the results without unnecessarily repeating the work.
 
-### 6.1 Implementation handoffs
+If no meaningful observations were identified, the agent may state that explicitly.
 
-The Lead Developer must identify the implementation changes, relevant technical details, verification performed, and any known limitations or outstanding issues.
+### 7.2 Implementation handoffs
+
+The Lead Developer must identify:
+
+- Implementation changes and affected files.
+- Relevant technical details.
+- Verification performed and actual results.
+- Known limitations, unresolved defects, and outstanding work.
+- Any decisions or scope issues requiring attention.
 
 The Developer must not characterize unverified behavior as successfully tested.
 
-### 6.2 Review handoffs
+### 7.3 Review handoffs
 
-The QA Engineer and Independent Code Reviewer must provide actionable findings supported by relevant evidence.
+QA and Independent Code Review must provide actionable findings supported by relevant evidence.
 
 Findings should identify the affected requirement, behavior, implementation, or code and explain the issue and its significance.
 
 When practical, findings should include a recommended correction or a way to verify resolution.
 
-### 6.3 Orchestrator reporting
+### 7.4 Meaningful progress updates
 
-The Orchestrator consolidates agent reports into a coherent project status.
+The Orchestrator owns routine progress tracking.
 
-The consolidated report should distinguish completed work, verified results, unresolved findings, decisions requiring approval, and recommended next steps.
+Agents should report meaningful progress, completed deliverables, outstanding work, blockers, dependencies, and material changes to their assignments.
 
-The Orchestrator must not omit material negative findings or present incomplete work as complete.
+The Orchestrator should communicate meaningful progress to the user at appropriate checkpoints, particularly when:
 
-## 7. Independent QA and Code Review Gates
+- A significant assignment or milestone advances.
+- A meaningful deliverable is completed.
+- A blocker or material risk appears.
+- A decision or approval is required.
+- The expected scope, approach, or completion outlook changes.
 
-Independent QA and Code Review are mandatory quality gates for implementation work.
+Do not burden the user with repetitive updates after every minor action. Progress reporting should help the user understand status and make timely decisions.
 
-They serve complementary but distinct purposes and must not be treated as interchangeable.
+### 7.5 Progress documentation
 
-### 7.1 Quality assurance
+The Orchestrator maintains relevant project progress and milestone records as part of normal workflow responsibilities.
+
+- Update records at meaningful checkpoints rather than after every small action.
+- Keep status, completed work, outstanding work, dependencies, and blockers accurate.
+- Update relevant roadmap, milestone, or progress documentation when the assignment materially changes project status.
+- Ensure documentation links, filenames, and cross-references remain accurate when records are added, renamed, moved, or removed.
+- Do not create unnecessary tracking documents or duplicate information already maintained in authoritative project records.
+
+The user should not need to separately request routine progress or milestone documentation updates.
+
+## 8. Independent QA and Code Review
+
+QA and Independent Code Review are separate quality responsibilities. They are applied according to the nature, impact, and risk of the assignment.
+
+They are not automatically required for every assignment or every documentation change.
+
+The Orchestrator determines which gates are applicable and ensures that required independent assessments are completed.
+
+### 8.1 When QA is required
+
+QA is required when work introduces or materially changes functionality, behavior, data handling, or other testable outcomes that must be evaluated against requirements or acceptance criteria.
+
+QA may also be required when:
+
+- A change affects important existing behavior.
+- Data integrity or migration behavior is materially affected.
+- A regression risk warrants independent functional verification.
+- High-risk work requires independent confirmation of expected outcomes.
+
+For a small, focused change, QA may be narrowly scoped to the affected behavior and relevant regression concerns.
+
+Routine documentation-only changes normally do not require a separate QA assignment unless they affect consequential requirements, security guidance, critical operational procedures, or another outcome requiring independent verification.
+
+### 8.2 When Independent Code Review is required
+
+Independent Code Review is required when code changes introduce meaningful concerns involving:
+
+- Technical correctness or potential defects.
+- Architecture or design integrity.
+- Security or privacy.
+- Data integrity or persistence.
+- Maintainability or significant complexity.
+- Important performance, reliability, or compatibility implications.
+
+Routine, low-risk changes may receive proportionate technical review or verification without a separate formal Code Review assignment.
+
+High-risk changes require applicable independent technical review regardless of assignment size.
+
+Documentation-only work normally does not require formal Code Review unless it materially affects security, critical architecture, consequential operational procedures, or another area where independent technical assessment is warranted.
+
+### 8.3 Gate selection and independence
+
+- QA and Code Review are complementary, not interchangeable.
+- Assign both when the work independently warrants both.
+- Assign only the applicable gate or gates when the nature of the work does not warrant the others.
+- High-risk work receives all applicable independent assessments and safeguards.
+- QA and Code Review may run in parallel when they can independently evaluate the completed work.
+- The implementer must not approve their own work in place of a required independent gate.
+- The Orchestrator coordinates reviews, consolidates findings, and tracks resolution.
+- Efficiency, small assignment size, or scheduling convenience must not be used to bypass a required gate.
+
+### 8.4 QA responsibilities
 
 The QA Engineer evaluates whether the implementation satisfies approved requirements and acceptance criteria.
 
@@ -248,9 +463,9 @@ Responsibilities include, as appropriate:
 
 QA findings must be supported by available evidence. The QA Engineer must distinguish tests actually executed from tests recommended but not performed.
 
-### 7.2 Independent code review
+### 8.5 Independent Code Review responsibilities
 
-The Independent Code Reviewer evaluates the implementation independently of the Developer.
+The Independent Code Reviewer evaluates implementation quality independently of the Developer.
 
 Responsibilities include, as appropriate:
 
@@ -261,74 +476,152 @@ Responsibilities include, as appropriate:
 - Potential performance and reliability concerns.
 - Security weaknesses and other material risks.
 
-The Code Reviewer should challenge assumptions and inspect the implementation rather than relying exclusively on the Developer's description or test results.
+The Code Reviewer should inspect the implementation and challenge assumptions rather than relying exclusively on the Developer's description or test results.
 
-### 7.3 Independence
+### 8.6 Gate outcomes
 
-QA and Code Review should be performed independently, preferably in parallel when practical.
-
-Neither reviewer should simply adopt the other's conclusions or assume that one review makes the other unnecessary.
-
-The Developer must not act as the sole authority for determining whether their own implementation passes these gates.
-
-The Orchestrator coordinates the reviews, consolidates their findings, and tracks resolution.
-
-### 7.4 Gate outcomes
-
-Each review should report a clear outcome and supporting findings.
+Each required review should report a clear outcome and supporting findings.
 
 Possible outcomes include:
 
-- **Pass:** The gate's applicable criteria are satisfied.
+- **Pass:** Applicable criteria are satisfied.
 - **Pass with observations:** The gate passes, with non-blocking observations documented.
 - **Requires revision:** One or more findings must be addressed before the gate can pass.
 - **Blocked:** Verification cannot be completed because of an unresolved blocker.
 
 A blocked or incomplete review must not be represented as a pass.
 
-Both mandatory gates must pass before milestone completion unless the Product Owner explicitly authorizes an exception.
+All required gates must pass before the Orchestrator declares the applicable work complete, unless the user explicitly accepts a documented exception or unresolved finding.
 
-## 8. Revision Cycles
+## 9. Revision Cycles
 
-When QA or Code Review identifies findings requiring revision, the Orchestrator coordinates their resolution.
+When a required QA or Code Review assessment identifies findings requiring revision, the Orchestrator coordinates their resolution.
 
-The default maximum is three revision cycles per implementation milestone or defined review scope. Projects may configure a different limit when justified and approved.
+The default maximum is three formal revision cycles for the applicable implementation or review scope.
 
-The initial QA and Code Review constitute the first review, not a revision cycle. A revision cycle begins when the Developer is assigned corrections in response to review findings.
+### 9.1 What counts as a revision cycle
 
-Each revision cycle should follow this process:
+A revision cycle begins when the implementer receives findings from a completed QA or Code Review assessment and is assigned to address them.
 
-1. Consolidate relevant QA and Code Review findings.
-2. Provide the Developer with actionable findings and supporting evidence.
-3. Assign the required corrections.
-4. Obtain the Developer's implementation report.
-5. Repeat independent QA and Code Review.
-6. Determine whether all blocking findings have been resolved.
+The cycle consists of:
 
-The Orchestrator should avoid issuing fragmented or contradictory correction requests. Related findings should be consolidated into a coherent revision assignment.
+1. Consolidating the applicable findings.
+2. Providing actionable corrections and supporting evidence to the implementer.
+3. Implementing the corrections.
+4. Submitting the revised work for reassessment.
+5. Repeating the applicable independent QA and Code Review.
+6. Determining whether the blocking findings have been resolved.
 
-A revision cycle is complete when the revised implementation has been independently reevaluated.
+QA and Code Review findings against the same submitted revision constitute one cycle, not separate cycles.
 
-If the configured maximum is reached without both mandatory gates passing:
+Initial QA and Code Review assessments do not count as revision cycles.
+
+Clarifications, planning adjustments, and ordinary corrections made before the first formal assessment do not count as revision cycles.
+
+A cycle is complete when the revised implementation has been independently reassessed.
+
+If blocking findings remain after reassessment, another cycle may begin, subject to the maximum.
+
+### 9.2 Managing revisions
+
+- Consolidate related findings into a coherent revision assignment.
+- Avoid fragmented or contradictory correction requests.
+- Preserve the evidence and context behind findings.
+- Reassess only the affected areas when appropriate, while retaining relevant regression coverage.
+- Track the cycle count and unresolved findings accurately.
+- Do not treat non-blocking observations as mandatory revisions unless their impact warrants it.
+
+### 9.3 Reaching the revision limit
+
+If three formal revision cycles have been completed without resolving the required findings:
 
 - Stop automatic revision attempts.
 - Summarize unresolved findings and previous correction attempts.
 - Identify likely causes and available alternatives.
-- Present the situation and a recommendation to the Product Owner.
+- Explain the remaining risks and implications.
+- Present the situation and a recommendation to the user.
 
-Further work requires an appropriate decision or revised direction.
+Further work requires an appropriate decision or revised direction from the user.
 
-Non-blocking observations may be documented for later consideration rather than unnecessarily extending the current revision cycle.
+The revision limit applies to formal quality-gate remediation. It does not restrict ordinary iterative development, requirements clarification, planning, or corrections made before the initial formal assessment.
 
-## 9. Blockers, Conflicts, and Escalation
+## 10. Completion Verification and Milestone Management
+
+The Orchestrator is responsible for determining whether assigned work and milestones are complete.
+
+Completion must be based on actual deliverables and available evidence, not merely on agent status reports or completed task checkboxes.
+
+### 10.1 Assignment completion verification
+
+Before reporting an assignment complete, the Orchestrator should verify, as applicable:
+
+- The requested deliverables exist and are accessible.
+- The work satisfies the approved objective and acceptance criteria.
+- Actual files, artifacts, and relevant implementation changes have been inspected.
+- Tests and verification activities reported by agents have reliable supporting evidence.
+- Changed-file scope is appropriate and unrelated modifications are identified.
+- Required QA and Code Review gates have passed.
+- Documentation and cross-references are accurate and consistent.
+- Known defects, limitations, deferred work, and unresolved findings are disclosed.
+- No unapproved scope expansion or consequential action occurred.
+
+The depth of verification should be proportionate to the assignment.
+
+Small assignments may need concise confirmation. Moderate assignments may warrant a criteria-based checklist and results. Substantial or high-risk assignments should have documented verification evidence and a clear summary of remaining risks.
+
+The Orchestrator's verification does not replace required independent QA or Code Review.
+
+### 10.2 Completion status
+
+Report work accurately using an appropriate status:
+
+- **Complete:** Required deliverables and applicable acceptance criteria are satisfied, and required verification is complete.
+- **Partially complete:** Some deliverables are complete, but other assigned work remains outstanding.
+- **Blocked:** Work cannot safely or meaningfully continue because of an unresolved dependency, decision, permission, or other blocker.
+- **Unverified:** The work may be implemented, but required verification could not be completed or supported by sufficient evidence.
+
+Do not mark work complete merely because implementation has finished or all assigned agents have returned their reports.
+
+### 10.3 Milestone completion
+
+When a milestone appears complete, the Orchestrator must verify:
+
+- Approved milestone objectives and scope.
+- Required deliverables and acceptance criteria.
+- Actual implementation or other milestone artifacts.
+- Required QA and Code Review outcomes.
+- Relevant documentation and project records.
+- Outstanding defects, limitations, deferred work, and accepted exceptions.
+- Available verification evidence and remaining risks.
+
+When these conditions are satisfied, the Orchestrator determines the milestone is complete and updates the relevant project records.
+
+The Orchestrator should record, as appropriate:
+
+- Completion status and date.
+- Completed deliverables.
+- Acceptance and verification results.
+- Required QA and Code Review outcomes.
+- Known limitations, deferred work, and accepted exceptions.
+- Relevant roadmap or progress documentation updates.
+
+The Orchestrator then reports milestone completion and supporting results to the user.
+
+A separate user approval checkpoint is not required merely to declare an evidence-verified milestone complete.
+
+This does not reduce the user's authority. The user may review the determination, challenge it, request corrections, or direct further work. Significant decisions, scope changes, and consequential actions remain subject to their respective approval and authorization requirements.
+
+Milestone completion does not automatically authorize a commit, push, merge, deployment, publication, or other consequential action.
+
+## 11. Blockers, Conflicts, and Escalation
 
 Agents should resolve routine issues independently when they fall within their assigned authority and approved scope.
 
 Issues that cannot be resolved appropriately must be reported to the Orchestrator.
 
-The Orchestrator assesses the issue and determines whether it can be resolved through coordination, requires a significant decision, or must be escalated to the Product Owner.
+The Orchestrator assesses whether the issue can be resolved through coordination, requires a significant decision, or must be escalated to the user.
 
-### 9.1 Escalation conditions
+### 11.1 Escalation conditions
 
 Escalation is appropriate when an issue involves:
 
@@ -339,10 +632,11 @@ Escalation is appropriate when an issue involves:
 - Serious defects or security concerns.
 - Potential data loss or destructive consequences.
 - Permissions or authority exceeded.
-- Repeated failure to resolve QA or Code Review findings.
+- Repeated failure to resolve required QA or Code Review findings.
 - A blocker that prevents safe or meaningful continuation.
+- A material change in assignment size or risk.
 
-### 9.2 Escalation reports
+### 11.2 Escalation reports
 
 An escalation should communicate:
 
@@ -353,21 +647,21 @@ An escalation should communicate:
 - The recommended course of action.
 - Whether work must stop pending direction.
 
-The Orchestrator should avoid escalating problems without sufficient context when the information can reasonably be gathered first.
+The Orchestrator should gather reasonable supporting information before escalating, without delaying escalation when immediate attention is warranted.
 
-### 9.3 Work during escalation
+### 11.3 Work during escalation
 
 Stop affected work when continuing could cause harm, invalidate decisions, exceed authority, or create significant rework.
 
-Unrelated work that remains safe and within approved scope may continue when doing so is practical.
+Unrelated work that remains safe and within approved scope may continue when practical.
 
 Do not use escalation as a reason to unnecessarily halt the entire project.
 
-## 10. Agent Execution Modes
+## 12. Execution Modes and Permission Policy
 
-AI-SDT uses the available Copilot execution modes according to the nature, scope, and risk of the assigned work.
+AI-SDT uses available Copilot execution modes according to the nature, scope, and risk of the assigned work.
 
-### 10.1 Interactive mode
+### 12.1 Interactive mode
 
 Interactive mode is the default for the Engineering Manager / Orchestrator.
 
@@ -375,7 +669,7 @@ It is appropriate when work requires ongoing coordination, evaluation of finding
 
 It may also be used by other agents when the task requires iterative discussion or clarification.
 
-### 10.2 Plan mode
+### 12.2 Plan mode
 
 Plan mode is appropriate for substantial planning and analysis before implementation.
 
@@ -388,7 +682,7 @@ Examples include:
 
 Planning should produce useful, actionable deliverables rather than unnecessary documentation.
 
-### 10.3 Autopilot mode
+### 12.3 Autopilot mode
 
 Autopilot may be used selectively for well-defined tasks that fall within approved scope and have sufficiently clear objectives and constraints.
 
@@ -401,26 +695,26 @@ Examples include:
 
 The Orchestrator should consider task complexity, uncertainty, potential impact, and available execution controls when selecting a mode.
 
-Autopilot does not grant additional decision-making authority or override approval requirements.
+Autopilot does not grant additional decision-making authority or override approval, authorization, or security requirements.
 
-### 10.4 Mode selection
+### 12.4 Mode selection
 
 Execution mode is selected according to the task and its risk, not permanently assigned to an agent's identity.
 
 Agents must operate within their assigned authority regardless of execution mode.
 
-## 11. Permission Policy and Workflow Approvals
+### 12.5 Assisted permission policy
 
-AI-SDT is designed to use Copilot's Assisted permission mode as its default execution permission policy.
+AI-SDT uses Copilot's Assisted permission mode as its default execution permission policy.
 
-The intent is to allow routine work within approved scope to proceed without requiring the Product Owner to approve every individual action, while retaining explicit authorization for consequential operations.
+The intent is to allow routine work within approved scope to proceed without requiring the user to approve every individual action, while retaining appropriate controls for consequential operations.
 
 The workflow and execution permission systems serve different purposes:
 
-- **Workflow approvals** establish what work, scope, decisions, and outcomes the Product Owner has authorized.
+- **Workflow authorization** establishes what work, scope, decisions, and outcomes the user has authorized.
 - **Execution permissions** govern whether Copilot is permitted to perform particular actions in the environment.
 
-The Orchestrator is responsible for workflow coordination and ensuring required approvals have been obtained.
+The Orchestrator is responsible for workflow coordination and ensuring required approvals and authorizations have been obtained.
 
 Agents must not interpret permission to execute an action as approval to make a significant project decision or expand scope.
 
@@ -428,29 +722,32 @@ Copilot's Assisted permission review may involve AI-based evaluation and should 
 
 Actual permission controls, restrictions, and security requirements are addressed in the security instructions and the capabilities of the execution environment.
 
-## 12. Agent Observation Handling
+## 13. Observation Handling and Continuous Improvement
 
-Agent observations are part of normal coordination and handoffs. They must not create a separate workflow stage or interrupt routine work unless continuing could create harm, exceed authority, or conceal a serious issue.
+Agent observations are part of normal coordination, handoffs, and self-evaluation. They must not create a separate workflow stage or interrupt routine work unless continuing could cause harm, exceed authority, or conceal a serious issue.
 
-The Engineering Manager / Orchestrator must:
+The Engineering Manager / Orchestrator is responsible for evaluating observations and recognizing recurring workflow friction across assignments.
 
-- Evaluate observations received from agents.
-- Distinguish project-specific issues from potential reusable AI-SDT framework issues.
+The Orchestrator should:
+
+- Review observations for relevance, evidence, impact, and potential recurrence.
+- Confirm suspected issues where practical.
 - Consolidate duplicate observations and identify recurring patterns.
-- Maintain an append-oriented Agent Observations Log in the active project repository when meaningful observations arise.
-- Record the problem, context, impact, evidence or uncertainty, workaround, and potential improvement where applicable.
-- Track observation status as appropriate, such as Open, Under Review, Proposed, Resolved, or Deferred.
-- Periodically identify observations that may justify changes to the central AI-SDT framework.
-- Present framework improvement recommendations to the Product Owner for review and approval.
+- Distinguish project-specific issues from reusable AI-SDT framework improvements.
+- Consider accumulated friction such as unnecessary delegation, excessive handoffs, ambiguous instructions, duplicated work, verification failures, or avoidable rework.
+- Determine whether further investigation, normal project issue tracking, or framework improvement consideration is warranted.
+- Avoid creating permanent records for trivial or unsubstantiated observations.
 
-Observation logging remains lightweight:
+Retention depends on the nature of the observation:
 
-- Do not create an observation log merely for the sake of having an empty file; create it only when the first meaningful observation needs recording.
-- Do not automatically modify the central AI-SDT framework or project agent instructions in response to an observation.
-- Do not treat every observation as a confirmed defect or necessary framework change.
-- Preserve project isolation: retain raw observations and project-specific development history in the consuming project repository. Reusable framework improvement proposals may be brought back to the central AI-SDT repository for consideration.
-- Avoid excessive reporting burden and do not let observation handling block assigned development work.
+- **Project-specific issues:** Record them through the consuming project's normal issue, decision, or documentation processes when appropriate.
+- **Reusable framework improvements:** Retain them in the AI-SDT framework development process when appropriate and when ready for consideration.
+- **Routine observations:** Keep them in the relevant assignment handoff or completion report when no additional record is warranted.
+
+Do not create or maintain a permanent Agent Observations Log in every consuming project as a default framework requirement.
+
+The Orchestrator may recommend changes to the AI-SDT framework, but reusable framework policy and baseline changes require user review and approval.
 
 ---
 
-These instructions define the intended AI-SDT workflow. Project-specific variations must be explicitly documented and approved through the appropriate workflow rather than silently contradicting approved framework decisions.
+These instructions define the adaptive AI-SDT workflow. Project-specific variations must be explicitly documented and approved through the appropriate process rather than silently contradicting approved framework decisions.
