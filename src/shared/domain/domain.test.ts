@@ -116,6 +116,12 @@ describe("quantity validation", () => {
     expect(isValidQuantity(null)).toBe(true);
   });
 
+  it("rejects numeric strings explicitly", () => {
+    expect(isValidQuantity("1")).toBe(false);
+    expect(isValidQuantity("1.23")).toBe(false);
+    expect(isValidQuantity("42")).toBe(false);
+  });
+
   it("rejects zero, negative, nonfinite, and three-decimal quantities", () => {
     expect(isValidQuantity(0)).toBe(false);
     expect(isValidQuantity(-1)).toBe(false);
@@ -154,6 +160,41 @@ describe("location and purchase-state validation", () => {
     expect(isValidLocation({ type: "Unassigned" })).toBe(true);
     expect(isValidLocation({ type: "Aisle", aisleNumber: 0 })).toBe(false);
     expect(isValidLocation({ type: "Department", departmentId: "unknown" })).toBe(false);
+  });
+
+  it.each([
+    ["null", null],
+    ["array", []],
+    ["undefined primitive", undefined],
+    ["string primitive", "Aisle"],
+    ["number primitive", 7],
+    ["boolean primitive", true],
+    ["symbol primitive", Symbol("Aisle")],
+    ["unknown variant", { type: "Shelf", aisleNumber: 7 }],
+    ["missing aisleNumber", { type: "Aisle" }],
+    ["missing departmentId", { type: "Department" }],
+    ["unapproved symbol key", { type: "Aisle", aisleNumber: 7, [Symbol("extra")]: true }],
+    [
+      "object whose getter throws",
+      Object.defineProperty({}, "type", {
+        get() {
+          throw new Error("getter failure");
+        },
+      }),
+    ],
+    [
+      "proxy whose ownKeys throws",
+      new Proxy(
+        { type: "Aisle", aisleNumber: 7 },
+        {
+          ownKeys() {
+            throw new Error("ownKeys failure");
+          },
+        },
+      ),
+    ],
+  ])("rejects malformed location: %s", (_description, location) => {
+    expect(isValidLocation(location)).toBe(false);
   });
 
   it("rejects fields that do not belong to a location variant", () => {
