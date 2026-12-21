@@ -43,14 +43,16 @@ export function isValidQuantity(value: unknown): value is number | null {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return false;
 
   const scaled = value * 100;
-  if (!Number.isFinite(scaled)) return true;
+  if (!Number.isFinite(scaled)) {
+    // Multiplication overflow means the value is already far beyond cent-scale
+    // representability. Do not impose a quantity maximum or grow the tolerance.
+    return true;
+  }
 
-  // Compare with the nearest hundredth at a fixed 1e-9 quantity-unit tolerance.
-  // This absorbs harmless floating-point representation noise without EPS scaling
-  // up as quantity magnitude grows.
-  const quantityTolerance = 1e-9;
-  const nearestHundredth = Math.round(value * 100) / 100;
-  return Math.abs(value - nearestHundredth) <= quantityTolerance;
+  // Measure precision in hundredths units so the tolerance never grows with the
+  // quantity magnitude. 1e-12 cent tolerates only binary representation noise.
+  const quantityToleranceInHundredths = 1e-12;
+  return Math.abs(scaled - Math.round(scaled)) <= quantityToleranceInHundredths;
 }
 
 export function isValidUnit(value: unknown): value is string | null {

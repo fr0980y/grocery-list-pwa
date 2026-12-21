@@ -109,8 +109,17 @@ describe("quantity validation", () => {
     expect(isValidQuantity(-1)).toBe(false);
     expect(isValidQuantity(NaN)).toBe(false);
     expect(isValidQuantity(Infinity)).toBe(false);
+    expect(isValidQuantity(1e-10)).toBe(false);
+    expect(isValidQuantity(1.2300000005)).toBe(false);
     expect(isValidQuantity(1.234)).toBe(false);
     expect(isValidQuantity(1.229999)).toBe(false);
+    expect(isValidQuantity(1.001)).toBe(false);
+    expect(isValidQuantity(1.005)).toBe(false);
+  });
+
+  it("does not use an increasing EPSILON tolerance at large magnitudes", () => {
+    expect(isValidQuantity(1e12 + 0.001)).toBe(false);
+    expect(isValidQuantity(1e12 + 0.009)).toBe(false);
   });
 
   it("does not impose an arbitrary quantity maximum", () => {
