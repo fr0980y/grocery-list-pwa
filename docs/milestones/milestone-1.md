@@ -359,7 +359,7 @@ In particular:
 - Removing a shopping-list entry must leave its global grocery item and branch association intact.
 - Purchase-state changes and their sequence metadata must remain consistent.
 - Checking and unchecking entries must preserve the approved purchase-ordering behavior.
-- Removing related records must not leave an active entry without its required association.
+- No in-scope operation may leave an active entry without its required branch association.
 - Transaction failures must not be reported as successful operations.
 
 The addition and purchase sequence representation is already defined by the data model and is not a deferred implementation question. Implement the following rules:
