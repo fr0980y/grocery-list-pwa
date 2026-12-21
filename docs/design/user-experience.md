@@ -1204,7 +1204,7 @@ After the application shell has been successfully cached:
 - Normal shopping-list operations work offline.
 - Store and branch management works offline.
 - Grocery catalog operations work offline.
-- Theme preference remains available.
+- Theme and Undo-duration preferences remain available.
 
 The initial successful online load and required caching must occur before offline startup can be guaranteed.
 
