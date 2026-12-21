@@ -76,15 +76,13 @@ Implement the domain and persistence operations needed to demonstrate the approv
 - Create and retrieve the independent shopping list belonging to a branch.
 - Create and retrieve shopping-list entries.
 - Update applicable records.
-- Implement the specific relationship-aware deletion operations required by the foundational domain behavior.
+- Remove an individual shopping-list entry while preserving its branch association and global grocery item.
 
-This does not require complete user-facing lifecycle or cascade-deletion workflows. Those are implemented in the milestones that introduce the corresponding management interfaces and interactions.
-
-Deletion operations implemented in this milestone must not be generic, unrestricted record removals. Their allowed behavior and relationship effects must follow the authoritative data model. Where a deletion would invalidate an existing relationship, the operation must either handle the related records atomically according to approved domain rules or reject the operation. Do not invent cascade behavior that has not been approved.
+Milestone 1 does not implement deletion of stores, branches, global grocery items, or branch associations. Those relationship-aware lifecycle operations belong with the later milestones that introduce their management workflows. Do not add cascade-deletion behavior or infer unapproved deletion semantics in this milestone. The foundational entry-removal operation must follow the data model and must not affect the related global item or branch association.
 
 **Shopping-list operations**
 
-- Add an item to a branch's shopping list.
+- Add an item to a branch's shopping list, assigning its `addSequence` from the owning list's `nextAddSequence`.
 - Edit an entry's quantity independently of its unit.
 - Edit an entry's unit independently of its quantity.
 - Check and uncheck an entry.
@@ -101,7 +99,8 @@ Deletion operations implemented in this milestone must not be generic, unrestric
 - Shopping-list quantities and units are independent of catalog defaults.
 - Quantity and unit are independently optional.
 - Any supplied quantity must be finite, greater than zero, and have no more than two decimal places.
-- Purchase state and purchase sequence must follow the approved data-model rules.
+- `addSequence` and purchase state/sequence must follow the explicit allocation and lifecycle rules in the approved data model.
+- Sequence counters must never be decremented or reused after entry removal or unpurchase.
 - Invalid relationships and duplicate records must be rejected.
 - Related multi-record operations must succeed or fail as a unit.
 
@@ -310,7 +309,8 @@ The milestone is divided into five phases. Each phase should produce a reviewabl
 - Branch-specific association operations.
 - Shopping-list entry creation and retrieval.
 - Quantity and unit editing operations.
-- Entry removal operation.
+- Entry removal operation that leaves the global grocery item and branch association intact.
+- New-entry addition-sequence assignment.
 - Tests for normal operations and invalid inputs.
 
 **Verification**
@@ -332,10 +332,11 @@ The milestone is divided into five phases. Each phase should produce a reviewabl
 
 - Transaction-safe branch and shopping-list creation.
 - Transaction-safe association and entry operations where multiple records are affected.
-- Purchase and unpurchase operations that preserve the approved sequence rules.
-- Safe sequence allocation and updates, following the authoritative data-model attributes and behavior.
+- New-entry addition-sequence allocation using `ShoppingList.nextAddSequence`.
+- Purchase and unpurchase operations using `ShoppingList.nextPurchaseSequence` and the approved purchase metadata rules.
+- Atomic sequence-counter and entry-metadata updates.
 - Relationship validation for shopping-list entries.
-- Relationship-aware deletion behavior required by the foundational domain operations.
+- Entry removal that does not delete or alter its global grocery item or branch association.
 - Failure-path tests demonstrating transaction rollback.
 
 **Integrity requirements**
@@ -348,27 +349,42 @@ Every active `ShoppingListEntry` must:
 
 The matching association is determined through the shopping list's owning branch and the associated grocery item. This is an application-enforced domain invariant; it is not a relational foreign-key constraint supplied by IndexedDB.
 
-Related creation and deletion operations must preserve this rule atomically.
+Related creation operations must preserve this rule atomically. Milestone 1 does not implement deletion of a `StoreItemAssociation`, `GroceryItem`, `StoreBranch`, or `Store`; those lifecycle operations and their approved dependent-record behavior remain with their later management milestones.
 
 In particular:
 
 - Creating a branch and its independent list must not leave only one of those records behind.
-- Creating an association and a corresponding list entry as one operation must not leave an inconsistent partial result.
+- Creating an association and a corresponding list entry as one operation, where that combined operation is used, must not leave an inconsistent partial result.
 - Adding an entry must not succeed unless its required branch association exists.
+- Removing a shopping-list entry must leave its global grocery item and branch association intact.
 - Purchase-state changes and their sequence metadata must remain consistent.
 - Checking and unchecking entries must preserve the approved purchase-ordering behavior.
 - Removing related records must not leave an active entry without its required association.
 - Transaction failures must not be reported as successful operations.
 
-The implementation must follow the approved purchase-sequence semantics in the data model. It must not assume a particular counter, allocation strategy, or field name unless that representation is defined there or separately approved.
+The addition and purchase sequence representation is already defined by the data model and is not a deferred implementation question. Implement the following rules:
 
-Full user-facing cascade workflows and the deferred Undo lifecycle remain outside this milestone. The foundational operations must nevertheless preserve integrity when records are changed or removed. If an operation cannot safely complete within the approved scope, it must reject the operation rather than leave invalid data.
+- When a new shopping-list entry is created, assign the current `ShoppingList.nextAddSequence` to its `addSequence`, then advance `nextAddSequence` as part of the same transaction.
+- Editing quantity, unit, location, or purchased state must not change an entry's `addSequence`.
+- When an unchecked entry is marked purchased, assign the current `ShoppingList.nextPurchaseSequence` to `purchaseSequence`, set `purchasedAt`, and advance `nextPurchaseSequence` in the same transaction.
+- A purchase sequence is consumed only when the transaction commits successfully.
+- When an entry is unchecked, clear `purchaseSequence` and `purchasedAt` but do not decrement or otherwise change `nextPurchaseSequence`.
+- Purchasing that entry again assigns a new purchase sequence from the current counter.
+- Neither addition nor purchase sequence values may be reused after an entry is deleted; counters must not be decremented to fill gaps.
+- Retained entries keep their existing `addSequence` when a later milestone implements list regeneration; newly generated entries receive new values after retained entries.
+
+Both counters and the associated entry changes must be updated atomically. A failed transaction must leave the entry metadata and counters mutually consistent.
+
+Full user-facing cascade workflows and the deferred Undo lifecycle remain outside this milestone. If an in-scope operation cannot safely complete without violating an approved relationship, it must reject the operation rather than leave invalid data.
 
 **Verification**
 
 - Transactions commit all intended changes together.
 - Injected failures demonstrate rollback of related changes.
-- Purchase sequence behavior matches the approved data-model rules.
+- New entries receive unique, monotonically allocated `addSequence` values from `nextAddSequence`; failed transactions do not consume values.
+- Purchases receive unique, monotonically allocated `purchaseSequence` values from `nextPurchaseSequence`; failed transactions do not consume values.
+- Unpurchase clears purchase metadata without decrementing the purchase counter; repurchase receives a new sequence.
+- Deletion does not cause either sequence counter to be decremented or a prior value to be reused.
 - No tested operation leaves orphaned or invalid active-list relationships.
 - Tests cover both successful and failed transaction paths.
 
@@ -448,7 +464,7 @@ Milestone 1 is complete only when all applicable criteria below have been satisf
 
 - [ ] Entity types and relationships match the authoritative data model.
 - [ ] Core records can be created, retrieved, and updated.
-- [ ] Required deletion operations preserve relationship integrity.
+- [ ] Shopping-list entry removal preserves its global grocery item and branch association; store, branch, global-item, and association deletion workflows remain out of scope.
 - [ ] Branches have independent shopping lists.
 - [ ] Global grocery items can be associated with multiple branches.
 - [ ] Branch-specific information remains on the association rather than the global item.
@@ -456,7 +472,10 @@ Milestone 1 is complete only when all applicable criteria below have been satisf
 - [ ] Invalid quantities are rejected.
 - [ ] Name uniqueness follows the approved scope and normalization rules.
 - [ ] Duplicate associations and shopping-list entries are prevented.
-- [ ] Purchase state and purchase sequence follow the approved rules.
+- [ ] New entries receive `addSequence` values from `ShoppingList.nextAddSequence`, with the counter advanced atomically.
+- [ ] Purchases receive `purchaseSequence` values from `ShoppingList.nextPurchaseSequence`, with the counter and purchase metadata updated atomically.
+- [ ] Unpurchase clears `purchaseSequence` and `purchasedAt` without decrementing the counter; repurchase receives a new sequence.
+- [ ] Neither sequence counter is decremented or reused after entry deletion.
 
 ### Transactional integrity
 
@@ -543,7 +562,6 @@ Examples include:
 
 - Exact repository and module boundaries.
 - Any additional indexes justified by actual query patterns.
-- The precise internal representation of purchase-sequence allocation, consistent with the approved data model.
 - Detailed migration and recovery behavior for future schema changes.
 - Database reactivity requirements when the application UI is introduced.
 - Undo persistence and pending-deletion representation.
