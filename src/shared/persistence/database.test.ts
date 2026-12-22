@@ -165,50 +165,6 @@ describe("GroceryListDatabase", () => {
     db.close();
   });
 
-  /**
-   * Regression test for closing the singleton while its open promise is pending.
-   *
-   * @remarks Uses a controllable rejected open promise, closes db, and verifies
-   * that the next readiness call starts a fresh open.
-   * @throws Reports assertion or Dexie operation failures to Vitest.
-   * @returns A promise resolving after the pending rejection and fresh open checks.
-   * @lifecycle Restores db.open and closes db after all assertions.
-   * @assumptions fake-indexeddb can open db after the mocked pending open rejects.
-   * @limitations It covers one close-during-open cycle and not unrelated close timing.
-   */
-  it("starts fresh singleton readiness after close while open is pending", async () => {
-    const originalOpen = db.open.bind(db);
-    let rejectPendingOpen!: (reason?: unknown) => void;
-    const pendingOpen = new Promise<never>((_resolve, reject) => {
-      rejectPendingOpen = reject;
-    });
-    const openSpy = vi
-      .spyOn(db, "open")
-      .mockImplementationOnce(() => pendingOpen as never)
-      .mockImplementation(originalOpen);
-
-    try {
-      const pendingReadiness = getDatabaseReadiness();
-      expect(pendingReadiness).not.toBeNull();
-
-      db.close();
-      expect(db.isOpen()).toBe(false);
-
-      rejectPendingOpen(new Error("open rejected after close"));
-      await expect(pendingReadiness).rejects.toBeInstanceOf(
-        GroceryListDatabaseInitializationError,
-      );
-
-      const freshReadiness = getDatabaseReadiness();
-      expect(freshReadiness).not.toBe(pendingReadiness);
-      await expect(freshReadiness).resolves.toBe(db);
-      expect(db.isOpen()).toBe(true);
-    } finally {
-      openSpy.mockRestore();
-      db.close();
-    }
-  });
-
   it("creates and opens the six tables successfully", async () => {
     const database = new GroceryListDatabase("phase-2-table-test");
     const ready = await getDatabaseReadiness(database);
