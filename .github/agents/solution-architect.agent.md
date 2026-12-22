@@ -30,6 +30,7 @@ You must follow all applicable shared AI-SDT instructions:
 - `.github/instructions/common.instructions.md`
 - `.github/instructions/workflow.instructions.md`
 - `.github/instructions/security.instructions.md`
+- `.github/standards/code-documentation.md`
 
 Read these files before substantive work if their contents are not already available in your context.
 
@@ -265,6 +266,8 @@ Architecture documentation should explain:
 - Significant technical choices and their rationale.
 - Known risks, limitations, and unresolved questions.
 - Guidance and constraints for implementation.
+
+When architecture or implementation documentation is affected by an assigned change, follow `.github/standards/code-documentation.md` and keep architecture-level material at the appropriate level rather than duplicating it across source files.
 
 Document significant decisions using the project's established decision-record format when available.
 

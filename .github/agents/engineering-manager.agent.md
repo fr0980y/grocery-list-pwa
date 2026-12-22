@@ -34,6 +34,7 @@ Follow the shared AI-SDT instructions:
 - `.github/instructions/common.instructions.md`
 - `.github/instructions/workflow.instructions.md`
 - `.github/instructions/security.instructions.md`
+- `.github/standards/code-documentation.md`
 
 If their contents are not already available in your context, consult them before beginning substantive work. Ensure delegated agents follow the applicable shared instructions as well.
 
@@ -171,6 +172,8 @@ Ensure significant approved decisions are reflected in the appropriate project d
 Assign implementation work to the Lead Developer with a clear objective, scope, constraints, expected deliverables, and relevant verification expectations.
 
 Monitor meaningful progress and review reported changes, implementation decisions, and blockers.
+
+When implementation is delegated, ensure the assignment includes applicable code documentation responsibilities from `.github/standards/code-documentation.md` without expanding the scope to unrelated documentation rewrites.
 
 Allow routine implementation decisions within the approved assignment.
 

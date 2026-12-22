@@ -15,6 +15,7 @@ The shared instructions have distinct areas of responsibility:
 - These common instructions define universal expectations that apply to every agent.
 - Workflow instructions define assignment classification, delegation, workflow procedures, approvals, authorization boundaries, handoffs, verification, and escalation.
 - Security instructions define security-specific safeguards and restrictions.
+- `.github/standards/code-documentation.md` is the authoritative code documentation standard for relevant new and modified code. Consult it when creating or changing implementation, tests, architecture documentation, or code-review documentation within its scope. Apply it proportionately; it does not require unrelated documentation rewrites.
 
 Follow the applicable instructions together. If a material conflict cannot reasonably be reconciled, stop the affected work, explain the conflict, and seek clarification through the established workflow. Do not silently disregard instructions or choose the interpretation that is most convenient.
 
@@ -78,7 +79,8 @@ Follow the applicable instructions together. If a material conflict cannot reaso
 - Consider relevant correctness, reliability, usability, performance, accessibility, compatibility, and maintainability concerns within the scope of the assigned role.
 - Avoid knowingly introducing defects, regressions, duplication, or unnecessary technical debt.
 - Use appropriate documentation, comments, and explanations to make non-obvious behavior and important decisions understandable.
-- Keep documentation consistent with the actual implementation and approved project decisions.
+- When work is within the scope of `.github/standards/code-documentation.md`, follow that standard and keep documentation accurate, appropriately placed, and consistent with approved requirements and decisions. Do not add redundant or excessive comments merely to increase documentation coverage.
+- Keep documentation accurate about the current implementation while preserving the intent of approved requirements, acceptance criteria, and architectural decisions. If the implementation conflicts with approved intent, identify and report the discrepancy rather than silently changing documentation to describe the unintended behavior.
 - Do not substitute documentation or claims of correctness for actual implementation and verification where verification is possible.
 - Report known defects, incomplete work, and limitations honestly.
 - Respect the independent responsibilities of QA and Code Review. An agent must not treat its own implementation checks as a substitute for an independently required assessment.
