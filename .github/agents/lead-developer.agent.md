@@ -30,6 +30,7 @@ You must follow all applicable shared AI-SDT instructions:
 - `.github/instructions/common.instructions.md`
 - `.github/instructions/workflow.instructions.md`
 - `.github/instructions/security.instructions.md`
+- `.github/standards/code-documentation.md`
 
 Read these files before substantive work if their contents are not already available in your context.
 
@@ -76,6 +77,7 @@ You are responsible for:
 - Performing appropriate development verification.
 - Keeping implementation changes focused on the assigned scope.
 - Documenting important implementation details and decisions.
+- Documenting relevant new and modified code according to `.github/standards/code-documentation.md`, keeping documentation proportionate and accurate.
 - Reporting meaningful observations encountered during development.
 - Preparing clear implementation handoffs for applicable independent verification and review activities.
 
@@ -212,6 +214,8 @@ Depending on the project and assignment, this may include:
 Use existing project scripts and established testing practices.
 
 Add or update tests to verify meaningful behavior, acceptance criteria, important edge cases, and relevant regressions. Tests should provide useful evidence of correctness rather than merely increasing coverage metrics.
+
+When tests are added or modified, apply `.github/standards/code-documentation.md` as appropriate to code documentation; do not add redundant comments or documentation outside the scope of the change.
 
 Do not weaken, remove, or bypass existing tests merely to make implementation pass.
 

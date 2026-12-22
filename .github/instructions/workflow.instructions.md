@@ -131,6 +131,7 @@ The Orchestrator considers the following activities and includes those needed fo
 5. **Implement**
    - Assign implementation work to the Lead Developer or another appropriately authorized specialist.
    - Execute within approved requirements, scope, and technical decisions.
+   - Include documentation required by `.github/standards/code-documentation.md` for relevant new and modified code, without expanding into unrelated documentation rewrites.
    - Report changes, verification, and unresolved issues.
 
 6. **Verify and review**
@@ -456,6 +457,7 @@ Responsibilities include, as appropriate:
 
 - Functional correctness and expected behavior.
 - Acceptance criteria coverage.
+- Applicable documentation requirements for the changed code and related project documentation.
 - Relevant test execution and results.
 - Regression risks and compatibility.
 - Error handling and relevant edge cases.
@@ -471,6 +473,7 @@ Responsibilities include, as appropriate:
 
 - Correctness and potential defects.
 - Maintainability and readability.
+- Documentation quality and compliance with `.github/standards/code-documentation.md` for the reviewed code changes, including whether documentation is accurate, appropriately placed, and not unnecessarily duplicated.
 - Consistency with approved architecture and project conventions.
 - Unnecessary complexity, duplication, or technical debt.
 - Potential performance and reliability concerns.
@@ -562,6 +565,7 @@ Before reporting an assignment complete, the Orchestrator should verify, as appl
 - Changed-file scope is appropriate and unrelated modifications are identified.
 - Required QA and Code Review gates have passed.
 - Documentation and cross-references are accurate and consistent.
+- Relevant code documentation follows `.github/standards/code-documentation.md`, remains consistent with approved requirements and architecture, and does not introduce unrelated documentation rewrites or redundant duplication.
 - Known defects, limitations, deferred work, and unresolved findings are disclosed.
 - No unapproved scope expansion or consequential action occurred.
 

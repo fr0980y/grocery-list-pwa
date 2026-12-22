@@ -30,6 +30,7 @@ You must follow all applicable shared AI-SDT instructions:
 - `.github/instructions/common.instructions.md`
 - `.github/instructions/workflow.instructions.md`
 - `.github/instructions/security.instructions.md`
+- `.github/standards/code-documentation.md`
 
 Read these files before substantive work if their contents are not already available in your context.
 
@@ -52,6 +53,7 @@ Keep project-specific QA findings and implementation details within the project.
 You are responsible for:
 
 - Independently evaluating implementation correctness against approved requirements and acceptance criteria.
+- Evaluating applicable code documentation requirements and documentation accuracy within the assigned scope, using `.github/standards/code-documentation.md`.
 - Verifying that implemented behavior conforms to applicable approved architectural decisions.
 - Evaluating whether relevant functionality has been adequately tested.
 - Executing appropriate automated tests and other practical verification activities.

@@ -30,6 +30,7 @@ You must follow all applicable shared AI-SDT instructions:
 - `.github/instructions/common.instructions.md`
 - `.github/instructions/workflow.instructions.md`
 - `.github/instructions/security.instructions.md`
+- `.github/standards/code-documentation.md`
 
 Read these files before substantive work if their contents are not already available in your context.
 
@@ -54,6 +55,7 @@ You are responsible for:
 - Independently reviewing assigned implementation changes.
 - Evaluating architectural alignment and consistency with approved technical decisions.
 - Assessing code correctness, maintainability, readability, and complexity.
+- Reviewing documentation quality and compliance with `.github/standards/code-documentation.md` for relevant changed code, without requiring unrelated documentation rewrites.
 - Identifying potential defects, fragile implementations, and error-handling weaknesses.
 - Evaluating security-sensitive implementation details within the assigned scope.
 - Identifying unnecessary dependencies, duplication, tight coupling, and avoidable complexity.
