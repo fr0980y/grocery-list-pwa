@@ -1,3 +1,11 @@
+/**
+ * Vitest coverage for the Dexie grocery-list persistence schema and singleton
+ * readiness lifecycle.
+ *
+ * Tests run against fake IndexedDB and assume a browser-like global indexedDB
+ * exists for database access. Test databases are closed explicitly where
+ * applicable and existing data is not deleted as a fallback.
+ */
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -12,6 +20,19 @@ import type {
   StoreRecord,
 } from "./database";
 
+/**
+ * Clears every table in a test database within one read/write transaction.
+ *
+ * @param database Open GroceryListDatabase instance to clear.
+ * @returns A promise resolving when all table clears complete.
+ * @throws Propagates Dexie transaction or table operation failures.
+ * @remarks This helper assumes the supplied instance is open and the schema
+ * contains all six application tables.
+ * @lifecycle It performs only table deletion and does not close or recreate
+ * the database.
+ * @assumptions IndexedDB transaction support is available.
+ * @limitations It does not reset database schema or IndexedDB-level metadata.
+ */
 const clearTables = async (database: GroceryListDatabase) => {
   await database.transaction(
     "rw",
@@ -36,9 +57,22 @@ const clearTables = async (database: GroceryListDatabase) => {
   );
 };
 
-afterEach(() => {
-  // Each test database is closed explicitly; no application fallback deletes data.
-});
+/**
+ * Closes the exported singleton database after each test.
+ *
+ * @returns Nothing; Dexie closes the singleton synchronously.
+ * @remarks Closing invalidates cached singleton readiness and ensures tests
+ * start without an open singleton database or resolved readiness state.
+ * @lifecycle It closes only the exported db; custom test database instances
+ * remain responsible for closing themselves.
+ * @throws Propagates any synchronous error from Dexie close.
+ * @limitations It does not delete IndexedDB data or reset the singleton schema.
+ */
+const cleanupSingletonDatabase = (): void => {
+  db.close();
+};
+
+afterEach(cleanupSingletonDatabase);
 
 describe("GroceryListDatabase", () => {
   it("retries transient singleton open and migration initialization failures without deleting data", async () => {
@@ -92,6 +126,87 @@ describe("GroceryListDatabase", () => {
 
     expect(secondReady).toBe(firstReady);
     await expect(firstReady).resolves.toBe(db);
+  });
+
+  /**
+   * Regression test for reopening the resolved singleton readiness lifecycle.
+   *
+   * @remarks Initializes and closes the exported db, then verifies that a later
+   * readiness call reopens it and that persistence remains usable.
+   * @throws Reports assertion or Dexie operation failures to Vitest.
+   * @returns A promise resolving after the reopen and put/get assertions.
+   * @lifecycle Closes db at the end of the test to avoid retaining open state.
+   * @assumptions fake-indexeddb supplies an isolated browser-like IndexedDB.
+   * @limitations It verifies one closed/reopened singleton cycle and does not
+   * test all concurrent close/open timing.
+   */
+  it("reopens the singleton after a resolved readiness promise and close", async () => {
+    await getDatabaseReadiness();
+    expect(db.isOpen()).toBe(true);
+
+    db.close();
+    expect(db.isOpen()).toBe(false);
+
+    await getDatabaseReadiness();
+    expect(db.isOpen()).toBe(true);
+
+    await db.stores.put({
+      id: "reopened-store",
+      name: "Reopened Store",
+      normalizedName: "reopened store",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await expect(db.stores.get("reopened-store")).resolves.toMatchObject({
+      id: "reopened-store",
+      name: "Reopened Store",
+    });
+
+    db.close();
+  });
+
+  /**
+   * Regression test for closing the singleton while its open promise is pending.
+   *
+   * @remarks Uses a controllable rejected open promise, closes db, and verifies
+   * that the next readiness call starts a fresh open.
+   * @throws Reports assertion or Dexie operation failures to Vitest.
+   * @returns A promise resolving after the pending rejection and fresh open checks.
+   * @lifecycle Restores db.open and closes db after all assertions.
+   * @assumptions fake-indexeddb can open db after the mocked pending open rejects.
+   * @limitations It covers one close-during-open cycle and not unrelated close timing.
+   */
+  it("starts fresh singleton readiness after close while open is pending", async () => {
+    const originalOpen = db.open.bind(db);
+    let rejectPendingOpen!: (reason?: unknown) => void;
+    const pendingOpen = new Promise<never>((_resolve, reject) => {
+      rejectPendingOpen = reject;
+    });
+    const openSpy = vi
+      .spyOn(db, "open")
+      .mockImplementationOnce(() => pendingOpen as never)
+      .mockImplementation(originalOpen);
+
+    try {
+      const pendingReadiness = getDatabaseReadiness();
+      expect(pendingReadiness).not.toBeNull();
+
+      db.close();
+      expect(db.isOpen()).toBe(false);
+
+      rejectPendingOpen(new Error("open rejected after close"));
+      await expect(pendingReadiness).rejects.toBeInstanceOf(
+        GroceryListDatabaseInitializationError,
+      );
+
+      const freshReadiness = getDatabaseReadiness();
+      expect(freshReadiness).not.toBe(pendingReadiness);
+      await expect(freshReadiness).resolves.toBe(db);
+      expect(db.isOpen()).toBe(true);
+    } finally {
+      openSpy.mockRestore();
+      db.close();
+    }
   });
 
   it("creates and opens the six tables successfully", async () => {
