@@ -1,148 +1,353 @@
 # Code Documentation Standard
 
-The following amendments refine the existing Code Documentation Standard. Apply them to the corresponding sections without otherwise changing the document's scope or intent.
+## 1. Purpose
 
-### Section 3 — Source-File Documentation
+This standard establishes expectations for documenting source code in projects using the AI-SDT framework.
 
-Add the following clarification:
+Code documentation should make software understandable, maintainable, and safe to modify by both human developers and AI agents.
 
-A file header should describe the file's immediate purpose and responsibility, not duplicate broader architectural documentation. Explain relationships between modules, architectural boundaries, and design rationale in the appropriate architecture or design documentation when that information extends beyond the individual file.
+Documentation should communicate purpose, responsibilities, contracts, assumptions, important decisions, and behavior that cannot be readily inferred from the code itself.
 
-Avoid repeating the same explanation in file headers, module documentation, and project documentation.
+**Guiding principle: Document what someone needs to understand, use, maintain, or safely change the code. Do not narrate what the code already makes obvious.**
 
-### Section 4 — Functions and Methods
+The goal is clarity, not maximum comment coverage.
 
-Replace the opening requirement with:
+## 2. General Requirements
 
-New functions and methods should receive appropriate documentation using the conventions of their language. Documentation should be proportionate to the function's complexity, responsibility, and importance.
+Code documentation must:
 
-For TypeScript and JavaScript, use JSDoc where meaningful.
+- Be accurate and reflect actual implementation behavior.
+- Explain intent, purpose, contracts, constraints, and non-obvious decisions.
+- Use concise, specific language.
+- Follow the documentation conventions appropriate to the project's programming language and technologies.
+- Be maintained alongside the code it describes.
+- Avoid unnecessary repetition and commentary that merely restates implementation details.
+- Preserve the distinction between actual implementation behavior and approved requirements, acceptance criteria, and architectural decisions.
 
-Exported functions, public APIs, and functions with important contracts, side effects, validation requirements, or non-obvious behavior should have clear documentation.
+Documentation is part of implementation quality and should be considered during development, testing, and code review.
 
-Simple, self-explanatory callbacks, event handlers, and private helpers do not require redundant JSDoc when their purpose and behavior are already clear from their names, types, and surrounding context.
+When implementation behavior conflicts with approved requirements or decisions, report the discrepancy clearly. Do not conceal the conflict by changing documentation to make unintended implementation behavior appear consistent with approved intent.
 
-Retain the existing requirement to review and update documentation when modifying existing functions or methods.
+Documentation describing implementation behavior must remain accurate. Approved requirements, acceptance criteria, and architectural decisions must remain authoritative unless formally changed through the project's established decision process.
 
-### Section 6 — Modules and Architectural Responsibilities
+## 3. Source-File Documentation
 
-Add:
+New source-code files should include a concise file-level documentation comment describing:
 
-Distinguish between documentation describing an individual file's purpose and documentation describing broader architecture.
+- The file's primary purpose.
+- Its main responsibility within the application or project.
+- Important architectural context or boundaries, when useful.
 
-Use source comments for information directly relevant to understanding the implementation. Use architecture documents, design documents, or other project documentation for information that spans multiple modules or describes broader system responsibilities.
+For files with multiple related responsibilities, briefly explain how those responsibilities fit together.
 
-Avoid duplicating architectural explanations across multiple files.
+Use the appropriate comment syntax for the language.
 
-### Section 7 — Business Rules, Invariants, and Non-Obvious Logic
+Do not add repetitive headers to files whose purpose is already adequately represented by their name and contents, or to file formats where comments are inappropriate.
 
-Add a subsection titled **Algorithms and Performance Considerations**:
+Examples of files that may benefit from headers include:
 
-Document non-obvious algorithms, optimization strategies, and performance-related decisions when understanding them is important to maintaining or modifying the implementation.
+- Application modules.
+- Components.
+- Services.
+- Domain and business-logic modules.
+- Persistence and data-access modules.
+- Utility modules.
+- Test files.
 
-Where useful, explain:
+File-level documentation should explain the immediate purpose and responsibility of the file. Broader architectural explanations belong at the appropriate module, design, or architecture-document level.
 
-- Why a particular approach was chosen.
-- Important complexity or scalability characteristics.
-- Assumptions that affect correctness or performance.
-- Non-obvious tradeoffs or limitations.
-- Why an alternative approach was rejected, when that decision is important to future maintenance.
+## 4. Functions and Methods
 
-Do not document ordinary loops, straightforward algorithms, or routine implementation details merely for completeness.
+New functions and methods should have appropriate API-style documentation using the conventions of their language when their purpose, behavior, contract, or constraints are not readily apparent.
 
-### Section 11 — Persistence, Side Effects, and Asynchronous Behavior
+For TypeScript and JavaScript, use JSDoc where appropriate.
 
-Add:
+Existing documentation should be reviewed and updated when a function or method is modified in a way that changes its documented behavior or contract.
 
-Where relevant, document important caching strategies, invalidation behavior, concurrency assumptions, resource limits, and consistency expectations.
+Documentation should cover the following where applicable:
 
-Explain non-obvious lifecycle or ordering requirements that could cause incorrect behavior if a future change disregards them.
+- **Purpose:** What the function does and why it exists.
+- **Parameters:** The meaning of parameters that are not self-explanatory.
+- **Return values:** What is returned and meaningful result conditions.
+- **Errors:** Important errors or exceptions callers may need to handle.
+- **Side effects:** Persistence operations, state changes, external interactions, or other meaningful effects.
+- **Preconditions:** Requirements that must be satisfied before calling the function.
+- **Constraints:** Important behavioral limitations or assumptions.
+- **Asynchronous behavior:** Important sequencing, readiness, or lifecycle expectations.
 
-### New Section — Security and Privacy Considerations
+Use language-appropriate tags such as `@param`, `@returns`, and `@throws` when they add clarity.
 
-Add a section after Section 11 and renumber subsequent sections:
+Do not mechanically add tags that merely repeat obvious type information.
 
-## Security and Privacy Considerations
+Private and internal helpers should also receive documentation when their purpose, behavior, or constraints are not readily apparent. Simple, self-explanatory helpers, callbacks, and event handlers do not require elaborate documentation.
 
-Document security- and privacy-related implementation decisions when they are important to understanding or safely modifying the code.
+## 5. Public APIs and Type Definitions
+
+Exported functions, classes, interfaces, and types should have documentation describing their purpose and meaningful contract when that information is not already clear from their names, signatures, and structure.
+
+Document types when their meaning or intended use is not obvious.
+
+Pay particular attention to:
+
+- Domain concepts and distinctions between related types.
+- Fields with non-obvious meanings or constraints.
+- Discriminated unions and the meaning of their variants.
+- Valid and invalid value requirements.
+- Relationships between entities and types.
+- Important lifecycle or ownership expectations.
+- Whether a type is intended for internal use or as part of a public module API, when that distinction matters.
+
+For exported constants and configuration values, document their purpose and any non-obvious values or constraints.
+
+Do not add comments to self-explanatory declarations merely because they are exported.
+
+## 6. Modules and Architectural Responsibilities
+
+Document important architectural responsibilities and boundaries where they are not already clear from the surrounding structure.
 
 Examples include:
 
-- Trust boundaries and assumptions about input sources.
-- Important input validation, sanitization, and encoding requirements.
-- Authentication and authorization assumptions.
-- Permission checks and access restrictions.
-- Sensitive-data handling and logging restrictions.
+- Why functionality belongs in a particular module or layer.
+- Which layer owns validation, persistence, or business rules.
+- Whether a module is intentionally independent of UI concerns.
+- Important dependencies or restrictions on how a module should be used.
+- Relationships between related modules when those relationships are not obvious.
+
+Prefer documenting architecture at the appropriate module or design-document level rather than repeating the same explanation in every source file.
+
+Do not create comments that merely restate the directory structure, imports, or obvious dependencies.
+
+## 7. Business Rules, Invariants, and Non-Obvious Logic
+
+Important rules and assumptions affecting correctness should be documented.
+
+Examples include:
+
+- Uniqueness and normalization requirements.
+- Entity relationships and ownership.
+- Ordering and sequencing rules.
+- Transaction boundaries and atomicity expectations.
+- State transitions and lifecycle constraints.
+- Data preservation requirements.
+- Special handling of missing, invalid, or conflicting data.
+- Compatibility requirements and intentional limitations.
+- Rules governing interactions between otherwise independent features.
+
+Explain why a non-obvious implementation decision exists when that reasoning would help someone maintain the code.
+
+Algorithms and non-obvious processing logic should be documented when an explanation would materially improve understanding or safe modification. Include relevant assumptions, tradeoffs, or performance considerations when they affect how the implementation should be used or changed.
+
+Where algorithmic complexity or performance characteristics are important to correctness, scalability, or future maintenance, document those characteristics and any meaningful constraints or assumptions.
+
+Place explanations near the relevant implementation or document them at the appropriate module or design-document level.
+
+Do not comment every conditional, assignment, loop, or ordinary control-flow operation.
+
+## 8. Error Handling and Validation
+
+Document error behavior when it forms part of a function's or module's contract.
+
+Where useful, explain:
+
+- What conditions cause an operation to fail.
+- Which error types or error codes callers can expect.
+- Whether errors are propagated, translated, or recovered from.
+- Whether an operation can partially modify state on failure.
+- Important validation rules that are not apparent from types alone.
+- Any intentional limitations in error handling.
+
+Avoid repeating straightforward validation logic in prose when the implementation and tests already make it clear.
+
+## 9. Tests and Test Documentation
+
+Tests are executable documentation and should communicate expected application behavior.
+
+### 9.1 Test files and suites
+
+New test files should have a concise file-level header explaining:
+
+- What functionality or behavior is being tested.
+- The relevant scope of the test suite.
+- Important testing approaches or environment assumptions, when useful.
+
+Use descriptive `describe`, `it`, and `test` names to communicate the behavior under test and the expected result.
+
+### 9.2 Individual tests
+
+Every individual test should make its purpose clear through its name and structure.
+
+Add a brief comment when it explains something that would otherwise be difficult to understand, such as:
+
+- Why a particular setup or sequence is necessary.
+- Why a specific edge case matters.
+- What an unusual assertion protects against.
+- Why a mock, fake, or fixture behaves in a particular way.
+- What regression the test is intended to prevent.
+- Why a seemingly unusual test arrangement is intentional.
+
+Do not require a comment above every individual test when its name and body already explain the behavior.
+
+### 9.3 Test helpers and fixtures
+
+Document shared test helpers, fixtures, custom matchers, and test utilities when their purpose, behavior, or assumptions are not obvious.
+
+Keep test documentation focused on the behavior being protected rather than describing every implementation step.
+
+## 10. Constants, Configuration, and Data Definitions
+
+Document non-obvious constants, configuration settings, and static data definitions when their purpose, meaning, or constraints are not clear from their names.
+
+Examples include:
+
+- Why a particular limit or default exists.
+- The meaning of values in a domain-specific mapping.
+- Whether an array's order is significant.
+- Whether a list is intentionally fixed or exhaustive.
+- Whether a configuration value has an external compatibility requirement.
+- Whether a value represents a deliberate product or architectural decision.
+
+Do not add comments to ordinary configuration or data values that are already self-explanatory.
+
+For file formats that do not support comments, document important configuration decisions in an appropriate accompanying document.
+
+## 11. Persistence, Side Effects, and Asynchronous Behavior
+
+When relevant, document behavior that may not be apparent to callers or maintainers.
+
+Examples include:
+
+- Database reads and writes.
+- Persistent state changes.
+- External service or browser API interactions.
+- Event subscriptions and cleanup requirements.
+- Asynchronous sequencing and readiness requirements.
+- Resource ownership and lifecycle expectations.
+- Transactional behavior and rollback assumptions.
+- Caching behavior and invalidation requirements.
+- Concurrency behavior and consistency expectations.
+- Resource limits or constraints that affect operation.
+- Ordering or lifecycle requirements that callers and maintainers must preserve.
+
+Focus on externally meaningful behavior and important correctness constraints, not low-level narration.
+
+## 12. Security and Privacy Considerations
+
+Document security- and privacy-relevant behavior when it is important to understanding, reviewing, or safely modifying the implementation.
+
+Examples include:
+
+- Trust boundaries and assumptions about the source or reliability of data.
+- Input validation, sanitization, encoding, and output handling requirements.
+- Authentication, authorization, and access-control expectations.
+- Handling of sensitive information and restrictions on logging or exposing it.
 - Security-sensitive browser, platform, or external API behavior.
-- Important cryptographic or data-protection decisions.
-- Intentional security limitations or compatibility constraints.
+- Cryptographic operations and important data-protection assumptions.
+- Security-related lifecycle, permission, or resource-handling requirements.
 
-Explain why a security-sensitive implementation choice exists when that reasoning would help prevent an unsafe modification.
+Documentation should explain important security and privacy constraints without exposing secrets, credentials, private keys, or other sensitive operational information.
 
-Keep security documentation accurate and consistent with established security requirements and architecture.
+Do not duplicate established security policies or standards unnecessarily. Reference the authoritative guidance when it adequately describes the requirement, and document implementation-specific behavior where additional explanation is needed.
 
-Documentation does not replace security controls, validation, or automated tests. Do not expose secrets, credentials, or sensitive operational information in comments or documentation.
+Documentation must not be treated as a substitute for implementing, testing, or reviewing required security controls.
 
-### New Section — Documentation Placement
+## 13. Documentation Placement
 
-Add a section after Security and Privacy Considerations:
+Place documentation at the level where it is most useful to the people who need it.
 
-## Documentation Placement
+Use the following general guidance:
 
-Place documentation at the level where it is most useful and maintainable.
+- **Inline comments:** Explain local implementation details, non-obvious logic, and nearby constraints that are difficult to infer from the code.
+- **JSDoc or equivalent API documentation:** Explain function, method, class, type, and module contracts.
+- **File-level headers:** Explain the immediate purpose and responsibility of a source file.
+- **README files:** Explain how to understand, configure, run, or use a project or significant part of it.
+- **Architecture and design documents:** Explain system structure, module responsibilities, important relationships, and architectural tradeoffs.
+- **Requirements and decision records:** Preserve approved product intent, requirements, acceptance criteria, and decisions.
+- **Configuration, deployment, and operational documentation:** Explain settings, environment assumptions, deployment requirements, and operational procedures.
 
-Depending on its purpose, information may belong in:
+These are guidelines rather than rigid file-placement rules. Follow the project's established documentation structure when it provides an appropriate location.
 
-- Source-file headers or inline comments.
-- JSDoc or equivalent API documentation.
-- Module-level documentation.
-- README files and usage guides.
-- Architecture and design documents.
-- API references.
-- Configuration and deployment guides.
-- Decision records.
-- Operational documentation.
+Avoid duplicating the same explanation across multiple locations. Where information is already documented authoritatively, reference that documentation when appropriate rather than maintaining competing copies.
 
-Use source comments for information closely related to understanding or maintaining the implementation.
+Choose the documentation location based on the scope and audience of the information, not merely on where it is easiest to add a comment.
 
-Use project documentation for information that spans multiple files, describes broader system behavior, explains architectural decisions, or provides instructions for developers and operators.
+## 14. User Interface and Accessibility
 
-Avoid copying the same information into multiple locations. When appropriate, reference the authoritative documentation rather than duplicating it.
+Document non-obvious UI behavior and accessibility decisions when they are important to preserving intended behavior.
 
-### Section 13 — Documentation Maintenance
+Examples include:
 
-Add:
+- Why a particular interaction or keyboard behavior is implemented.
+- Non-obvious focus-management requirements.
+- Accessibility workarounds or semantic constraints.
+- Important responsive or platform-specific behavior.
+- Interaction requirements that are not apparent from the component structure.
 
-When documentation conflicts with implementation, requirements, or approved design decisions, do not automatically change the documentation to match the implementation.
+Do not add comments explaining ordinary markup, styling, or obvious component structure.
 
-Determine which source is authoritative:
+## 15. Documentation Maintenance
 
-- Approved requirements and acceptance criteria establish expected behavior.
-- Approved architecture and decision records establish applicable design constraints.
-- Implementation establishes actual current behavior.
-- Comments and descriptive documentation explain that behavior but do not override authoritative requirements.
+Documentation must be reviewed and maintained alongside code changes.
 
-If implementation does not satisfy an approved requirement, identify the discrepancy and address it through the established development and review process.
+When modifying existing code:
 
-Do not silently normalize a defect by rewriting documentation to describe the incorrect behavior as intended.
+- Review documentation associated with the changed code.
+- Update comments that are inaccurate or incomplete.
+- Document newly introduced responsibilities, contracts, assumptions, and non-obvious behavior.
+- Remove obsolete or redundant comments.
+- Avoid unrelated documentation rewrites.
 
-### Section 14 — Documentation Quality
+A change is not complete if it leaves misleading documentation behind.
 
-Add these principles:
+When documentation conflicts with approved requirements, acceptance criteria, or architectural decisions, identify and report the discrepancy. Do not silently rewrite authoritative documentation to describe unintended implementation behavior.
 
-10. **Document at the right level.** Use source comments for implementation details and project documentation for broader concepts, architecture, and usage instructions.
+## 16. Documentation Quality
 
-11. **Preserve authoritative intent.** Do not change documentation to conceal or legitimize behavior that conflicts with approved requirements or decisions.
+All code documentation should follow these principles:
 
-12. **Explain important tradeoffs.** Document non-obvious technical, architectural, security, and performance decisions when that knowledge is important to future maintenance.
+1. **Explain, don't narrate.** Explain intent, contracts, constraints, and reasoning rather than restating code.
+2. **Prefer clarity over quantity.** Write the smallest amount of documentation that communicates the necessary information.
+3. **Be specific.** Avoid generic statements that provide no meaningful understanding.
+4. **Stay accurate.** Describe actual behavior, not intended or assumed behavior.
+5. **Avoid duplication.** Document information at the most appropriate level and reference established documentation rather than repeating it.
+6. **Use consistent conventions.** Follow the project's language and documentation conventions.
+7. **Preserve readability.** Documentation should make code easier to understand without overwhelming the implementation.
+8. **Do not invent requirements.** Comments must reflect established behavior and approved decisions.
+9. **Use judgment.** If documentation would not materially improve understanding or safe maintenance, omit it.
+10. **Document at the right level.** Place information in inline comments, API documentation, file headers, or project documentation according to its scope and audience.
+11. **Preserve authoritative intent.** Do not silently change approved requirements or decisions to match unintended implementation behavior. Report discrepancies clearly.
+12. **Explain important tradeoffs.** Document meaningful design, algorithmic, performance, security, or compatibility tradeoffs when that context helps future maintenance.
 
-### Section 16 — Completion Expectations
+## 17. Scope and Engineering Judgment
 
-Add the following applicable checks:
+This standard applies to source code, domain logic, persistence, tests, and other code where documentation provides meaningful value.
 
-- Non-obvious algorithms and important performance decisions are explained where useful.
-- Security- and privacy-sensitive implementation assumptions are documented where appropriate.
-- Documentation is placed at the appropriate level rather than unnecessarily duplicated in source comments.
-- Documentation conflicts with approved requirements or decisions have been identified rather than silently rewritten.
+It does not require comments in every file or documentation for every declaration.
 
-All additions must preserve the standard's emphasis on clarity, restraint, accuracy, and engineering judgment.
+Do not force documentation into formats where comments are inappropriate, such as JSON.
+
+Do not add comments to every variable, property, conditional, assertion, test, markup element, or line of code.
+
+Use engineering judgment. When documentation would not materially improve understanding, maintainability, or safe modification, it should be omitted.
+
+The standard establishes expectations for useful documentation, not a mechanical comment-coverage target.
+
+## 18. Completion Expectations
+
+Before considering an implementation task complete, review changed code for documentation quality.
+
+Confirm, as applicable, that:
+
+- New source files have appropriate headers.
+- New functions and methods have suitable documentation where their purpose, behavior, or contracts are not self-evident.
+- Changed public contracts and behaviors are accurately documented.
+- Important domain rules, assumptions, and non-obvious logic are explained.
+- Important algorithmic or performance considerations are documented where relevant.
+- Security- and privacy-relevant behavior and constraints are documented where relevant.
+- Tests clearly communicate expected behavior.
+- Relevant existing documentation remains accurate.
+- Documentation is placed at the appropriate level and does not create unnecessary duplication.
+- Approved requirements and decisions have not been silently changed to match unintended implementation behavior.
+- Comments are concise, useful, and not redundant.
+- No documentation requirement has been satisfied at the expense of code readability.
+
+Documentation quality should be considered alongside correctness, testing, architecture, security, and maintainability.
