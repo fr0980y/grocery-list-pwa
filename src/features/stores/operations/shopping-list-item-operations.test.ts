@@ -7,6 +7,9 @@ import {
   addExistingGroceryItemToShoppingList,
   createAndAddGroceryItemToShoppingList,
   ShoppingListItemOperationError,
+  GroceryItemOperationError,
+  CombinedShoppingListItemOperationError,
+  type GroceryItemOperationErrorCode,
 } from "./index";
 
 const databases: GroceryListDatabase[] = [];
@@ -46,6 +49,73 @@ describe("combined shopping-list item operations", () => {
       updatedAt: 1,
     });
   };
+
+  it("preserves legacy GroceryItem error class and code aliases", () => {
+    expect(GroceryItemOperationError).toBe(ShoppingListItemOperationError);
+    expect(CombinedShoppingListItemOperationError).toBe(
+      ShoppingListItemOperationError,
+    );
+
+    const legacyCode: GroceryItemOperationErrorCode =
+      "INVALID_CATEGORY_ID";
+    expect(legacyCode).toBe("INVALID_CATEGORY_ID");
+  });
+
+  it("existing-item addition throws an error caught through both legacy class names", async () => {
+    const database = makeDatabase("combined-existing-legacy-error-class");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.shoppingLists.put({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence: 0,
+      nextPurchaseSequence: 3,
+      routeVisits: [],
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const error = await addExistingGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ShoppingListItemOperationError);
+    expect(error).toBeInstanceOf(GroceryItemOperationError);
+    expect(error).toMatchObject({ code: "INVALID_ADD_SEQUENCE_COUNTER" });
+  });
+
+  it("new-item creation throws an error caught through both legacy class names", async () => {
+    const database = makeDatabase("combined-create-legacy-error-class");
+    await seedBranchAndList(database);
+    await database.shoppingLists.put({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence: 0,
+      nextPurchaseSequence: 3,
+      routeVisits: [],
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const error = await createAndAddGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", name: "Milk" },
+      database,
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ShoppingListItemOperationError);
+    expect(error).toBeInstanceOf(GroceryItemOperationError);
+    expect(error).toMatchObject({ code: "INVALID_ADD_SEQUENCE_COUNTER" });
+  });
 
   it.each([
     ["zero", 0],

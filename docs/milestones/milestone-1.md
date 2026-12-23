@@ -326,6 +326,8 @@ The milestone is divided into five phases. Each phase should produce a reviewabl
 
 **Step 1 implementation status — StoreBranch and ShoppingList retrieval:** Implemented and covered by focused Fake IndexedDB tests. Public retrieval now provides StoreBranch records by Store and the ShoppingList associated with a StoreBranch. This step does not complete the remaining Phase 3 entity-operation corrections or the broader Milestone 1 acceptance checklist.
 
+**Step 2 implementation status — GroceryItem and StoreItemAssociation retrieval:** Implemented and covered by focused Fake IndexedDB tests. Public retrieval now provides the global GroceryItem catalog and branch-filtered StoreItemAssociation records, including deterministic ordering and persisted-record validation.
+
 ### Phase 4 — Transactional integrity
 
 **Goal:** Ensure related operations preserve the approved data relationships and cannot leave partial changes.

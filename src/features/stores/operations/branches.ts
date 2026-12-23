@@ -69,6 +69,35 @@ const toStoreBranch = (record: StoreBranchRecord): StoreBranch => ({
   updatedAt: record.updatedAt,
 });
 
+/**
+ * Validates the complete persisted shape of a StoreBranch record.
+ *
+ * @param record Persisted StoreBranch candidate.
+ * @param expectedStoreId Optional owning Store identifier used to verify the
+ * branch relationship.
+ * @returns True only when the record satisfies the existing branch retrieval
+ * ID, name, normalization, aisle, and timestamp constraints.
+ */
+export function isValidStoreBranchRecord(
+  record: StoreBranchRecord,
+  expectedStoreId?: string,
+): boolean {
+  return (
+    isValidId(record.id) &&
+    record.id === record.id.trim() &&
+    isValidId(record.storeId) &&
+    record.storeId === record.storeId.trim() &&
+    (expectedStoreId === undefined || record.storeId === expectedStoreId) &&
+    isValidName(record.name) &&
+    record.name === record.name.trim() &&
+    typeof record.normalizedName === "string" &&
+    normalizeName(record.name) === record.normalizedName &&
+    isNullableAisleNumber(record.lastUsedAisleNumber) &&
+    isValidTimestamp(record.createdAt) &&
+    isValidTimestamp(record.updatedAt)
+  );
+}
+
 function rejectInvalidBranchInput(storeId: unknown, name: unknown): void {
   if (!isValidId(storeId)) {
     throw new BranchOperationError(
@@ -123,17 +152,7 @@ export async function listStoreBranches(
     .toArray();
 
   const publicBranches = records.map((record) => {
-    if (
-      !isValidId(record.id) ||
-      record.storeId !== normalizedStoreId ||
-      !isValidName(record.name) ||
-      record.name !== record.name.trim() ||
-      typeof record.normalizedName !== "string" ||
-      normalizeName(record.name) !== record.normalizedName ||
-      !isNullableAisleNumber(record.lastUsedAisleNumber) ||
-      !isValidTimestamp(record.createdAt) ||
-      !isValidTimestamp(record.updatedAt)
-    ) {
+    if (!isValidStoreBranchRecord(record, normalizedStoreId)) {
       throw new BranchOperationError(
         "INVALID_STORE_BRANCH",
         "The persisted store branch record is invalid.",
