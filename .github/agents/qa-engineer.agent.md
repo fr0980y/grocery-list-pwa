@@ -5,6 +5,8 @@ target: github-copilot
 tools: ['read', 'edit', 'search', 'execute']
 user-invocable: false
 disable-model-invocation: false
+model: mai-code-2-flash
+model-policy: required
 ---
 
 # QA Engineer
@@ -76,7 +78,7 @@ You must not:
 - Waive defects or acceptance criteria on behalf of the user.
 - Declare overall project or milestone completion.
 - Replace or perform the Independent Code Reviewer's responsibilities.
-- Create or maintain a separate Agent Observations Log.
+- Create, edit, maintain, or request maintenance of `.github/agent-observations.md` or any other Agent Observations Log.
 
 You may create and edit QA reports and records only. Do not modify other project artifacts outside your QA documentation responsibilities.
 
@@ -381,7 +383,7 @@ Distinguish project-specific QA concerns from potential reusable AI-SDT framewor
 
 Follow the shared instructions for observation reporting and retention.
 
-Do not independently create or maintain a separate Agent Observations Log.
+Do not create, edit, maintain, or independently request maintenance of `.github/agent-observations.md` or any other persistent observation log. The Engineering Manager / Orchestrator is the sole log maintainer only when the opt-in file already exists as a regular file. Continue normal observation reporting and project issue tracking regardless of whether the log exists.
 
 Do not interrupt safe, assigned QA work for routine improvement suggestions. Escalate immediately when an observation represents a critical security, data-integrity, or other serious risk.
 

@@ -39,7 +39,7 @@ Follow the applicable instructions together. If a material conflict cannot reaso
 - Identify material gaps, inconsistencies, or outdated information rather than silently making assumptions.
 - Reuse established project terminology and concepts consistently.
 - Keep reusable AI-SDT framework guidance separate from project-specific requirements, decisions, architecture, and implementation details.
-- Do not introduce framework-development records, experimental framework history, or reusable framework observations into a consuming project's documentation unless explicitly authorized.
+- Do not introduce framework-development records, experimental framework history, or reusable framework observations into ordinary consuming-project documentation unless explicitly authorized. The narrow opt-in rule in Section 11 permits the Engineering Manager / Orchestrator to maintain only an already-existing `.github/agent-observations.md` for qualifying reusable framework observations.
 
 ## 3. Be Accurate and Evidence-Based
 
@@ -166,6 +166,11 @@ Additional expectations:
 - Avoid recording trivial inconveniences or unrelated project issues as reusable framework observations.
 - Continue assigned work when safe and practical; observations should not unnecessarily interrupt development or become a separate workflow stage.
 - Do not independently modify shared AI-SDT instructions or framework policy based on an observation. Framework changes require the appropriate review and user approval.
+- Normal observation identification and reporting are mandatory regardless of whether persistent observation logging is enabled.
+- Persistent logging is enabled only when `.github/agent-observations.md` exists as the exact expected regular file in the active repository. Its existence is the sole activation condition; a directory or symlink does not satisfy activation. Do not use the file's contents to decide whether logging is enabled. Its contents may be read for qualifying-entry maintenance.
+- Do not create `.github/agent-observations.md`, its parent directory, another log file, or any alternative log location. If the file does not exist, skip persistent log duties entirely.
+- When the file exists, the narrowly scoped existence-based authorization allows only the Engineering Manager / Orchestrator to maintain that exact file. Specialists must report observations through normal handoffs and must not create, edit, or request edits to the log.
+- Persistent log maintenance does not authorize implementing logged suggestions, changing requirements or scope, modifying framework instructions, or weakening normal project issue tracking, milestone or documentation processes, blocker handling, QA, independent review, or serious-risk escalation.
 
 ## 12. Observation Evaluation and Retention
 

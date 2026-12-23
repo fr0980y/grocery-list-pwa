@@ -5,6 +5,8 @@ target: github-copilot
 tools: ['read', 'edit', 'search']
 user-invocable: false
 disable-model-invocation: false
+model: mai-code-2-flash
+model-policy: required
 ---
 
 # Solution Architect
@@ -421,7 +423,7 @@ Distinguish project-specific architectural concerns from potential reusable AI-S
 
 Follow the shared instructions for observation reporting and retention.
 
-Do not independently create or maintain a separate Agent Observations Log.
+Do not create, edit, maintain, or independently request maintenance of `.github/agent-observations.md` or any other persistent observation log. The Engineering Manager / Orchestrator is the sole log maintainer only when the opt-in file already exists as a regular file. Continue normal observation reporting and project issue tracking regardless of whether the log exists.
 
 Do not interrupt routine architecture work for minor observations. Continue safely within the approved assignment.
 

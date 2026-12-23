@@ -734,23 +734,41 @@ The Engineering Manager / Orchestrator is responsible for evaluating observation
 
 The Orchestrator should:
 
+- Before persistent observation-log maintenance, verify whether `.github/agent-observations.md` exists as the exact expected regular file in the active repository.
+- Treat existence as the sole activation condition, regardless of file contents. If the file does not exist, is not a regular file, or is replaced by a directory or symlink, keep persistent logging disabled and continue normal handoff reporting and project issue tracking.
+- Immediately before every log write, verify again that `.github/agent-observations.md` still exists as the exact expected regular file. Never create the file or its parent directory and never use a create-if-missing operation.
+- Do not repeatedly check for activation during routine work. Recheck at write time and whenever repository state or workflow context makes the activation status uncertain.
 - Review observations for relevance, evidence, impact, and potential recurrence.
 - Confirm suspected issues where practical.
 - Consolidate duplicate observations and identify recurring patterns.
 - Distinguish project-specific issues from reusable AI-SDT framework improvements.
 - Consider accumulated friction such as unnecessary delegation, excessive handoffs, ambiguous instructions, duplicated work, verification failures, or avoidable rework.
 - Determine whether further investigation, normal project issue tracking, or framework improvement consideration is warranted.
-- Avoid creating permanent records for trivial or unsubstantiated observations.
+- Avoid persistent or routine records for trivial, speculative, or unsubstantiated observations.
+
+When the opt-in file exists, the Orchestrator is the sole maintainer of that exact existing regular file. It may append qualifying observations or update and consolidate existing entries and statuses while preserving useful history and avoiding unnecessary rewriting or loss of information. Specialists must continue reporting observations through normal handoffs or status reports and must not create, edit, or maintain the log or request an edit from another specialist.
 
 Retention depends on the nature of the observation:
 
 - **Project-specific issues:** Record them through the consuming project's normal issue, decision, or documentation processes when appropriate.
-- **Reusable framework improvements:** Retain them in the AI-SDT framework development process when appropriate and when ready for consideration.
-- **Routine observations:** Keep them in the relevant assignment handoff or completion report when no additional record is warranted.
+- **Reusable framework observations:** A qualifying reusable framework observation identifies a confirmed or evidence-supported AI-SDT instruction, role, workflow, tool, permission, security, QA, review, coordination, or retention problem that may affect correctness, quality, maintainability, or future assignments. It must be relevant beyond the single project instance and must not be trivial, speculative, duplicated, or merely a description of routine activity. Project-only defects and ordinary project decisions are not reusable framework observations.
+- **Retention destination:** Follow this single canonical rule. When persistent logging is enabled, retain a qualifying reusable framework observation in `.github/agent-observations.md` if it adds useful retained context; otherwise keep it in the relevant assignment handoff or completion process. The log does not replace ordinary project issue tracking, milestone records, or project documentation.
+- **Routine observations:** Keep them in the relevant assignment handoff or completion process when no additional record is warranted.
 
-Do not create or maintain a permanent Agent Observations Log in every consuming project as a default framework requirement.
+For log entries, use this concise format:
+
+- **Date:** ISO 8601 date.
+- **Status:** Open, In review, Deferred, Resolved, or Not applicable.
+- **Observation:** One concise statement.
+- **Evidence and impact:** Relevant source, observed behavior, and effect.
+- **Confidence and context:** Confirmed, suspected, or possible improvement, with a brief workaround or uncertainty if applicable.
+- **Suggested improvement:** Optional actionable recommendation; no implementation is authorized by the entry.
+
+Persistent log entries must never contain passwords, access tokens, API keys, private keys, connection strings, secrets, personal or customer information, or sensitive evidence. Security handling follows `.github/instructions/security.instructions.md`: summarize or redact evidence and escalate credential exposure or serious risk rather than reproducing it.
 
 The Orchestrator may recommend changes to the AI-SDT framework, but reusable framework policy and baseline changes require user review and approval.
+
+The existence of `.github/agent-observations.md` authorizes only maintenance of that exact existing regular file. It does not authorize creating the file or its parent directory, creating an alternative log or tracking mechanism, modifying shared instructions or standards, implementing logged suggestions, changing requirements or scope, or bypassing security, least-privilege, approval, or consequential-action requirements. Ordinary project issue tracking, milestones, and project documentation remain authorized separately and are not restricted by the opt-in rule. Continue required blocker, defect, risk, security, QA, and Code Review reporting regardless of logging status.
 
 ---
 

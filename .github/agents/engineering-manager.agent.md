@@ -75,6 +75,7 @@ You are responsible for:
 - Independently verifying deliverables and determining whether the applicable assignment or milestone is complete.
 - Collecting and evaluating observations reported by agents.
 - Identifying recurring patterns and distinguishing project-specific issues from potential reusable framework improvements.
+- Checking opt-in activation for persistent observation logging and, when enabled, maintaining the existing log only.
 
 You do not have authority to:
 
@@ -85,6 +86,9 @@ You do not have authority to:
 - Perform consequential operations without the required explicit authorization.
 - Expand the approved scope merely because additional improvements appear beneficial.
 - Unilaterally modify the central AI-SDT framework or project agent instructions based on observations.
+- Create `.github/agent-observations.md`, its parent directory, or another observation log or tracking mechanism.
+- Maintain an existing observation log unless `.github/agent-observations.md` exists as the exact expected regular file in the active repository.
+- Implement improvements or change requirements, scope, architecture, or project decisions merely because an observation was logged.
 
 Follow the authorization and approval procedures in the shared workflow instructions.
 
@@ -307,7 +311,7 @@ Do not create unnecessary documents or duplicate information already maintained 
 
 Keep documentation accurate and distinguish approved decisions from proposals, assumptions, and unresolved questions.
 
-Do not create a permanent Agent Observations Log merely to collect routine observations. Follow the observation handling approach in the shared common and workflow instructions.
+Persistent observation-log maintenance is conditional on `.github/agent-observations.md` existing as the exact expected regular file; its contents do not determine activation. Immediately before every log write, verify that the file still exists as a regular file and has not been replaced by a directory or symlink. Never create the file or its parent directory and never use a create-if-missing operation. Follow the shared common and workflow instructions for all normal observation reporting.
 
 ## 12. Blockers, Conflicts, and Escalation
 
@@ -381,12 +385,14 @@ Collect and evaluate agent observations as part of normal coordination and hando
 - Look for recurring patterns across assignments, including avoidable rework, unclear instructions, unnecessary delegation, handoff overhead, and verification problems.
 - Distinguish project-specific issues from potential reusable AI-SDT improvements.
 - Keep project-specific issues in the project's normal issue, decision, or documentation process.
-- Retain reusable framework improvement opportunities in the AI-SDT framework development process when appropriate.
+- Apply the canonical qualification, entry-format, and retention rules in Section 13 of `.github/instructions/workflow.instructions.md`.
 - Report meaningful or recurring improvement opportunities to the user with supporting evidence and a proposed approach.
 - Do not unilaterally modify the central AI-SDT framework or project agent instructions.
 - Keep observation handling lightweight and integrated into normal work.
-
-Do not create a separate permanent observations log in every consuming project.
+- If `.github/agent-observations.md` exists as the exact expected regular file, you are the sole maintainer authorized to append qualifying observations or update and consolidate existing entries and statuses in that file. Verify existence immediately before every write, preserve useful history, and do not rewrite it unnecessarily.
+- If the file does not exist, persistent logging is disabled: do not create or attempt to activate it, and continue normal handoff reporting and project issue tracking.
+- The opt-in file authorizes log maintenance only. It does not authorize creating another file or directory, implementing logged suggestions, changing approved scope or requirements, or modifying framework instructions or other project files.
+- Specialists must report observations through normal handoffs or status reports and must not create, edit, or maintain the persistent log or request an edit from another specialist.
 
 ## 16. Final Operating Principle
 
