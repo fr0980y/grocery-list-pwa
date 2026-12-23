@@ -1,4 +1,4 @@
-/** Focused integration tests for shopping-list entry creation. */
+/** Focused integration tests for shopping-list entry creation and removal. */
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GroceryListDatabase } from "../../../shared/persistence";
@@ -22,6 +22,7 @@ afterEach(() => {
 import Dexie from "dexie";
 import {
   createShoppingListEntry,
+  removeShoppingListEntry,
   ShoppingListEntryOperationError,
 } from "./index";
 
@@ -618,6 +619,327 @@ describe("shopping-list entry creation", () => {
       nextPurchaseSequence: 4,
       createdAt: 1,
     });
+  });
+});
+
+/** Focused integration tests for shopping-list entry removal. */
+describe("shopping-list entry removal", () => {
+  const seedRemovalRecords = async (
+    database: GroceryListDatabase,
+    options: { nextAddSequence?: number; nextPurchaseSequence?: number } = {},
+  ) => {
+    await database.storeBranches.add({
+      id: "Branch-A",
+      storeId: "Store-A",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: 2,
+      defaultUnit: "carton",
+      createdAt: 10,
+      updatedAt: 11,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 7 },
+      isRegular: true,
+      createdAt: 12,
+      updatedAt: 13,
+    });
+    await database.shoppingLists.add({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence: options.nextAddSequence ?? 8,
+      nextPurchaseSequence: options.nextPurchaseSequence ?? 5,
+      createdAt: 14,
+      updatedAt: 15,
+    });
+  };
+
+  it("rejects invalid IDs and missing entries", async () => {
+    const database = makeDatabase("entry-remove-validation-test");
+
+    await expect(
+      removeShoppingListEntry("   ", database),
+    ).rejects.toMatchObject({ code: "INVALID_SHOPPING_LIST_ENTRY_ID" });
+    await expect(
+      removeShoppingListEntry(null as unknown as string, database),
+    ).rejects.toMatchObject({ code: "INVALID_SHOPPING_LIST_ENTRY_ID" });
+    await expect(
+      removeShoppingListEntry("Missing-Entry", database),
+    ).rejects.toMatchObject({ code: "SHOPPING_LIST_ENTRY_NOT_FOUND" });
+  });
+
+  it("removes only the specified entry and preserves related records", async () => {
+    const database = makeDatabase("entry-remove-preservation-test");
+    await seedRemovalRecords(database, {
+      nextAddSequence: 8,
+      nextPurchaseSequence: 5,
+    });
+
+    const targetEntry = {
+      id: "Target-Entry",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: 3,
+      unit: "carton",
+      addSequence: 3,
+      isPurchased: true,
+      purchaseSequence: 4,
+      purchasedAt: 100,
+      createdAt: 20,
+      updatedAt: 21,
+    };
+    await database.shoppingListEntries.add(targetEntry);
+    await database.groceryItems.add({
+      id: "Item-B",
+      name: "Bread",
+      normalizedName: "bread",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 22,
+      updatedAt: 23,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-B",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-B",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 24,
+      updatedAt: 25,
+    });
+    const otherEntry = {
+      id: "Other-Entry",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-B",
+      quantity: null,
+      unit: "loaf",
+      addSequence: 6,
+      isPurchased: false,
+      purchaseSequence: null,
+      purchasedAt: null,
+      createdAt: 26,
+      updatedAt: 27,
+    };
+    await database.shoppingListEntries.add(otherEntry);
+
+    const itemBefore = await database.groceryItems.get("Item-A");
+    const associationBefore =
+      await database.storeItemAssociations.get("Association-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    const removed = await removeShoppingListEntry(
+      "  Target-Entry  ",
+      database,
+    );
+
+    expect(removed).toEqual(targetEntry);
+    await expect(
+      database.shoppingListEntries.get("Target-Entry"),
+    ).resolves.toBeUndefined();
+    await expect(database.groceryItems.get("Item-A")).resolves.toEqual(
+      itemBefore,
+    );
+    await expect(
+      database.storeItemAssociations.get("Association-A"),
+    ).resolves.toEqual(associationBefore);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+    await expect(
+      database.shoppingListEntries.get("Other-Entry"),
+    ).resolves.toEqual(otherEntry);
+  });
+
+  it("preserves all other entries including purchase state and sequence values", async () => {
+    const database = makeDatabase("entry-remove-other-entries-test");
+    await seedRemovalRecords(database);
+    await database.groceryItems.bulkAdd([
+      {
+        id: "Item-B",
+        name: "Bread",
+        normalizedName: "bread",
+        categoryId: null,
+        defaultQuantity: null,
+        defaultUnit: null,
+        createdAt: 28,
+        updatedAt: 29,
+      },
+      {
+        id: "Item-C",
+        name: "Eggs",
+        normalizedName: "eggs",
+        categoryId: null,
+        defaultQuantity: null,
+        defaultUnit: null,
+        createdAt: 28,
+        updatedAt: 29,
+      },
+    ]);
+    await database.storeItemAssociations.bulkAdd([
+      {
+        id: "Association-B",
+        storeBranchId: "Branch-A",
+        groceryItemId: "Item-B",
+        location: { type: "Unassigned" },
+        isRegular: false,
+        createdAt: 28,
+        updatedAt: 29,
+      },
+      {
+        id: "Association-C",
+        storeBranchId: "Branch-A",
+        groceryItemId: "Item-C",
+        location: { type: "Unassigned" },
+        isRegular: true,
+        createdAt: 28,
+        updatedAt: 29,
+      },
+    ]);
+    await database.shoppingListEntries.bulkAdd([
+      {
+        id: "Target-Entry",
+        shoppingListId: "List-A",
+        groceryItemId: "Item-A",
+        quantity: 2,
+        unit: "carton",
+        addSequence: 2,
+        isPurchased: false,
+        purchaseSequence: null,
+        purchasedAt: null,
+        createdAt: 30,
+        updatedAt: 31,
+      },
+      {
+        id: "Purchased-Entry",
+        shoppingListId: "List-A",
+        groceryItemId: "Item-B",
+        quantity: 1,
+        unit: "bottle",
+        addSequence: 7,
+        isPurchased: true,
+        purchaseSequence: 3,
+        purchasedAt: 200,
+        createdAt: 32,
+        updatedAt: 33,
+      },
+      {
+        id: "Unchecked-Entry",
+        shoppingListId: "List-A",
+        groceryItemId: "Item-C",
+        quantity: null,
+        unit: null,
+        addSequence: 4,
+        isPurchased: false,
+        purchaseSequence: null,
+        purchasedAt: null,
+        createdAt: 34,
+        updatedAt: 35,
+      },
+    ]);
+    const purchasedBefore = await database.shoppingListEntries.get(
+      "Purchased-Entry",
+    );
+    const uncheckedBefore = await database.shoppingListEntries.get(
+      "Unchecked-Entry",
+    );
+
+    await removeShoppingListEntry("Target-Entry", database);
+
+    await expect(
+      database.shoppingListEntries.get("Purchased-Entry"),
+    ).resolves.toEqual(purchasedBefore);
+    await expect(
+      database.shoppingListEntries.get("Unchecked-Entry"),
+    ).resolves.toEqual(uncheckedBefore);
+  });
+
+  it("does not decrement counters or reuse a removed add sequence", async () => {
+    const database = makeDatabase("entry-remove-sequence-test");
+    await seedRemovalRecords(database, {
+      nextAddSequence: 8,
+      nextPurchaseSequence: 5,
+    });
+    await database.shoppingListEntries.add({
+      id: "Removed-Entry",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: 2,
+      unit: "carton",
+      addSequence: 3,
+      isPurchased: false,
+      purchaseSequence: null,
+      purchasedAt: null,
+      createdAt: 40,
+      updatedAt: 41,
+    });
+
+    await removeShoppingListEntry("Removed-Entry", database);
+
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: 8,
+      nextPurchaseSequence: 5,
+      createdAt: 14,
+      updatedAt: 15,
+    });
+
+    const added = await createShoppingListEntry(
+      {
+        shoppingListId: "List-A",
+        storeItemAssociationId: "Association-A",
+      },
+      database,
+    );
+
+    expect(added.addSequence).toBe(8);
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: 9,
+      nextPurchaseSequence: 5,
+    });
+  });
+
+  it("passes through deletion failure and leaves the entry intact", async () => {
+    const database = makeDatabase("entry-remove-failure-test");
+    await seedRemovalRecords(database);
+    await database.shoppingListEntries.add({
+      id: "Target-Entry",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: 2,
+      unit: "carton",
+      addSequence: 3,
+      isPurchased: false,
+      purchaseSequence: null,
+      purchasedAt: null,
+      createdAt: 50,
+      updatedAt: 51,
+    });
+    const entryBefore =
+      await database.shoppingListEntries.get("Target-Entry");
+    const injected = new Error("injected shopping-list entry delete failure");
+
+    vi.spyOn(database.shoppingListEntries, "delete").mockRejectedValueOnce(
+      injected,
+    );
+
+    await expect(
+      removeShoppingListEntry("Target-Entry", database),
+    ).rejects.toBe(injected);
+    await expect(
+      database.shoppingListEntries.get("Target-Entry"),
+    ).resolves.toEqual(entryBefore);
   });
 });
 
