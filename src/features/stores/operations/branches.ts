@@ -3,6 +3,8 @@ import {
   createTimestamp,
   generateId,
   isValidName,
+  isNullableAisleNumber,
+  isValidTimestamp,
   normalizeName,
   type ShoppingList,
   type StoreBranch,
@@ -14,6 +16,7 @@ import {
   type StoreBranchRecord,
 } from "../../../shared/persistence";
 import { isConstraintError, isValidId } from "./shared";
+import { toShoppingList } from "./shopping-lists";
 
 export interface CreateBranchInput {
   /** Existing store identifier that owns the branch. */
@@ -36,6 +39,7 @@ export type BranchOperationErrorCode =
   | "INVALID_STORE_ID"
   | "STORE_NOT_FOUND"
   | "INVALID_BRANCH_NAME"
+  | "INVALID_STORE_BRANCH"
   | "BRANCH_NAME_CONFLICT";
 
 /**
@@ -65,19 +69,6 @@ const toStoreBranch = (record: StoreBranchRecord): StoreBranch => ({
   updatedAt: record.updatedAt,
 });
 
-/**
- * Converts a persisted shopping-list record to the public ShoppingList value.
- */
-const toShoppingList = (record: ShoppingList): ShoppingList => ({
-  id: record.id,
-  storeBranchId: record.storeBranchId,
-  nextAddSequence: record.nextAddSequence,
-  nextPurchaseSequence: record.nextPurchaseSequence,
-  routeVisits: record.routeVisits,
-  createdAt: record.createdAt,
-  updatedAt: record.updatedAt,
-});
-
 function rejectInvalidBranchInput(storeId: unknown, name: unknown): void {
   if (!isValidId(storeId)) {
     throw new BranchOperationError(
@@ -91,6 +82,83 @@ function rejectInvalidBranchInput(storeId: unknown, name: unknown): void {
       "Branch name must be a non-empty string.",
     );
   }
+}
+
+/**
+ * Retrieves every branch belonging to an existing store.
+ *
+ * @param storeId Existing store identifier.
+ * @param database Optional database instance; defaults to the singleton.
+ * @returns Public branch values sorted by display name.
+ * @throws Throws BranchOperationError for invalid store IDs, missing stores,
+ * or malformed persisted branch records. Passes through read failures.
+ * @remarks This operation only reads persisted records and does not modify
+ * branch or store state.
+ */
+export async function listStoreBranches(
+  storeId: string,
+  database: GroceryListDatabase = db,
+): Promise<StoreBranch[]> {
+  if (!isValidId(storeId)) {
+    throw new BranchOperationError(
+      "INVALID_STORE_ID",
+      "Store id must be a non-empty string.",
+    );
+  }
+
+  const normalizedStoreId = storeId.trim();
+  await getDatabaseReadiness(database);
+
+  const store = await database.stores.get(normalizedStoreId);
+  if (!store) {
+    throw new BranchOperationError(
+      "STORE_NOT_FOUND",
+      "The store could not be found.",
+    );
+  }
+
+  const records = await database.storeBranches
+    .where("storeId")
+    .equals(normalizedStoreId)
+    .toArray();
+
+  const publicBranches = records.map((record) => {
+    if (
+      !isValidId(record.id) ||
+      record.storeId !== normalizedStoreId ||
+      !isValidName(record.name) ||
+      record.name !== record.name.trim() ||
+      typeof record.normalizedName !== "string" ||
+      normalizeName(record.name) !== record.normalizedName ||
+      !isNullableAisleNumber(record.lastUsedAisleNumber) ||
+      !isValidTimestamp(record.createdAt) ||
+      !isValidTimestamp(record.updatedAt)
+    ) {
+      throw new BranchOperationError(
+        "INVALID_STORE_BRANCH",
+        "The persisted store branch record is invalid.",
+      );
+    }
+    return toStoreBranch(record);
+  });
+
+  return publicBranches.sort((left, right) => {
+    const nameComparison = left.name.localeCompare(right.name, "en-US", {
+      sensitivity: "base",
+    });
+    if (nameComparison !== 0) return nameComparison;
+
+    const normalizedComparison = normalizeName(left.name).localeCompare(
+      normalizeName(right.name),
+      "en-US",
+      { sensitivity: "base" },
+    );
+    if (normalizedComparison !== 0) return normalizedComparison;
+
+    return left.id.localeCompare(right.id, "en-US", {
+      sensitivity: "base",
+    });
+  });
 }
 
 /**
