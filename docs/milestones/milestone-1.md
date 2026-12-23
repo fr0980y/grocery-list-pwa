@@ -334,6 +334,8 @@ The milestone is divided into five phases. Each phase should produce a reviewabl
 - Transaction-safe association and entry operations where multiple records are affected.
 - New-entry addition-sequence allocation using `ShoppingList.nextAddSequence`.
 - Purchase and unpurchase operations using `ShoppingList.nextPurchaseSequence` and the approved purchase metadata rules.
+- Optional purchase-time destination assignment for entries whose current location is `Unassigned`.
+- Embedded `ShoppingList.routeVisits` updates for Aisle and Department purchases.
 - Atomic sequence-counter and entry-metadata updates.
 - Relationship validation for shopping-list entries.
 - Entry removal that does not delete or alter its global grocery item or branch association.
@@ -358,6 +360,10 @@ In particular:
 - Adding an entry must not succeed unless its required branch association exists.
 - Removing a shopping-list entry must leave its global grocery item and branch association intact.
 - Purchase-state changes and their sequence metadata must remain consistent.
+- Purchasing an entry whose location is `Unassigned` is always allowed. The purchase flow may offer optional destination assignment, but dismissing or skipping the prompt must still complete the purchase.
+- When an `Unassigned` purchase prompt is dismissed or skipped, update the entry's purchased state, purchase sequence, and `purchasedAt`; increment `ShoppingList.nextPurchaseSequence`; leave the association `Unassigned`; and add no route visit.
+- When a destination is selected for an `Unassigned` purchase, revalidate and update the selected association together with the purchase metadata and `nextPurchaseSequence`, and add a route snapshot only if the destination is not already visited.
+- Existing route snapshots are never rewritten or removed by unpurchase, repurchase, ordinary association-location changes, or entry removal. A subsequent purchase in a previously unvisited location creates a new snapshot with that purchase's sequence as its `firstPurchaseSequence`. Repurchasing an entry consumes a new purchase sequence but preserves an existing visit's immutable `firstPurchaseSequence`.
 - Checking and unchecking entries must preserve the approved purchase-ordering behavior.
 - No in-scope operation may leave an active entry without its required branch association.
 - Transaction failures must not be reported as successful operations.
@@ -368,6 +374,8 @@ The addition and purchase sequence representation is already defined by the data
 - Editing quantity, unit, location, or purchased state must not change an entry's `addSequence`.
 - When an unchecked entry is marked purchased, assign the current `ShoppingList.nextPurchaseSequence` to `purchaseSequence`, set `purchasedAt`, and advance `nextPurchaseSequence` in the same transaction.
 - A purchase sequence is consumed only when the transaction commits successfully.
+- A failed purchase transaction must leave the entry metadata and `ShoppingList.nextPurchaseSequence` unchanged. A selected-destination transaction must also roll back the association and route-history changes together.
+- A failed dismissed-prompt purchase must leave the entry unpurchased and must not increment `ShoppingList.nextPurchaseSequence` or add route history.
 - When an entry is unchecked, clear `purchaseSequence` and `purchasedAt` but do not decrement or otherwise change `nextPurchaseSequence`.
 - Purchasing that entry again assigns a new purchase sequence from the current counter.
 - Neither addition nor purchase sequence values may be reused after an entry is deleted; counters must not be decremented to fill gaps.

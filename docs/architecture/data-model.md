@@ -224,6 +224,8 @@ Each route visit snapshot contains:
 
 An Aisle snapshot stores `aisleNumber`. A Department snapshot stores the stable predefined `departmentId`. Historical department labels are not stored.
 
+The logical identity of an Aisle snapshot is `aisle:<number>`, while the stored snapshot object contains `aisleNumber`. The logical identity of a Department snapshot is `department:<departmentId>`, while the stored snapshot object contains `departmentId`. Historical department labels are not stored.
+
 **Rules**
 
 - Every branch has exactly one active shopping list.
@@ -537,6 +539,9 @@ Within a shopping area:
 Shopping-area ordering combines the branch associations and purchase sequence with persisted route-history state.
 
 - A visit is recorded only by a first purchase or by the approved purchase-time assignment of a location to an Unassigned purchase.
+- Purchasing an entry while it is `Unassigned` does not create a route visit. The purchase receives normal purchase metadata and increments `nextPurchaseSequence`, while the entry remains `Unassigned` if the optional destination prompt is dismissed or skipped.
+- When an `Unassigned` purchase explicitly selects a destination, the selected destination becomes a route visit only if it has not already been visited. Selecting an existing location preserves that visit and its immutable `firstPurchaseSequence`.
+- An ordinary association-location change after an Unassigned purchase does not retroactively create a route visit.
 - Areas containing purchased items are not considered visited solely because a purchased entry currently exists.
 - The first purchase in an area records a visit and that visit position is retained.
 - Visited areas are ordered by the purchase sequence of the first item purchased in each area.
