@@ -373,17 +373,18 @@ export async function purchaseShoppingListEntry(
         );
       }
 
-      if (entry.isPurchased) {
-        if (!isValidPurchaseState(
-          entry.isPurchased,
-          entry.purchaseSequence,
-          entry.purchasedAt,
-        )) {
-          throw new ShoppingListEntryOperationError(
-            "INVALID_PURCHASE_STATE",
-            "The purchased entry has invalid purchase metadata.",
-          );
-        }
+      if (!isValidPurchaseState(
+        entry.isPurchased,
+        entry.purchaseSequence,
+        entry.purchasedAt,
+      )) {
+        throw new ShoppingListEntryOperationError(
+          "INVALID_PURCHASE_STATE",
+          "The entry has invalid purchase state metadata.",
+        );
+      }
+
+      if (entry.isPurchased === true) {
         if (!isPositiveSafeInteger(entry.purchaseSequence) ||
             !isPositiveSafeInteger(shoppingList.nextPurchaseSequence) ||
             entry.purchaseSequence >= shoppingList.nextPurchaseSequence) {
@@ -408,12 +409,6 @@ export async function purchaseShoppingListEntry(
           storeBranch: branch,
           changed: false,
         };
-      }
-      if (!isValidPurchaseState(false, entry.purchaseSequence, entry.purchasedAt)) {
-        throw new ShoppingListEntryOperationError(
-          "INVALID_PURCHASE_STATE",
-          "The unpurchased entry has invalid purchase metadata.",
-        );
       }
 
       const resolution = input.unassignedResolution;
@@ -441,6 +436,15 @@ export async function purchaseShoppingListEntry(
         throw new ShoppingListEntryOperationError(
           "INVALID_PURCHASE_SEQUENCE_COUNTER",
           "The list purchase-sequence counter is invalid.",
+        );
+      }
+      if (!isValidRouteVisitHistory(
+        shoppingList.routeVisits,
+        shoppingList.nextPurchaseSequence,
+      )) {
+        throw new ShoppingListEntryOperationError(
+          "INVALID_ROUTE_HISTORY",
+          "The shopping list has invalid route history.",
         );
       }
       const purchaseSequence = shoppingList.nextPurchaseSequence;
@@ -599,25 +603,19 @@ export async function unpurchaseShoppingListEntry(
         );
       }
 
-      if (!entry.isPurchased) {
-        if (!isValidPurchaseState(false, entry.purchaseSequence, entry.purchasedAt)) {
-          throw new ShoppingListEntryOperationError(
-            "INVALID_PURCHASE_STATE",
-            "The unpurchased entry has invalid purchase metadata.",
-          );
-        }
-        return { shoppingListEntry: entry, changed: false };
-      }
-
       if (!isValidPurchaseState(
-        true,
+        entry.isPurchased,
         entry.purchaseSequence,
         entry.purchasedAt,
       )) {
         throw new ShoppingListEntryOperationError(
           "INVALID_PURCHASE_STATE",
-          "The purchased entry has invalid purchase metadata.",
+          "The entry has invalid purchase state metadata.",
         );
+      }
+
+      if (entry.isPurchased === false) {
+        return { shoppingListEntry: entry, changed: false };
       }
 
       const timestamp = createTimestamp();
