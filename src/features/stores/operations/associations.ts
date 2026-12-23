@@ -2,6 +2,8 @@
 import {
   createTimestamp,
   generateId,
+  isValidLocation,
+  isValidTimestamp,
   type StoreItemAssociation,
 } from "../../../shared/domain";
 import {
@@ -10,6 +12,8 @@ import {
   type GroceryListDatabase,
 } from "../../../shared/persistence";
 import { isConstraintError, isValidId } from "./shared";
+import { isValidStoreBranchRecord } from "./branches";
+import { toGroceryItem } from "./grocery-items";
 
 export interface CreateStoreItemAssociationInput {
   /** Existing store branch identifier. */
@@ -25,8 +29,13 @@ export type AssociationOperationErrorCode =
   | "INVALID_STORE_BRANCH_ID"
   | "INVALID_GROCERY_ITEM_ID"
   | "STORE_BRANCH_NOT_FOUND"
+  | "STORE_NOT_FOUND"
   | "GROCERY_ITEM_NOT_FOUND"
-  | "ASSOCIATION_ALREADY_EXISTS";
+  | "ASSOCIATION_ALREADY_EXISTS"
+  | "INVALID_STORE_ITEM_ASSOCIATION"
+  | "INVALID_STORE_BRANCH"
+  | "INVALID_STORE_ITEM_ASSOCIATION_LOCATION"
+  | "INVALID_STORE_ITEM_ASSOCIATION_REGULAR";
 
 /**
  * Typed error for invalid association input or missing/conflicting records.
@@ -38,6 +47,13 @@ export class AssociationOperationError extends Error {
   /** Underlying persistence error for a constraint conflict, when available. */
   readonly cause?: unknown;
 
+  /**
+   * Creates a typed association operation error.
+   *
+   * @param code Stable public operation error code.
+   * @param message Optional human-readable explanation.
+   * @param cause Optional underlying persistence or constraint error.
+   */
   constructor(
     code: AssociationOperationErrorCode,
     message?: string,
@@ -48,6 +64,237 @@ export class AssociationOperationError extends Error {
     this.code = code;
     this.cause = cause;
   }
+}
+
+/**
+ * Converts and validates a persisted association for public use.
+ *
+ * @param record Persisted StoreItemAssociation record.
+ * @param storeBranchId Validated owning branch identifier.
+ * @returns The public StoreItemAssociation value.
+ * @throws Throws AssociationOperationError for malformed persisted fields,
+ * including separate location and regular-designation errors.
+ */
+const toStoreItemAssociation = (
+  record: StoreItemAssociation,
+  storeBranchId: string,
+): StoreItemAssociation => {
+  if (
+    !isValidId(record.id) ||
+    record.id !== record.id.trim() ||
+    record.storeBranchId !== storeBranchId ||
+    !isValidId(record.groceryItemId) ||
+    record.groceryItemId !== record.groceryItemId.trim()
+  ) {
+    throw new AssociationOperationError(
+      "INVALID_STORE_ITEM_ASSOCIATION",
+      "The persisted store item association record is invalid.",
+    );
+  }
+  if (!isValidLocation(record.location)) {
+    throw new AssociationOperationError(
+      "INVALID_STORE_ITEM_ASSOCIATION_LOCATION",
+      "The persisted store item association location is invalid.",
+    );
+  }
+  if (typeof record.isRegular !== "boolean") {
+    throw new AssociationOperationError(
+      "INVALID_STORE_ITEM_ASSOCIATION_REGULAR",
+      "The persisted store item association regular designation is invalid.",
+    );
+  }
+  if (
+    !isValidTimestamp(record.createdAt) ||
+    !isValidTimestamp(record.updatedAt)
+  ) {
+    throw new AssociationOperationError(
+      "INVALID_STORE_ITEM_ASSOCIATION",
+      "The persisted store item association record is invalid.",
+    );
+  }
+
+  return {
+    id: record.id,
+    storeBranchId: record.storeBranchId,
+    groceryItemId: record.groceryItemId,
+    location: record.location,
+    isRegular: record.isRegular,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+  };
+};
+
+/**
+ * Lists all persisted grocery-item associations for an existing store branch.
+ *
+ * @param storeBranchId Existing store-branch identifier.
+ * @param database Optional database instance; defaults to the singleton.
+ * @returns Associations sorted by case-insensitive grocery-item name, then ID.
+ * @throws Throws AssociationOperationError for invalid IDs, missing or malformed
+ * branches, missing owning stores or referenced items, and malformed
+ * association records. Referenced malformed GroceryItem records throw
+ * GroceryCatalogRetrievalError with INVALID_GROCERY_ITEM.
+ * Passes through database readiness and read failures.
+ * @remarks This operation only reads persisted records and does not modify
+ * branches, grocery items, or associations.
+ */
+export async function listStoreItemAssociations(
+  storeBranchId: string,
+  database: GroceryListDatabase = db,
+): Promise<StoreItemAssociation[]> {
+  if (!isValidId(storeBranchId)) {
+    throw new AssociationOperationError(
+      "INVALID_STORE_BRANCH_ID",
+      "Store branch id must be a non-empty string.",
+    );
+  }
+
+  const normalizedStoreBranchId = storeBranchId.trim();
+  await getDatabaseReadiness(database);
+
+  const branch = await database.storeBranches.get(normalizedStoreBranchId);
+  if (!branch) {
+    throw new AssociationOperationError(
+      "STORE_BRANCH_NOT_FOUND",
+      "The store branch could not be found.",
+    );
+  }
+  if (!isValidStoreBranchRecord(branch)) {
+    throw new AssociationOperationError(
+      "INVALID_STORE_BRANCH",
+      "The persisted store branch record is invalid.",
+    );
+  }
+  const store = await database.stores.get(branch.storeId);
+  if (!store) {
+    throw new AssociationOperationError(
+      "STORE_NOT_FOUND",
+      "The store owning the store branch could not be found.",
+    );
+  }
+
+  const records = await database.storeItemAssociations
+    .where("storeBranchId")
+    .equals(normalizedStoreBranchId)
+    .toArray();
+
+  const sortedAssociations: Array<{
+    association: StoreItemAssociation;
+    itemName: string;
+  }> = [];
+
+  for (const record of records) {
+    const association = toStoreItemAssociation(
+      record,
+      normalizedStoreBranchId,
+    );
+    const item = await database.groceryItems.get(record.groceryItemId);
+    if (!item) {
+      throw new AssociationOperationError(
+        "GROCERY_ITEM_NOT_FOUND",
+        "The grocery item referenced by the association could not be found.",
+      );
+    }
+    const groceryItem = toGroceryItem(item);
+    sortedAssociations.push({
+      association,
+      itemName: groceryItem.name,
+    });
+  }
+
+  sortedAssociations.sort((left, right) => {
+    const nameComparison = left.itemName.localeCompare(
+      right.itemName,
+      "en-US",
+      { sensitivity: "base" },
+    );
+    if (nameComparison !== 0) return nameComparison;
+
+    return left.association.id.localeCompare(
+      right.association.id,
+      "en-US",
+      { sensitivity: "base" },
+    );
+  });
+
+  return sortedAssociations.map(({ association }) => association);
+}
+
+/**
+ * Retrieves one association by store branch and global grocery item.
+ *
+ * @param storeBranchId Existing store-branch identifier.
+ * @param groceryItemId Existing global grocery-item identifier.
+ * @param database Optional database instance; defaults to the singleton.
+ * @returns The matching public association, or undefined when the pair has no
+ * association.
+ * @throws Throws AssociationOperationError for invalid IDs, missing or malformed
+ * branches, missing owning stores or item parents, and malformed persisted
+ * association records. A malformed referenced GroceryItem throws
+ * GroceryCatalogRetrievalError with INVALID_GROCERY_ITEM. Passes through database
+ * readiness and read failures.
+ * @remarks Both parent records are required before the association lookup. This
+ * operation only reads records and does not modify persisted state.
+ */
+export async function getStoreItemAssociation(
+  storeBranchId: string,
+  groceryItemId: string,
+  database: GroceryListDatabase = db,
+): Promise<StoreItemAssociation | undefined> {
+  if (!isValidId(storeBranchId)) {
+    throw new AssociationOperationError(
+      "INVALID_STORE_BRANCH_ID",
+      "Store branch id must be a non-empty string.",
+    );
+  }
+  if (!isValidId(groceryItemId)) {
+    throw new AssociationOperationError(
+      "INVALID_GROCERY_ITEM_ID",
+      "Grocery item id must be a non-empty string.",
+    );
+  }
+
+  const normalizedStoreBranchId = storeBranchId.trim();
+  const normalizedGroceryItemId = groceryItemId.trim();
+  await getDatabaseReadiness(database);
+
+  const branch = await database.storeBranches.get(normalizedStoreBranchId);
+  if (!branch) {
+    throw new AssociationOperationError(
+      "STORE_BRANCH_NOT_FOUND",
+      "The store branch could not be found.",
+    );
+  }
+  if (!isValidStoreBranchRecord(branch)) {
+    throw new AssociationOperationError(
+      "INVALID_STORE_BRANCH",
+      "The persisted store branch record is invalid.",
+    );
+  }
+  const store = await database.stores.get(branch.storeId);
+  if (!store) {
+    throw new AssociationOperationError(
+      "STORE_NOT_FOUND",
+      "The store owning the store branch could not be found.",
+    );
+  }
+
+  const item = await database.groceryItems.get(normalizedGroceryItemId);
+  if (!item) {
+    throw new AssociationOperationError(
+      "GROCERY_ITEM_NOT_FOUND",
+      "The grocery item could not be found.",
+    );
+  }
+  toGroceryItem(item);
+
+  const record = await database.storeItemAssociations
+    .where("[storeBranchId+groceryItemId]")
+    .equals([normalizedStoreBranchId, normalizedGroceryItemId])
+    .first();
+  if (!record) return undefined;
+
+  return toStoreItemAssociation(record, normalizedStoreBranchId);
 }
 
 /**

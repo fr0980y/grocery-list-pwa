@@ -86,12 +86,6 @@ export type ShoppingListItemOperationErrorCode =
   | "INVALID_PURCHASE_STATE"
   | "INVALID_ADD_SEQUENCE_COUNTER";
 
-/**
- * Legacy-compatible public alias for combined-operation error codes.
- */
-export type GroceryItemOperationErrorCode =
-  ShoppingListItemOperationErrorCode;
-
 /** Typed error for combined grocery-item and shopping-list operations. */
 export class ShoppingListItemOperationError extends Error {
   /** Stable public operation error code. */
@@ -118,8 +112,15 @@ export class ShoppingListItemOperationError extends Error {
   }
 }
 
-/** Legacy public alias for the combined-operation error class. */
+/**
+ * Legacy-compatible public alias for the combined-operation error class.
+ */
 export { ShoppingListItemOperationError as GroceryItemOperationError };
+/**
+ * Legacy-compatible public alias for combined-operation error codes.
+ */
+export type GroceryItemOperationErrorCode =
+  ShoppingListItemOperationErrorCode;
 /** Alternate public alias for the combined-operation error class. */
 export { ShoppingListItemOperationError as CombinedShoppingListItemOperationError };
 /** Public result type for adding an existing grocery item. */

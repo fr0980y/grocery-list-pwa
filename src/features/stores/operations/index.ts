@@ -1,5 +1,22 @@
 export * from "./stores";
-export * from "./branches";
+export {
+  listStoreBranches,
+  createBranch,
+  BranchOperationError,
+} from "./branches";
+export type {
+  CreateBranchInput,
+  CreateBranchResult,
+  BranchOperationErrorCode,
+} from "./branches";
+export {
+  listGroceryItems,
+  getGroceryItem,
+  GroceryCatalogRetrievalError,
+} from "./grocery-items";
+export type {
+  GroceryCatalogRetrievalErrorCode,
+} from "./grocery-items";
 export * from "./associations";
 export * from "./shopping-list-entries";
 export * from "./shopping-list-item-operations";

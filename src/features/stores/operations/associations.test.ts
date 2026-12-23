@@ -22,7 +22,10 @@ afterEach(() => {
 import Dexie from "dexie";
 import {
   createStoreItemAssociation,
+  getStoreItemAssociation,
+  listStoreItemAssociations,
   AssociationOperationError,
+  GroceryCatalogRetrievalError,
 } from "./index";
 import { type GroceryItemRecord } from "../../../shared/persistence";
 import type { StoreItemAssociation } from "../../../shared/domain";
@@ -33,6 +36,13 @@ describe("store-item association operations", () => {
     branchId = "Branch-A",
     itemId = "Item-A",
   ) => {
+    await database.stores.add({
+      id: "store-1",
+      name: "Fresh Market",
+      normalizedName: "fresh market",
+      createdAt: 1,
+      updatedAt: 1,
+    });
     await database.storeBranches.add({
       id: branchId,
       storeId: "store-1",
@@ -313,6 +323,417 @@ describe("store-item association operations", () => {
 
     await expect(database.shoppingLists.count()).resolves.toBe(0);
     await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+  });
+
+  it("lists associations for only one branch in grocery-item name order", async () => {
+    const database = makeDatabase("association-list-sort-filter-test");
+    await database.stores.add({
+      id: "store-1",
+      name: "Fresh Market",
+      normalizedName: "fresh market",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeBranches.add({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeBranches.add({
+      id: "Branch-B",
+      storeId: "store-1",
+      name: "Suburbs",
+      normalizedName: "suburbs",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.groceryItems.bulkAdd([
+      {
+        id: "Item-Z",
+        name: "Zebra",
+        normalizedName: "zebra",
+        categoryId: null,
+        defaultQuantity: null,
+        defaultUnit: null,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      {
+        id: "Item-A",
+        name: "alpha",
+        normalizedName: "alpha",
+        categoryId: null,
+        defaultQuantity: null,
+        defaultUnit: null,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      {
+        id: "Item-B",
+        name: "Beta",
+        normalizedName: "beta",
+        categoryId: null,
+        defaultQuantity: null,
+        defaultUnit: null,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ]);
+    await database.storeItemAssociations.bulkAdd([
+      {
+        id: "Association-Z",
+        storeBranchId: "Branch-A",
+        groceryItemId: "Item-Z",
+        location: { type: "Unassigned" },
+        isRegular: false,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      {
+        id: "Association-A",
+        storeBranchId: "Branch-A",
+        groceryItemId: "Item-A",
+        location: { type: "Aisle", aisleNumber: 3 },
+        isRegular: true,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      {
+        id: "Association-B",
+        storeBranchId: "Branch-A",
+        groceryItemId: "Item-B",
+        location: { type: "Department", departmentId: "dairy" },
+        isRegular: false,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      {
+        id: "Association-Other",
+        storeBranchId: "Branch-B",
+        groceryItemId: "Item-A",
+        location: { type: "Unassigned" },
+        isRegular: false,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ]);
+
+    const associations = await listStoreItemAssociations(
+      "  Branch-A  ",
+      database,
+    );
+
+    expect(associations.map((association) => association.groceryItemId)).toEqual([
+      "Item-A",
+      "Item-B",
+      "Item-Z",
+    ]);
+    expect(
+      associations.every(
+        (association) => association.storeBranchId === "Branch-A",
+      ),
+    ).toBe(true);
+  });
+
+  it("returns an empty association list for a branch with no associations", async () => {
+    const database = makeDatabase("association-list-empty-test");
+    await seedBranchAndItem(database);
+    await expect(
+      listStoreItemAssociations("Branch-A", database),
+    ).resolves.toEqual([]);
+  });
+
+  it("throws STORE_BRANCH_NOT_FOUND for list with a missing branch", async () => {
+    const database = makeDatabase("association-list-missing-branch-test");
+    await expect(
+      listStoreItemAssociations("missing", database),
+    ).rejects.toMatchObject({ code: "STORE_BRANCH_NOT_FOUND" });
+  });
+
+  it("rejects invalid branch and item IDs for association retrieval", async () => {
+    const database = makeDatabase("association-retrieval-invalid-id-test");
+
+    await expect(
+      listStoreItemAssociations("   ", database),
+    ).rejects.toMatchObject({ code: "INVALID_STORE_BRANCH_ID" });
+    await expect(
+      getStoreItemAssociation("", "Item-A", database),
+    ).rejects.toMatchObject({ code: "INVALID_STORE_BRANCH_ID" });
+    await expect(
+      getStoreItemAssociation("Branch-A", "  ", database),
+    ).rejects.toMatchObject({ code: "INVALID_GROCERY_ITEM_ID" });
+  });
+
+  it("gets an existing association and public shape", async () => {
+    const database = makeDatabase("association-get-success-test");
+    await seedBranchAndItem(database);
+    const created = await createStoreItemAssociation(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    );
+
+    await expect(
+      getStoreItemAssociation("  Branch-A  ", " Item-A ", database),
+    ).resolves.toEqual(created);
+  });
+
+  it("returns undefined for a missing association when both parents exist", async () => {
+    const database = makeDatabase("association-get-missing-association-test");
+    await seedBranchAndItem(database);
+    await expect(
+      getStoreItemAssociation("Branch-A", "Item-A", database),
+    ).resolves.toBeUndefined();
+  });
+
+  it("requires existing branch and item parents for association get", async () => {
+    const database = makeDatabase("association-get-missing-parent-test");
+
+    await expect(
+      getStoreItemAssociation("missing", "Item-A", database),
+    ).rejects.toMatchObject({ code: "STORE_BRANCH_NOT_FOUND" });
+
+    await database.stores.add({
+      id: "store-1",
+      name: "Fresh Market",
+      normalizedName: "fresh market",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeBranches.add({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await expect(
+      getStoreItemAssociation("Branch-A", "missing", database),
+    ).rejects.toMatchObject({ code: "GROCERY_ITEM_NOT_FOUND" });
+  });
+
+  it("rejects missing grocery items referenced by association lists", async () => {
+    const database = makeDatabase("association-list-missing-item-test");
+    await database.stores.add({
+      id: "store-1",
+      name: "Fresh Market",
+      normalizedName: "fresh market",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeBranches.add({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-Orphan",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Missing-Item",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      listStoreItemAssociations("Branch-A", database),
+    ).rejects.toMatchObject({ code: "GROCERY_ITEM_NOT_FOUND" });
+  });
+
+  it("uses complete GroceryItem validation when listing associations", async () => {
+    const database = makeDatabase("association-list-malformed-item-test");
+    await seedBranchAndItem(database);
+    await database.groceryItems.put({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: "not-approved",
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      listStoreItemAssociations("Branch-A", database),
+    ).rejects.toBeInstanceOf(GroceryCatalogRetrievalError);
+    await expect(
+      listStoreItemAssociations("Branch-A", database),
+    ).rejects.toMatchObject({ code: "INVALID_GROCERY_ITEM" });
+  });
+
+  it("uses complete GroceryItem validation when getting associations", async () => {
+    const database = makeDatabase("association-get-malformed-item-test");
+    await seedBranchAndItem(database);
+    await database.groceryItems.put({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: 1.25,
+      defaultUnit: " carton ",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      getStoreItemAssociation("Branch-A", "Item-A", database),
+    ).rejects.toBeInstanceOf(GroceryCatalogRetrievalError);
+    await expect(
+      getStoreItemAssociation("Branch-A", "Item-A", database),
+    ).rejects.toMatchObject({ code: "INVALID_GROCERY_ITEM" });
+  });
+
+  it("rejects malformed StoreBranch parents for association retrieval", async () => {
+    const database = makeDatabase("association-malformed-parent-test");
+    await database.stores.add({
+      id: "store-1",
+      name: "Fresh Market",
+      normalizedName: "fresh market",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeBranches.add({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "  Downtown  ",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      listStoreItemAssociations("Branch-A", database),
+    ).rejects.toMatchObject({ code: "INVALID_STORE_BRANCH" });
+    await expect(
+      getStoreItemAssociation("Branch-A", "Item-A", database),
+    ).rejects.toMatchObject({ code: "INVALID_STORE_BRANCH" });
+  });
+
+  it("rejects a StoreBranch whose owning Store is missing", async () => {
+    const database = makeDatabase("association-missing-store-parent-test");
+    await database.storeBranches.add({
+      id: "Branch-A",
+      storeId: "missing-store",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      listStoreItemAssociations("Branch-A", database),
+    ).rejects.toMatchObject({ code: "STORE_NOT_FOUND" });
+  });
+
+  it("rejects malformed persisted association locations", async () => {
+    const database = makeDatabase("association-malformed-location-test");
+    await seedBranchAndItem(database);
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 0 },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      getStoreItemAssociation("Branch-A", "Item-A", database),
+    ).rejects.toMatchObject({
+      code: "INVALID_STORE_ITEM_ASSOCIATION_LOCATION",
+    });
+  });
+
+  it("rejects malformed persisted regular designations", async () => {
+    const database = makeDatabase("association-malformed-regular-test");
+    await seedBranchAndItem(database);
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: "yes" as unknown as boolean,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      getStoreItemAssociation("Branch-A", "Item-A", database),
+    ).rejects.toMatchObject({
+      code: "INVALID_STORE_ITEM_ASSOCIATION_REGULAR",
+    });
+  });
+
+  it("rejects malformed persisted association relationships", async () => {
+    const database = makeDatabase("association-malformed-record-test");
+    await seedBranchAndItem(database);
+    await database.storeItemAssociations.add({
+      id: "",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: -1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      getStoreItemAssociation("Branch-A", "Item-A", database),
+    ).rejects.toMatchObject({
+      code: "INVALID_STORE_ITEM_ASSOCIATION",
+    });
+  });
+
+  it("performs no writes while listing or getting associations", async () => {
+    const database = makeDatabase("association-retrieval-no-write-test");
+    await seedBranchAndItem(database);
+    await createStoreItemAssociation(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    );
+    const addSpy = vi.spyOn(database.storeItemAssociations, "add");
+    const putSpy = vi.spyOn(database.storeItemAssociations, "put");
+    const deleteSpy = vi.spyOn(database.storeItemAssociations, "delete");
+
+    await listStoreItemAssociations("Branch-A", database);
+    await getStoreItemAssociation("Branch-A", "Item-A", database);
+
+    expect(addSpy).not.toHaveBeenCalled();
+    expect(putSpy).not.toHaveBeenCalled();
+    expect(deleteSpy).not.toHaveBeenCalled();
   });
 });
 
