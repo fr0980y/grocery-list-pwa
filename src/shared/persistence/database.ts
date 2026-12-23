@@ -61,7 +61,9 @@ export class GroceryListDatabase extends Dexie {
    * @param databaseName IndexedDB database name; defaults to grocery-list-pwa.
    * @throws Propagates Dexie constructor errors if schema setup is invalid.
    * @returns This initialized database instance.
-   * @remarks Database version 1 defines the current tables and indexes.
+   * @remarks Database version 1 defines the tables and indexes. Database
+   * version 2 preserves the same schema and adds empty route history to
+   * existing shopping-list records that do not already own the field.
    * @lifecycle The instance is not opened until openDatabase or Dexie access
    * requests IndexedDB access.
    * @limitations It does not delete or recreate data for migrations or open
@@ -82,8 +84,25 @@ export class GroceryListDatabase extends Dexie {
         "&id,shoppingListId,groceryItemId,&[shoppingListId+groceryItemId]",
     });
 
-    // Migration foundation: future schema changes belong as additional
-    // Dexie versions here. No recovery or database recreation is performed.
+    this.version(2).stores({
+      stores: "&id,&normalizedName",
+      storeBranches: "&id,storeId,&[storeId+normalizedName]",
+      groceryItems: "&id,&normalizedName",
+      storeItemAssociations:
+        "&id,storeBranchId,groceryItemId,&[storeBranchId+groceryItemId]",
+      shoppingLists: "&id,&storeBranchId",
+      shoppingListEntries:
+        "&id,shoppingListId,groceryItemId,&[shoppingListId+groceryItemId]",
+    }).upgrade((transaction) => {
+      return transaction
+        .table("shoppingLists")
+        .toCollection()
+        .modify((record: Record<string, unknown>) => {
+          if (!Object.prototype.hasOwnProperty.call(record, "routeVisits")) {
+            record.routeVisits = [];
+          }
+        });
+    });
   }
 
   /**

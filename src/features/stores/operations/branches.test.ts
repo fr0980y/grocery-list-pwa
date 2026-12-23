@@ -48,6 +48,7 @@ describe("branch operations", () => {
       storeBranchId: created.branch.id,
       nextAddSequence: 1,
       nextPurchaseSequence: 1,
+      routeVisits: [],
       createdAt: created.branch.createdAt,
       updatedAt: created.branch.updatedAt,
     });

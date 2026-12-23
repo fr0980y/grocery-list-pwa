@@ -57,11 +57,29 @@ export interface StoreItemAssociation {
   updatedAt: number;
 }
 
+/**
+ * An immutable snapshot of a logical shopping location first visited during
+ * the current trip.
+ *
+ * Department snapshots store only the stable department identifier, not a
+ * historical display label. Unassigned locations do not have route snapshots.
+ */
+export type RouteVisitSnapshot =
+  | {
+      location: { type: "Aisle"; aisleNumber: number };
+      firstPurchaseSequence: number;
+    }
+  | {
+      location: { type: "Department"; departmentId: DepartmentId };
+      firstPurchaseSequence: number;
+    };
+
 export interface ShoppingList {
   id: string;
   storeBranchId: string;
   nextAddSequence: number;
   nextPurchaseSequence: number;
+  routeVisits: RouteVisitSnapshot[];
   createdAt: number;
   updatedAt: number;
 }

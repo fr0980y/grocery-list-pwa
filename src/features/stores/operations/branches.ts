@@ -73,6 +73,7 @@ const toShoppingList = (record: ShoppingList): ShoppingList => ({
   storeBranchId: record.storeBranchId,
   nextAddSequence: record.nextAddSequence,
   nextPurchaseSequence: record.nextPurchaseSequence,
+  routeVisits: record.routeVisits,
   createdAt: record.createdAt,
   updatedAt: record.updatedAt,
 });
@@ -153,6 +154,7 @@ export async function createBranch(
           storeBranchId: branchId,
           nextAddSequence: 1,
           nextPurchaseSequence: 1,
+          routeVisits: [],
           createdAt: timestamp,
           updatedAt: timestamp,
         };

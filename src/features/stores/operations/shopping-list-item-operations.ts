@@ -4,6 +4,7 @@ import {
   createTimestamp,
   generateId,
   isValidCategoryId,
+  isValidLocation,
   isValidName,
   isValidQuantity,
   isValidUnit,
@@ -19,7 +20,11 @@ import {
   type GroceryItemRecord,
   type GroceryListDatabase,
 } from "../../../shared/persistence";
-import { isConstraintError, isValidId } from "./shared";
+import {
+  isConstraintError,
+  isValidId,
+  isValidNextAddSequence,
+} from "./shared";
 
 /**
  * Input for adding a grocery item that already exists to a branch shopping
@@ -76,7 +81,10 @@ export type ShoppingListItemOperationErrorCode =
   | "GROCERY_ITEM_NOT_FOUND"
   | "SHOPPING_LIST_NOT_FOUND"
   | "GROCERY_ITEM_NAME_CONFLICT"
-  | "SHOPPING_LIST_ENTRY_ALREADY_EXISTS";
+  | "SHOPPING_LIST_ENTRY_ALREADY_EXISTS"
+  | "INVALID_PURCHASE_DESTINATION"
+  | "INVALID_PURCHASE_STATE"
+  | "INVALID_ADD_SEQUENCE_COUNTER";
 
 /**
  * Legacy-compatible public alias for combined-operation error codes.
@@ -178,6 +186,8 @@ async function findShoppingList(
  * @throws Throws ShoppingListItemOperationError for invalid identifiers,
  * missing branch/list/item records, or an existing shopping-list entry.
  * Passes through other persistence failures unchanged.
+ * Malformed persisted association locations or regular designations are
+ * rejected before entry creation.
  * @remarks The operation runs in one read/write transaction. An association
  * and entry insert, or the add-sequence update, are rolled back together if
  * the transaction aborts; preexisting records are not modified or deleted.
@@ -224,6 +234,12 @@ export async function addExistingGroceryItemToShoppingList(
         throw new ShoppingListItemOperationError(
           "SHOPPING_LIST_NOT_FOUND",
           "The shopping list could not be found.",
+        );
+      }
+      if (!isValidNextAddSequence(shoppingList.nextAddSequence)) {
+        throw new ShoppingListItemOperationError(
+          "INVALID_ADD_SEQUENCE_COUNTER",
+          "The list add-sequence counter is invalid.",
         );
       }
 
@@ -283,6 +299,18 @@ export async function addExistingGroceryItemToShoppingList(
             throw error;
           }
         }
+      }
+      if (!isValidLocation(association.location)) {
+        throw new ShoppingListItemOperationError(
+          "INVALID_PURCHASE_DESTINATION",
+          "The persisted association has an invalid location.",
+        );
+      }
+      if (typeof association.isRegular !== "boolean") {
+        throw new ShoppingListItemOperationError(
+          "INVALID_PURCHASE_STATE",
+          "The persisted association has an invalid regular designation.",
+        );
       }
 
       const timestamp = createTimestamp();
@@ -346,6 +374,7 @@ export async function addExistingGroceryItemToShoppingList(
  * @returns The created grocery item, branch/item association, and entry.
  * @throws Throws ShoppingListItemOperationError for invalid input, missing
  * branch/list records, duplicate normalized names, or record conflicts.
+ * Invalid persisted add-sequence counters are rejected before writes.
  * Passes through other persistence failures unchanged.
  * @remarks The grocery item, association, shopping-list entry, and
  * nextAddSequence update execute in one read/write transaction. If any insert
@@ -425,6 +454,12 @@ export async function createAndAddGroceryItemToShoppingList(
           "The shopping list could not be found.",
         );
       }
+      if (!isValidNextAddSequence(shoppingList.nextAddSequence)) {
+        throw new ShoppingListItemOperationError(
+          "INVALID_ADD_SEQUENCE_COUNTER",
+          "The list add-sequence counter is invalid.",
+        );
+      }
 
       const duplicateName = await database.groceryItems
         .where("normalizedName")
@@ -490,7 +525,34 @@ export async function createAndAddGroceryItemToShoppingList(
         createdAt: timestamp,
         updatedAt: timestamp,
       };
+      if (!isValidLocation(association.location)) {
+        throw new ShoppingListItemOperationError(
+          "INVALID_PURCHASE_DESTINATION",
+          "The persisted association has an invalid location.",
+        );
+      }
+      if (typeof association.isRegular !== "boolean") {
+        throw new ShoppingListItemOperationError(
+          "INVALID_PURCHASE_STATE",
+          "The persisted association has an invalid regular designation.",
+        );
+      }
       await database.storeItemAssociations.add(association);
+      const persistedAssociation =
+        await database.storeItemAssociations.get(association.id);
+      if (!persistedAssociation ||
+          !isValidLocation(persistedAssociation.location)) {
+        throw new ShoppingListItemOperationError(
+          "INVALID_PURCHASE_DESTINATION",
+          "The persisted association has an invalid location.",
+        );
+      }
+      if (typeof persistedAssociation.isRegular !== "boolean") {
+        throw new ShoppingListItemOperationError(
+          "INVALID_PURCHASE_STATE",
+          "The persisted association has an invalid regular designation.",
+        );
+      }
 
       const addSequence = shoppingList.nextAddSequence;
       const entry: ShoppingListEntry = {
