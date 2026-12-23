@@ -1,0 +1,575 @@
+/** Focused integration tests for combined grocery-item shopping-list operations. */
+import "fake-indexeddb/auto";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import Dexie from "dexie";
+import { GroceryListDatabase } from "../../../shared/persistence";
+import {
+  addExistingGroceryItemToShoppingList,
+  createAndAddGroceryItemToShoppingList,
+  ShoppingListItemOperationError,
+} from "./index";
+
+const databases: GroceryListDatabase[] = [];
+
+const makeDatabase = (name: string): GroceryListDatabase => {
+  const database = new GroceryListDatabase(name);
+  databases.push(database);
+  return database;
+};
+
+afterEach(() => {
+  for (const database of databases.splice(0)) database.close();
+  vi.restoreAllMocks();
+});
+
+describe("combined shopping-list item operations", () => {
+  const seedBranchAndList = async (
+    database: GroceryListDatabase,
+    branchId = "Branch-A",
+  ) => {
+    await database.storeBranches.add({
+      id: branchId,
+      storeId: "Store-A",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.shoppingLists.add({
+      id: "List-A",
+      storeBranchId: branchId,
+      nextAddSequence: 7,
+      nextPurchaseSequence: 3,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+  };
+
+  it("creates and adds a new item with new defaults and increments sequence", async () => {
+    const database = makeDatabase("combined-create-success");
+    await seedBranchAndList(database);
+    vi.spyOn(Date, "now").mockReturnValue(500);
+
+    const result = await createAndAddGroceryItemToShoppingList(
+      {
+        storeBranchId: "  Branch-A ",
+        name: "  Almond Milk ",
+        categoryId: "dairy-eggs",
+        defaultQuantity: 2.5,
+        defaultUnit: " bottle ",
+      },
+      database,
+    );
+
+    expect(result.groceryItem).toMatchObject({
+      name: "Almond Milk",
+      categoryId: "dairy-eggs",
+      defaultQuantity: 2.5,
+      defaultUnit: "bottle",
+    });
+    expect(result.groceryItem).not.toHaveProperty("normalizedName");
+    expect(result.storeItemAssociation).toMatchObject({
+      storeBranchId: "Branch-A",
+      groceryItemId: result.groceryItem.id,
+      location: { type: "Unassigned" },
+      isRegular: false,
+    });
+    expect(result.shoppingListEntry).toMatchObject({
+      shoppingListId: "List-A",
+      groceryItemId: result.groceryItem.id,
+      quantity: 2.5,
+      unit: "bottle",
+      addSequence: 7,
+      isPurchased: false,
+      purchaseSequence: null,
+      purchasedAt: null,
+    });
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: 8,
+      updatedAt: 500,
+    });
+  });
+
+  it("rolls back the create operation after an association insertion failure", async () => {
+    const database = makeDatabase("combined-create-association-failure");
+    await seedBranchAndList(database);
+    const injected = new Error("injected create association failure");
+    vi.spyOn(database.storeItemAssociations, "add").mockRejectedValueOnce(
+      injected,
+    );
+
+    await expect(
+      createAndAddGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", name: "Milk" },
+        database,
+      ),
+    ).rejects.toBe(injected);
+
+    await expect(database.groceryItems.count()).resolves.toBe(0);
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: 7,
+    });
+
+    const recovered = await createAndAddGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", name: "Oat Milk" },
+      database,
+    );
+    expect(recovered.groceryItem.name).toBe("Oat Milk");
+    await expect(database.groceryItems.count()).resolves.toBe(1);
+    await expect(database.storeItemAssociations.count()).resolves.toBe(1);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(1);
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: 8,
+    });
+  });
+
+  it("rolls back the create operation after a shopping-list entry insertion failure", async () => {
+    const database = makeDatabase("combined-create-entry-failure");
+    await seedBranchAndList(database);
+    const injected = new Error("injected create entry failure");
+    vi.spyOn(database.shoppingListEntries, "add").mockRejectedValueOnce(
+      injected,
+    );
+
+    await expect(
+      createAndAddGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", name: "Milk" },
+        database,
+      ),
+    ).rejects.toBe(injected);
+
+    await expect(database.groceryItems.count()).resolves.toBe(0);
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: 7,
+    });
+
+    const recovered = await createAndAddGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", name: "Oat Milk" },
+      database,
+    );
+    expect(recovered.groceryItem.name).toBe("Oat Milk");
+    await expect(database.groceryItems.count()).resolves.toBe(1);
+    await expect(database.storeItemAssociations.count()).resolves.toBe(1);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(1);
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: 8,
+    });
+  });
+
+  it("adds an existing item and preserves an existing association exactly", async () => {
+    const database = makeDatabase("combined-add-existing");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: 3,
+      defaultUnit: "carton",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 4 },
+      isRegular: true,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const result = await addExistingGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    );
+
+    expect(result.storeItemAssociation).toEqual({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 4 },
+      isRegular: true,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    expect(result.shoppingListEntry).toMatchObject({
+      addSequence: 7,
+      quantity: 3,
+      unit: "carton",
+    });
+  });
+
+  it("rejects missing branches and shopping lists", async () => {
+    const database = makeDatabase("combined-missing");
+
+    await expect(
+      addExistingGroceryItemToShoppingList(
+        { storeBranchId: "missing", groceryItemId: "item" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "STORE_BRANCH_NOT_FOUND" });
+
+    await database.storeBranches.add({
+      id: "Branch-A",
+      storeId: "Store-A",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await expect(
+      createAndAddGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", name: "Milk" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "SHOPPING_LIST_NOT_FOUND" });
+  });
+
+  it("rejects create name conflicts and never switches to existing-item behavior", async () => {
+    const database = makeDatabase("combined-name-conflict");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      createAndAddGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", name: "  MILK " },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "GROCERY_ITEM_NAME_CONFLICT",
+    });
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+  });
+
+  it("rejects a purchased duplicate entry", async () => {
+    const database = makeDatabase("combined-entry-conflict");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.shoppingListEntries.add({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 1,
+      isPurchased: true,
+      purchaseSequence: 1,
+      purchasedAt: 100,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      addExistingGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "SHOPPING_LIST_ENTRY_ALREADY_EXISTS",
+    });
+  });
+
+  it("rejects an unchecked duplicate entry without creating associations or entries", async () => {
+    const database = makeDatabase("combined-unchecked-entry-conflict");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const seededEntry = {
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 1,
+      isPurchased: false,
+      purchaseSequence: null,
+      purchasedAt: null,
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    await database.shoppingListEntries.add(seededEntry);
+
+    await expect(
+      addExistingGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "SHOPPING_LIST_ENTRY_ALREADY_EXISTS",
+    });
+
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(1);
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toEqual(
+      seededEntry,
+    );
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: 7,
+    });
+  });
+
+  it("translates an injected entry constraint only after confirming a matching record", async () => {
+    const database = makeDatabase("combined-injected-entry-conflict");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const constraint = new Dexie.ConstraintError("injected entry constraint");
+    vi.spyOn(database.shoppingListEntries, "add").mockRejectedValueOnce(
+      constraint,
+    );
+
+    const originalWhere = database.shoppingListEntries.where.bind(
+      database.shoppingListEntries,
+    );
+    let compoundLookupCount = 0;
+    vi.spyOn(database.shoppingListEntries, "where").mockImplementation(
+      (index) => {
+        if (
+          typeof index === "string" &&
+          index === "[shoppingListId+groceryItemId]"
+        ) {
+          compoundLookupCount += 1;
+          const lookupResult =
+            compoundLookupCount === 1
+              ? undefined
+              : {
+                  id: "Competing",
+                  shoppingListId: "List-A",
+                  groceryItemId: "Item-A",
+                  quantity: null,
+                  unit: null,
+                  addSequence: 7,
+                  isPurchased: false,
+                  purchaseSequence: null,
+                  purchasedAt: null,
+                  createdAt: 1,
+                  updatedAt: 1,
+                };
+          return {
+            equals: () => ({
+              first: () => Promise.resolve(lookupResult),
+            }),
+          } as never;
+        }
+        return originalWhere(index);
+      },
+    );
+
+    const error = await addExistingGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ShoppingListItemOperationError);
+    expect(error).toMatchObject({
+      code: "SHOPPING_LIST_ENTRY_ALREADY_EXISTS",
+    });
+    expect((error as ShoppingListItemOperationError).cause).toBe(constraint);
+  });
+
+  it("preserves an injected association write failure instead of inventing a duplicate", async () => {
+    const database = makeDatabase("combined-injected-association");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const injected = new Error("injected association failure");
+    vi.spyOn(database.storeItemAssociations, "add").mockRejectedValueOnce(
+      injected,
+    );
+
+    await expect(
+      addExistingGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+    ),
+    ).rejects.toBe(injected);
+    await expect(database.groceryItems.count()).resolves.toBe(1);
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+    nextAddSequence: 7,
+    });
+  });
+
+  it("rolls back a new association after a shopping-list entry insertion failure", async () => {
+    const database = makeDatabase("combined-add-existing-entry-failure");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+    id: "Item-A",
+    name: "Milk",
+    normalizedName: "milk",
+    categoryId: null,
+    defaultQuantity: 2,
+    defaultUnit: "carton",
+    createdAt: 1,
+    updatedAt: 1,
+    });
+    const injected = new Error("injected add-existing entry failure");
+    vi.spyOn(database.shoppingListEntries, "add").mockRejectedValueOnce(
+    injected,
+    );
+
+    await expect(
+    addExistingGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    ),
+    ).rejects.toBe(injected);
+
+    await expect(database.groceryItems.count()).resolves.toBe(1);
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+    nextAddSequence: 7,
+    });
+
+    await expect(
+    addExistingGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    ),
+    ).resolves.toMatchObject({
+    shoppingListEntry: {
+      groceryItemId: "Item-A",
+      quantity: 2,
+      unit: "carton",
+      addSequence: 7,
+    },
+    });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(1);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(1);
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+    nextAddSequence: 8,
+    });
+  });
+
+  it("handles a real IndexedDB compound constraint separately from injected failures", async () => {
+    const database = makeDatabase("combined-real-compound-constraint");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const entry = {
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 7,
+      isPurchased: false,
+      purchaseSequence: null,
+      purchasedAt: null,
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    await database.shoppingListEntries.add(entry);
+
+    await expect(
+      database.shoppingListEntries.add({
+        ...entry,
+        id: "Entry-B",
+        addSequence: 8,
+      }),
+    ).rejects.toBeInstanceOf(Dexie.ConstraintError);
+  });
+
+  it("translates an injected name constraint only after confirming a matching item", async () => {
+    const database = makeDatabase("combined-injected-name-conflict");
+    await seedBranchAndList(database);
+    const constraint = new Dexie.ConstraintError("injected name constraint");
+    vi.spyOn(database.groceryItems, "add").mockRejectedValueOnce(constraint);
+
+    const originalWhere = database.groceryItems.where.bind(database.groceryItems);
+    let normalizedLookupCount = 0;
+    vi.spyOn(database.groceryItems, "where").mockImplementation((index) => {
+      if (typeof index === "string" && index === "normalizedName") {
+        normalizedLookupCount += 1;
+        const lookupResult =
+          normalizedLookupCount === 1
+            ? undefined
+            : {
+                id: "Competing",
+                name: "Milk",
+                normalizedName: "milk",
+                categoryId: null,
+                defaultQuantity: null,
+                defaultUnit: null,
+                createdAt: 1,
+                updatedAt: 1,
+              };
+        return {
+          equals: () => ({
+            first: () => Promise.resolve(lookupResult),
+          }),
+        } as never;
+      }
+      return originalWhere(index);
+    });
+
+    const error = await createAndAddGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", name: "Milk" },
+      database,
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ShoppingListItemOperationError);
+    expect(error).toMatchObject({ code: "GROCERY_ITEM_NAME_CONFLICT" });
+    expect((error as ShoppingListItemOperationError).cause).toBe(constraint);
+  });
+});
