@@ -22,10 +22,117 @@ afterEach(() => {
 import {
   createStore,
   createBranch,
+  listStoreBranches,
   BranchOperationError,
 } from "./index";
 
 describe("branch operations", () => {
+  it("lists multiple branches for the requested store in deterministic case-insensitive name order", async () => {
+    const database = makeDatabase("branch-list-sort-test");
+    const firstStore = await createStore({ name: "First Market" }, database);
+    const secondStore = await createStore({ name: "Second Market" }, database);
+    await createBranch({ storeId: firstStore.id, name: "zebra" }, database);
+    await createBranch({ storeId: firstStore.id, name: "Alpha" }, database);
+    await createBranch({ storeId: firstStore.id, name: "beta" }, database);
+    await createBranch({ storeId: secondStore.id, name: "aardvark" }, database);
+
+    const branches = await listStoreBranches(firstStore.id, database);
+
+    expect(branches.map((branch) => branch.name)).toEqual([
+      "Alpha",
+      "beta",
+      "zebra",
+    ]);
+    expect(branches.every((branch) => branch.storeId === firstStore.id)).toBe(
+      true,
+    );
+    expect(branches.every((branch) => !("normalizedName" in branch))).toBe(
+      true,
+    );
+  });
+
+  it("filters branches to the requested store and handles an existing store with no branches", async () => {
+    const database = makeDatabase("branch-list-filter-test");
+    const firstStore = await createStore({ name: "First Market" }, database);
+    const secondStore = await createStore({ name: "Second Market" }, database);
+    await createBranch({ storeId: firstStore.id, name: "Downtown" }, database);
+
+    await expect(
+      listStoreBranches(secondStore.id, database),
+    ).resolves.toEqual([]);
+  });
+
+  it("throws STORE_NOT_FOUND for a missing store", async () => {
+    const database = makeDatabase("branch-list-missing-store-test");
+
+    await expect(
+      listStoreBranches("missing-store", database),
+    ).rejects.toMatchObject({ code: "STORE_NOT_FOUND" });
+  });
+
+  it("rejects invalid store IDs", async () => {
+    const database = makeDatabase("branch-list-invalid-store-test");
+
+    await expect(
+      listStoreBranches("   ", database),
+    ).rejects.toMatchObject({ code: "INVALID_STORE_ID" });
+  });
+
+  it("rejects malformed persisted branches", async () => {
+    const database = makeDatabase("branch-list-malformed-test");
+    const store = await createStore({ name: "Fresh Market" }, database);
+    await database.storeBranches.add({
+      id: "Branch-Malformed",
+      storeId: store.id,
+      name: "Downtown",
+      normalizedName: "wrong-normalized-name",
+      lastUsedAisleNumber: 0,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      listStoreBranches(store.id, database),
+    ).rejects.toMatchObject({
+      code: "INVALID_STORE_BRANCH",
+    });
+  });
+
+  it("rejects persisted branches with untrimmed names", async () => {
+    const database = makeDatabase("branch-list-untrimmed-name-test");
+    const store = await createStore({ name: "Fresh Market" }, database);
+    await database.storeBranches.add({
+      id: "Branch-Untrimmed",
+      storeId: store.id,
+      name: "  Downtown  ",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      listStoreBranches(store.id, database),
+    ).rejects.toMatchObject({
+      code: "INVALID_STORE_BRANCH",
+    });
+  });
+
+  it("performs no writes while listing branches", async () => {
+    const database = makeDatabase("branch-list-no-write-test");
+    const store = await createStore({ name: "Fresh Market" }, database);
+    await createBranch({ storeId: store.id, name: "Downtown" }, database);
+    const addSpy = vi.spyOn(database.storeBranches, "add");
+    const putSpy = vi.spyOn(database.storeBranches, "put");
+    const deleteSpy = vi.spyOn(database.storeBranches, "delete");
+
+    await listStoreBranches(store.id, database);
+
+    expect(addSpy).not.toHaveBeenCalled();
+    expect(putSpy).not.toHaveBeenCalled();
+    expect(deleteSpy).not.toHaveBeenCalled();
+  });
+
   it("creates a branch and empty shopping list atomically", async () => {
     const database = makeDatabase("branch-create-test");
     const store = await createStore({ name: "Fresh Market" }, database);
