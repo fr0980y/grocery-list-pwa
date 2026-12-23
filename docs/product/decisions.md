@@ -756,6 +756,7 @@ Unvisited areas preserve their predefined relative order.
 Unassigned remains at the bottom regardless of purchase state.
 
 Route history is independent per branch/list and represents actual shopping progress. Unchecking the first purchased item, later purchases, and moving purchased or unpurchased items do not erase, create, or rewrite an area's visit. Route history must persist and cannot be derived solely from currently purchased entries. Clear resets it and Undo restores it exactly; Default items regeneration resets it.
+Individual entry removal does not erase or rewrite route history.
 
 ## PDR-049 — Unassigned purchase prompt
 
@@ -838,7 +839,8 @@ Default items is also an explicit Shopping-screen action when the list is empty,
 
 Cancelling the confirmation leaves the list unchanged.
 
-Regeneration resets the current-trip route history.
+Only successful merge-and-regeneration resets the current-trip route history. A cancelled or failed operation leaves route history unchanged.
+Successful regeneration clears route history but does not reset or decrement `nextPurchaseSequence`. It also does not reuse purchase-sequence values; subsequent purchases continue from the existing counter.
 
 This decision supersedes the earlier full-replacement approach.
 

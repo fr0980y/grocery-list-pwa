@@ -209,8 +209,20 @@ The list has a stable identity and remains associated with its branch even when 
 | `storeBranchId` | String | Yes | Identifier of the owning branch. |
 | `nextAddSequence` | Number | Yes | Next available sequence number for a newly added entry. |
 | `nextPurchaseSequence` | Number | Yes | Next available sequence number for a newly purchased entry. |
+| `routeVisits` | RouteVisitSnapshot array | Yes | Stable snapshots of areas first visited during the current trip. |
 | `createdAt` | Number | Yes | Creation timestamp in Unix milliseconds. |
 | `updatedAt` | Number | Yes | Last modification timestamp in Unix milliseconds. |
+
+#### RouteVisitSnapshot
+
+Each route visit snapshot contains:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `location` | Aisle or Department location | Yes | Stable Aisle or Department location snapshot. |
+| `firstPurchaseSequence` | Number | Yes | Purchase sequence that established the visit. |
+
+An Aisle snapshot stores `aisleNumber`. A Department snapshot stores the stable predefined `departmentId`. Historical department labels are not stored.
 
 **Rules**
 
@@ -220,6 +232,19 @@ The list has a stable identity and remains associated with its branch even when 
 - A newly created branch receives an empty shopping list.
 - Clearing or regenerating a list does not require creating a new shopping-list identity.
 - Sequence counters are managed by the application and must not be reused or decremented.
+- `routeVisits` must contain no `Unassigned` snapshot.
+- Within a shopping list, each logical Aisle or Department location may have at most one route snapshot.
+- Route snapshot identity is the complete location identity: Aisle plus aisle number or Department plus department ID.
+- Route visits are ordered by ascending `firstPurchaseSequence`.
+- `firstPurchaseSequence` is unique among route visits within a shopping list.
+- `firstPurchaseSequence` is a positive integer and must be less than the shopping list's `nextPurchaseSequence`.
+- `firstPurchaseSequence` records the original visit order and must not be changed by later purchases in the area.
+- Unpurchase, repurchase, and individual entry removal do not remove or rewrite route snapshots.
+- Ordinary association location changes do not create or rewrite route snapshots.
+- Purchasing an Unassigned entry resolves the location through the purchase-time assignment workflow before creating a route snapshot.
+- Clear sets `routeVisits` to an empty array; Clear Undo restores the exact prior array.
+- Successful Default-items merge-and-regeneration sets `routeVisits` to an empty array.
+- Existing shopping lists migrate with `routeVisits: []`; migrations must not reconstruct history from currently purchased entries.
 - A shopping list may contain zero entries.
 - Shopping-list history and multiple named lists are outside the MVP.
 
@@ -449,7 +474,7 @@ The logical model requires the following constraints.
 | Shopping list | Unique `storeBranchId`; exactly one list per branch. |
 | Shopping-list entry | Unique combination of `shoppingListId` and `groceryItemId`. |
 | Shopping-list entry integrity | Every entry must reference an existing `GroceryItem` and exactly one `StoreItemAssociation` matching both the entry's owning branch and grocery item. |
-| Route history | Route-history state belongs to one active shopping list and records visits independent of the current purchased-state set. |
+| Route history | One embedded snapshot array belongs to one active shopping list. Each snapshot has a valid Aisle or Department identity and a positive `firstPurchaseSequence`; identities are unique within the list. |
 | Aisle number | Positive whole number, with no configured maximum. |
 | Grocery category | Null or a valid predefined category identifier. |
 | Shopping department | A valid predefined department identifier when the location type is `Department`. |
@@ -526,7 +551,7 @@ When an item that is purchased while `Unassigned` receives a location through th
 Moving a location without that purchase-time assignment does not create a route visit.
 Unassigned itself is not a route visit. A route-history record must be unique per visited area within a branch/list, must reference a valid Aisle or Department location, and must preserve a position consistent with the purchase sequence that recorded the first visit.
 
-The exact persisted representation of route history is an implementation choice.
+The physical representation is the embedded `ShoppingList.routeVisits` array established by TDR-035.
 
 ### 9.3 Location changes
 
@@ -555,6 +580,8 @@ When the user chooses to generate a list from the branch's regular items:
 7. Set all resulting entries to unchecked.
 8. Preserve the addition sequence of retained entries and assign new sequence values to generated entries.
 9. Reset the branch/list route history after successful regeneration.
+
+Successful Default-items merge-and-regeneration resets `routeVisits` but does not reset or decrement `nextPurchaseSequence`. It must not reuse a purchase-sequence value; subsequent purchases continue from the existing counter.
 
 A regular item already represented by a retained unchecked entry must not be duplicated.
 
@@ -713,7 +740,7 @@ The following information does not require its own persistent entity in the MVP:
 | Grocery categories | Predefined application data. |
 | Shopping departments | Predefined application data. |
 | Individual aisle definitions | Aisles are positive whole numbers stored directly in branch associations. |
-| Shopping-area route history | Persisted as route-progress state for an individual branch and shopping list. It is not derived solely from current purchased entries. |
+| Shopping-area route history | Embedded on the individual branch shopping list as route snapshots. It is not derived solely from current purchased entries. |
 | Shopping-list progress | Derived from purchased and total entry counts. |
 | Expanded/collapsed area state | Temporary interface state, not persisted. |
 | Search text and filters | Temporary interface state. |
@@ -756,10 +783,9 @@ The following implementation details remain for the architecture and technical d
 6. Exact predefined category and department identifiers.
 7. Implementation of the `AppSettings` singleton.
 8. Physical representation and migration of `undoDurationSeconds`.
-9. Physical representation and lifecycle management of pending deletions and captured operation deadlines.
-10. Physical representation and lifecycle management of persistent route history.
-11. Transaction boundaries for multi-record operations.
-12. Safe schema migration and recovery behavior.
+9. Physical representation and lifecycle management of pending deletion, captured operation deadlines, and recoverable operation state.
+10. Transaction boundaries for multi-record operations.
+11. Safe schema migration and recovery behavior.
 
 These details must implement the logical constraints in this document without changing approved product behavior.
 

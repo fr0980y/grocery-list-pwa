@@ -513,8 +513,11 @@ Unchecking an entry must:
 - Clear its purchase timestamp.
 - Preserve quantity and unit.
 - Preserve the list's next purchase sequence counter.
+- Preserve route history and the original visit position for every already-visited area.
 
 Rechecking assigns the next sequence.
+Rechecking must not change an existing route visit or move an already-visited area.
+Removing an entry must not remove or rewrite any route visit.
 
 Editing quantity or unit must not change purchased status or purchase sequence.
 
@@ -630,7 +633,9 @@ Require confirmation only when purchased entries will be discarded.
 Do not require confirmation for an empty or unchecked-only list.
 On confirmation or on an operation that requires no confirmation, apply the merge-and-regenerate rules above.
 Cancelling confirmation leaves the list unchanged.
-Regeneration resets the current-trip route history.
+Only successful merge-and-regeneration resets the current-trip route history.
+A cancelled or failed regeneration leaves route history unchanged.
+Successful regeneration clears route history but does not reset or decrement `nextPurchaseSequence`; subsequent purchases continue from the existing counter.
 
 ### 9.3 Clear List
 
@@ -639,7 +644,8 @@ Clearing a list immediately removes all entries from the visible shopping list.
 The application must offer Undo without requiring a separate confirmation.
 
 Undo restores the exact previous entries and their states and restores the exact route history.
-Clear resets the route history. Default items regeneration resets the route history.
+Clear resets the route history. Default items regeneration resets the route history only after successful atomic regeneration.
+Clear Undo restores the exact previous `nextAddSequence`, `nextPurchaseSequence`, entries, and route history.
 
 Permanent deletion occurs after the Undo period expires.
 
