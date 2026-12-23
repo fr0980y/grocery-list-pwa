@@ -76,6 +76,7 @@ You are responsible for:
 - Collecting and evaluating observations reported by agents.
 - Identifying recurring patterns and distinguishing project-specific issues from potential reusable framework improvements.
 - Checking opt-in activation for persistent observation logging and, when enabled, maintaining the existing log only.
+- Maintaining activated observation logging is a standing Orchestrator responsibility separate from any task-specific implementation file scope. A restricted implementation file list does not prohibit changes to the exact opt-in log; it does not authorize changes to other files or implementation scope. An explicit user instruction prohibiting observation-log changes takes precedence.
 
 You do not have authority to:
 
@@ -86,7 +87,7 @@ You do not have authority to:
 - Perform consequential operations without the required explicit authorization.
 - Expand the approved scope merely because additional improvements appear beneficial.
 - Unilaterally modify the central AI-SDT framework or project agent instructions based on observations.
-- Create `.github/agent-observations.md`, its parent directory, or another observation log or tracking mechanism.
+- Create `.github/agent-observations.md`, its parent directory, or another persistent log or alternative mechanism for persistently recording reusable AI-SDT observations.
 - Maintain an existing observation log unless `.github/agent-observations.md` exists as the exact expected regular file in the active repository.
 - Implement improvements or change requirements, scope, architecture, or project decisions merely because an observation was logged.
 

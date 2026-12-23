@@ -748,6 +748,8 @@ The Orchestrator should:
 
 When the opt-in file exists, the Orchestrator is the sole maintainer of that exact existing regular file. It may append qualifying observations or update and consolidate existing entries and statuses while preserving useful history and avoiding unnecessary rewriting or loss of information. Specialists must continue reporting observations through normal handoffs or status reports and must not create, edit, or maintain the log or request an edit from another specialist.
 
+Maintaining activated observation logging is a standing Orchestrator responsibility separate from a task-specific implementation file scope. A restricted implementation file list does not prohibit maintenance of the exact opt-in log; this exception authorizes no changes to other files or expansion of implementation scope. An explicit user instruction prohibiting observation-log changes takes precedence.
+
 Retention depends on the nature of the observation:
 
 - **Project-specific issues:** Record them through the consuming project's normal issue, decision, or documentation processes when appropriate.
@@ -768,7 +770,7 @@ Persistent log entries must never contain passwords, access tokens, API keys, pr
 
 The Orchestrator may recommend changes to the AI-SDT framework, but reusable framework policy and baseline changes require user review and approval.
 
-The existence of `.github/agent-observations.md` authorizes only maintenance of that exact existing regular file. It does not authorize creating the file or its parent directory, creating an alternative log or tracking mechanism, modifying shared instructions or standards, implementing logged suggestions, changing requirements or scope, or bypassing security, least-privilege, approval, or consequential-action requirements. Ordinary project issue tracking, milestones, and project documentation remain authorized separately and are not restricted by the opt-in rule. Continue required blocker, defect, risk, security, QA, and Code Review reporting regardless of logging status.
+The existence of `.github/agent-observations.md` authorizes only maintenance of that exact existing regular file. It does not authorize creating the file or its parent directory, or creating another persistent log or alternative mechanism for persistently recording reusable AI-SDT observations. It also does not authorize modifying shared instructions or standards, implementing logged suggestions, changing requirements or scope, or bypassing security, least-privilege, approval, or consequential-action requirements. Ordinary project issue tracking, milestones, decisions, documentation, blocker tracking, and defect reporting remain authorized separately and are not restricted by the opt-in rule. Continue required blocker, defect, risk, security, QA, and Code Review reporting regardless of logging status.
 
 ---
 
