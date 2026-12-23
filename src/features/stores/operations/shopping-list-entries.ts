@@ -24,9 +24,11 @@ export interface CreateShoppingListEntryInput {
 export type ShoppingListEntryOperationErrorCode =
   | "INVALID_SHOPPING_LIST_ID"
   | "INVALID_STORE_ITEM_ASSOCIATION_ID"
+  | "INVALID_SHOPPING_LIST_ENTRY_ID"
   | "SHOPPING_LIST_NOT_FOUND"
   | "STORE_ITEM_ASSOCIATION_NOT_FOUND"
   | "GROCERY_ITEM_NOT_FOUND"
+  | "SHOPPING_LIST_ENTRY_NOT_FOUND"
   | "ASSOCIATION_LIST_INCOMPATIBLE"
   | "SHOPPING_LIST_ENTRY_ALREADY_EXISTS";
 
@@ -186,6 +188,52 @@ export async function createShoppingListEntry(
         updatedAt: timestamp,
       });
 
+      return entry;
+    },
+  );
+};
+
+/**
+ * Removes one shopping-list entry and returns its exact previous value.
+ *
+ * The operation changes only the shopping-list entry table. It does not
+ * modify or delete the associated grocery item, store-item association,
+ * shopping list, or sequence counters.
+ *
+ * @param entryId Shopping-list entry identifier.
+ * @param database Optional database instance; defaults to the singleton.
+ * @returns The exact entry snapshot that was removed.
+ * @throws Throws ShoppingListEntryOperationError with
+ * INVALID_SHOPPING_LIST_ENTRY_ID or SHOPPING_LIST_ENTRY_NOT_FOUND for invalid
+ * or missing entry IDs. Passes through other persistence failures unchanged.
+ */
+export async function removeShoppingListEntry(
+  entryId: string,
+  database: GroceryListDatabase = db,
+): Promise<ShoppingListEntry> {
+  if (!isValidId(entryId)) {
+    throw new ShoppingListEntryOperationError(
+      "INVALID_SHOPPING_LIST_ENTRY_ID",
+      "Shopping-list entry id must be a non-empty string.",
+    );
+  }
+
+  const normalizedEntryId = entryId.trim();
+  await getDatabaseReadiness(database);
+
+  return database.transaction(
+    "rw",
+    [database.shoppingListEntries],
+    async () => {
+      const entry = await database.shoppingListEntries.get(normalizedEntryId);
+      if (!entry) {
+        throw new ShoppingListEntryOperationError(
+          "SHOPPING_LIST_ENTRY_NOT_FOUND",
+          "The shopping-list entry could not be found.",
+        );
+      }
+
+      await database.shoppingListEntries.delete(normalizedEntryId);
       return entry;
     },
   );
