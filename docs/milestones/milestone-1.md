@@ -565,7 +565,7 @@ Examples include:
 - Detailed migration and recovery behavior for future schema changes.
 - Database reactivity requirements when the application UI is introduced.
 - Undo persistence and pending-deletion representation.
-- Route-history representation.
+- Route-history physical representation is resolved by TDR-035 as the embedded `ShoppingList.routeVisits` snapshot array; implementation is Milestone 4 scope.
 - Multi-tab coordination and fallback behavior.
 
 Do not implement deferred functionality merely to resolve these questions early. A deferred question must not be used to postpone a decision that is necessary for the current phase; resolve that decision at the point it becomes necessary and record it appropriately.

@@ -333,6 +333,15 @@ This is the milestone that delivers the core user-facing purpose of the applicat
 
 ### Scope
 
+**Reconciled implementation sequence**
+
+Implement the shopping purchase and route lifecycle in this order:
+
+1. **Purchase transition:** Implement purchase, unpurchase, and repurchase metadata transitions, purchase-sequence allocation, and route-visit creation for entries whose locations are already Aisle or Department. For an Unassigned entry, resolve the purchase-time location prompt before starting the persistence transaction; preserve a selected location and optional regular designation as transaction inputs, or preserve Unassigned with no route snapshot if the prompt is dismissed.
+2. **Unassigned purchase resolution:** Within the purchase read/write transaction, revalidate the relevant records and state, apply any selected association changes, allocate the purchase sequence, update purchase metadata, and create a route snapshot only for a resolved Aisle or Department not already visited. Commit all applicable changes atomically; keep this behavior separate from unpurchase.
+3. **Removal and Clear/Undo:** Preserve route history during individual entry removal and snapshot/restore exact entries, sequence counters, and route history for Clear Undo.
+4. **Default-items regeneration:** Perform merge-and-regenerate atomically, reset route history only after that operation succeeds, and preserve `nextPurchaseSequence` without decrementing or resetting it.
+
 **Shopping screen**
 
 - Display the selected store and branch in the Shopping header.
@@ -430,6 +439,7 @@ This is the milestone that delivers the core user-facing purpose of the applicat
   - Preserve the existing entry for a regular item already represented by an unchecked entry.
 - Preserve route history as actual branch/list visit progress, retaining visit order during the trip.
 - Reset route history after successful Default items regeneration.
+- Successful Default items regeneration clears route history without resetting or decrementing `nextPurchaseSequence`; subsequent purchases continue from the existing counter.
 - Restore exact route history when Clear list is undone.
 - Avoid repeatedly showing the completion prompt simply because a completed list is revisited.
 - Allow a newly added unchecked item to make a completed list active again.
@@ -467,6 +477,13 @@ This is the milestone that delivers the core user-facing purpose of the applicat
 - Default items remains available on empty, partially completed, and fully completed lists.
 - Default items confirmation occurs only when purchased entries are discarded.
 - Persistent route history retains the trip's visit order, resets after successful regeneration, and restores exactly through Clear Undo.
+- Existing shopping lists migrate with `routeVisits: []` without reconstructing history from current purchase state or changing shopping-list identities or existing table indexes.
+- Route snapshot validation accepts only valid Aisle or Department identities and rejects `Unassigned` snapshots.
+- Logical location identities are unique within a shopping list.
+- `firstPurchaseSequence` is positive, unique within the list, and less than `nextPurchaseSequence`; route visits are ordered by ascending `firstPurchaseSequence`.
+- Unpurchase, repurchase, and individual removal preserve existing route history.
+- Clear resets route history and Clear Undo restores the exact previous route history and sequence counters.
+- Successful Default items regeneration resets route history while preserving and continuing `nextPurchaseSequence`; cancellation or failure preserves route history.
 - Default items generation implements merge-and-regenerate rather than full replacement.
 - Progress counts and the progress bar reflect the current visible list state.
 - Shopping area expansion/collapse behavior matches the approved temporary-state rules.

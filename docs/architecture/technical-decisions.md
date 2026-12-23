@@ -837,15 +837,69 @@ Close or reload finalizes pending work; after unexpected termination, finalize i
 
 The Undo control must be keyboard operable and appropriately announce availability, countdown, completion, and expiration status under WCAG 2.2 4.1.3 without disruptive per-second announcements. The adjustable duration addresses WCAG 2.2 2.2.1.
 
-Route visits are persistent and independent per branch/list. The first purchase in an area records its visit; later purchases, unchecking, and moving purchased or unpurchased items do not rewrite it. Assigning an Unassigned purchased item through the prompt visits its destination. Clear resets history and Undo restores it exactly; Default items regeneration resets history. Current purchased entries alone cannot reconstruct this history.
+Route visits are persistent and independent per branch/list. The first purchase in an area records its visit; later purchases, unchecking, and moving purchased or unpurchased items do not rewrite it. Assigning an Unassigned purchased item through the prompt visits its destination. Clear resets history and Undo restores it exactly; Default items regeneration resets history. The route-history physical representation is established by TDR-035. Current purchased entries alone cannot reconstruct this history.
 
-The physical representations of pending operations and route history, and the finalization mechanism, remain unresolved implementation choices.
+The physical representation of pending operations and the finalization mechanism remain unresolved implementation choices.
 
 **Rationale:**
 
 - Provides a user-adjustable, accessible Undo opportunity without promising cross-session Undo.
 - Protects data when finalization is interrupted or fails.
 - Preserves actual route progress independently of mutable purchase state.
+
+### TDR-035: Embedded Shopping-List Route History
+
+**Status:** Accepted
+
+**Decision:**
+
+Store route history as an embedded `routeVisits` array on the owning `ShoppingList`. Each array entry is a location snapshot with:
+
+- `location`: an Aisle location identified by positive whole-number `aisleNumber`, or a Department location identified by its stable predefined `departmentId`.
+- `firstPurchaseSequence`: the purchase sequence allocated to the entry whose first purchase established the visit.
+
+Department IDs are sufficient for route-history snapshots. Department display labels are not stored because departments are currently application-defined, stable predefined values.
+
+The logical location identity is `Aisle` plus `aisleNumber` or `Department` plus `departmentId`. Aisle and Department identities remain distinct. `Unassigned` has no route-history identity and must not produce a route-visit snapshot.
+
+Within one shopping list, route visits must be unique by logical location identity. The array must not contain duplicate location snapshots. `firstPurchaseSequence` must be unique among route visits in that shopping list, must be a positive integer, and must be less than the list's `nextPurchaseSequence`. Route visits remain ordered by ascending `firstPurchaseSequence`.
+
+Route history is independent of current purchase state. It must not be recomputed from `isPurchased`, entry locations, or current `purchaseSequence` values. Unpurchase, repurchase, and individual entry removal preserve existing visits. Ordinary location changes do not create or rewrite visits.
+
+Purchase prompt resolution occurs before the persistence transaction begins:
+
+1. If the entry's association is Unassigned, resolve the purchase-time location prompt first.
+2. If the user selects a location, retain the selected location and optional regular designation as transaction inputs.
+3. If the user dismisses the prompt, retain the association as Unassigned and no route snapshot will be created.
+
+Within one read/write transaction, revalidate the relevant shopping list, entry, association, and branch state; apply any selected association changes; allocate the purchase sequence; update purchase metadata; and, for a resolved Aisle or Department that is not already visited, append a route snapshot with the allocated purchase sequence as `firstPurchaseSequence`. Commit all applicable changes atomically.
+
+If the user dismisses the prompt for an Unassigned entry, the transaction purchases the entry while leaving the association Unassigned and creates no route snapshot. Prompt resolution must not occur after purchase metadata has already been committed.
+
+Unpurchase clears only entry purchase metadata and preserves `routeVisits` and `nextPurchaseSequence`. Repurchase consumes a new purchase sequence and creates a route visit only for a location that has not already been visited.
+
+Clear resets `routeVisits` to an empty array atomically with the list-entry removal. Clear Undo restores the exact prior entries, sequence counters, and route snapshots. Individual entry removal does not modify route history.
+
+A successful Default-items merge-and-regeneration operation resets `routeVisits` to an empty array atomically with the resulting entries and counter updates. It does not reset or decrement `nextPurchaseSequence`, and it does not reuse any purchase-sequence value; subsequent purchases continue from the existing counter. Cancellation or failure leaves route history unchanged.
+
+Existing shopping lists migrate with `routeVisits: []`; migration must not derive or reconstruct visits from current purchased entries. A migration must add the field without changing existing table indexes or list identities.
+
+The route-history update must participate in read/write Dexie transactions with the relevant shopping-list, entry, association, and branch records. Purchase and Unassigned-destination assignment must be all-or-nothing. Route reset/restoration must be all-or-nothing with its corresponding list operation.
+
+**Rationale:**
+
+- A route belongs to a branch's one active shopping list and has the same lifecycle as that list.
+- Embedding the list-owned collection avoids a separate route-table lifecycle and indexes for a small collection that is always read with its list.
+- Stable location snapshots prevent later association changes from rewriting history.
+- `firstPurchaseSequence` records the original visit order independently of mutable entry purchase state.
+- Embedding route visits permits Clear, Undo, and Default-items operations to snapshot or reset the route in the same persistence transaction as list changes.
+
+**Alternatives considered:**
+
+- **A separate route-visits Dexie table:** Provides independent compound uniqueness and individual querying, but adds a table, indexes, migration, referential lifecycle, and application complexity without a demonstrated current need.
+- **Deriving history from current purchased entries:** Rejected because unpurchase, removal, and association changes destroy the evidence needed to preserve historical visits.
+- **Referencing mutable associations or entry locations:** Rejected because later association changes could rewrite or invalidate historical visits.
+- **Snapshotting department labels:** Rejected because predefined departments are stable and IDs are sufficient for MVP route identity.
 
 ---
 
@@ -860,7 +914,6 @@ The following questions remain intentionally unresolved. They must be evaluated 
 | Service-worker implementation | Serwist and native service worker remain candidates. | Validate static export compatibility, caching, controlled updates, and maintenance. |
 | Undo persistence representation | Recoverable pending state must survive interruption, but Undo does not cross sessions. | Select a persisted pending-operation or equivalent recovery strategy consistent with TDR-033. |
 | Undo expiration/finalization | Finalize on expiration, replacement, conflict, close/reload, or startup after unexpected termination. | Define reliable recovery and failure handling without relying on guaranteed unload callbacks. |
-| Route history representation | Persist actual per-branch/list visit history independently of current purchased entries. | Select a physical representation supporting reset and exact restoration. |
 | Location representation | Use the logical location model defined in the Data Model document. | Select a concrete TypeScript and IndexedDB representation. |
 | Name normalization and uniqueness | Enforce the approved case-insensitive, trimmed uniqueness rules. | Define consistent normalization, indexing, and validation behavior. |
 | React component testing | React Testing Library is optional. | Introduce where user interaction and component integration tests provide meaningful value. |
