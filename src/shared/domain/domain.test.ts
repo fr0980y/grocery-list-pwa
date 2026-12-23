@@ -4,6 +4,8 @@ import {
   DEPARTMENTS,
   GROCERY_CATEGORIES,
   SHOPPING_DEPARTMENTS,
+  type Location,
+  type RouteVisitSnapshot,
   generateId,
   isNullableAisleNumber,
   isPositiveSafeInteger,
@@ -11,6 +13,11 @@ import {
   isValidLocation,
   isValidPurchaseState,
   isValidQuantity,
+  addRouteVisit,
+  getRouteLocationIdentity,
+  isValidRouteVisitHistory,
+  isValidRouteVisitSnapshot,
+  isRouteLocationVisited,
   normalizeName,
   normalizeOptionalText,
   createTimestamp,
@@ -229,6 +236,487 @@ describe("location and purchase-state validation", () => {
     expect(isValidPurchaseState(true, 1, Infinity)).toBe(false);
     expect(isValidPurchaseState(true, 1, "123")).toBe(false);
     expect(isValidPurchaseState(true, 1, Number.MAX_SAFE_INTEGER + 1)).toBe(false);
+  });
+});
+
+describe("route visit validation", () => {
+  it("accepts valid Aisle and Department snapshots", () => {
+    expect(
+      isValidRouteVisitSnapshot({
+        location: { type: "Aisle", aisleNumber: 7 },
+        firstPurchaseSequence: 1,
+      }),
+    ).toBe(true);
+    expect(
+      isValidRouteVisitSnapshot({
+        location: { type: "Department", departmentId: "produce" },
+        firstPurchaseSequence: 2,
+      }),
+    ).toBe(true);
+  });
+
+  it("rejects Unassigned snapshots and invalid Department locations", () => {
+    expect(
+      isValidRouteVisitSnapshot({
+        location: { type: "Unassigned" },
+        firstPurchaseSequence: 1,
+      }),
+    ).toBe(false);
+    expect(
+      isValidRouteVisitSnapshot({
+        location: { type: "Department", departmentId: "unknown" },
+        firstPurchaseSequence: 1,
+      }),
+    ).toBe(false);
+  });
+
+  it("rejects invalid or non-positive Aisle numbers", () => {
+    for (const aisleNumber of [0, -1, 1.5, NaN, Infinity, "7", Number.MAX_SAFE_INTEGER + 1]) {
+      expect(
+        isValidRouteVisitSnapshot({
+          location: { type: "Aisle", aisleNumber },
+          firstPurchaseSequence: 1,
+        }),
+      ).toBe(false);
+    }
+  });
+
+  it("rejects snapshot fields that belong to historical display data or extras", () => {
+    expect(
+      isValidRouteVisitSnapshot({
+        location: { type: "Department", departmentId: "produce", label: "Produce" },
+        firstPurchaseSequence: 1,
+      }),
+    ).toBe(false);
+    expect(
+      isValidRouteVisitSnapshot({
+        location: { type: "Aisle", aisleNumber: 7 },
+        firstPurchaseSequence: 1,
+        extra: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("rejects invalid, non-positive, and unsafe purchase sequences", () => {
+    for (const firstPurchaseSequence of [
+      0,
+      -1,
+      1.5,
+      NaN,
+      Infinity,
+      "1",
+      Number.MAX_SAFE_INTEGER + 1,
+    ]) {
+      expect(
+        isValidRouteVisitSnapshot({
+          location: { type: "Aisle", aisleNumber: 7 },
+          firstPurchaseSequence,
+        }),
+      ).toBe(false);
+    }
+  });
+
+  it("accepts an empty route history and a valid ascending history", () => {
+    expect(isValidRouteVisitHistory([], 1)).toBe(true);
+    expect(
+      isValidRouteVisitHistory(
+        [
+          {
+            location: { type: "Aisle", aisleNumber: 7 },
+            firstPurchaseSequence: 1,
+          },
+          {
+            location: { type: "Department", departmentId: "produce" },
+            firstPurchaseSequence: 3,
+          },
+        ],
+        4,
+      ),
+    ).toBe(true);
+  });
+
+  it("rejects duplicate logical locations", () => {
+    expect(
+      isValidRouteVisitHistory(
+        [
+          {
+            location: { type: "Aisle", aisleNumber: 7 },
+            firstPurchaseSequence: 1,
+          },
+          {
+            location: { type: "Aisle", aisleNumber: 7 },
+            firstPurchaseSequence: 2,
+          },
+        ],
+        3,
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects duplicate purchase sequences", () => {
+    expect(
+      isValidRouteVisitHistory(
+        [
+          {
+            location: { type: "Aisle", aisleNumber: 7 },
+            firstPurchaseSequence: 1,
+          },
+          {
+            location: { type: "Department", departmentId: "produce" },
+            firstPurchaseSequence: 1,
+          },
+        ],
+        3,
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects sequences greater than or equal to the next purchase sequence", () => {
+    expect(
+      isValidRouteVisitHistory(
+        [
+          {
+            location: { type: "Aisle", aisleNumber: 7 },
+            firstPurchaseSequence: 3,
+          },
+        ],
+        3,
+      ),
+    ).toBe(false);
+    expect(
+      isValidRouteVisitHistory(
+        [
+          {
+            location: { type: "Department", departmentId: "produce" },
+            firstPurchaseSequence: 4,
+          },
+        ],
+        3,
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects route histories that are not in ascending sequence order", () => {
+    expect(
+      isValidRouteVisitHistory(
+        [
+          {
+            location: { type: "Aisle", aisleNumber: 7 },
+            firstPurchaseSequence: 2,
+          },
+          {
+            location: { type: "Department", departmentId: "produce" },
+            firstPurchaseSequence: 1,
+          },
+        ],
+        3,
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects malformed route-history containers", () => {
+    expect(isValidRouteVisitHistory(null, 3)).toBe(false);
+    expect(isValidRouteVisitHistory({}, 3)).toBe(false);
+    expect(isValidRouteVisitHistory([], 0)).toBe(false);
+  });
+
+  it("returns false when malformed array-backed data throws during inspection", () => {
+    const malformedArrayProxy = new Proxy([], {
+      get(_target, property) {
+        if (property === Symbol.iterator) {
+          throw new Error("throwing iterator");
+        }
+        return Reflect.get([], property);
+      },
+    });
+
+    expect(isValidRouteVisitHistory(malformedArrayProxy, 3)).toBe(false);
+  });
+});
+
+describe("route history helpers", () => {
+  it("gets Aisle and Department logical identities", () => {
+    expect(getRouteLocationIdentity({ type: "Aisle", aisleNumber: 7 })).toBe(
+      "aisle:7",
+    );
+    expect(
+      getRouteLocationIdentity({
+        type: "Department",
+        departmentId: "produce",
+      }),
+    ).toBe("department:produce");
+  });
+
+  it("returns no identity for Unassigned or malformed locations", () => {
+    expect(getRouteLocationIdentity({ type: "Unassigned" })).toBeNull();
+    expect(getRouteLocationIdentity({ type: "Department", departmentId: "unknown" })).toBeNull();
+    expect(getRouteLocationIdentity({ type: "Aisle", aisleNumber: 0 })).toBeNull();
+    expect(getRouteLocationIdentity({ type: "Aisle", aisleNumber: 7, extra: true })).toBeNull();
+  });
+
+  it("detects existing Aisle and Department visits", () => {
+    const history = [
+      {
+        location: { type: "Aisle", aisleNumber: 7 } as const,
+        firstPurchaseSequence: 1,
+      },
+      {
+        location: { type: "Department", departmentId: "produce" } as const,
+        firstPurchaseSequence: 3,
+      },
+    ];
+
+    expect(
+      isRouteLocationVisited(history, { type: "Aisle", aisleNumber: 7 }),
+    ).toBe(true);
+    expect(
+      isRouteLocationVisited(history, {
+        type: "Department",
+        departmentId: "produce",
+      }),
+    ).toBe(true);
+    expect(
+      isRouteLocationVisited(history, {
+        type: "Department",
+        departmentId: "dairy",
+      }),
+    ).toBe(false);
+  });
+
+  it("rejects a later malformed snapshot after finding the requested location", () => {
+    const history = [
+      {
+        location: { type: "Aisle", aisleNumber: 7 } as const,
+        firstPurchaseSequence: 1,
+      },
+      {
+        location: { type: "Department", departmentId: "unknown" } as const,
+        firstPurchaseSequence: 3,
+      },
+    ];
+
+    expect(
+      isRouteLocationVisited(
+        history as unknown as readonly RouteVisitSnapshot[],
+        { type: "Aisle", aisleNumber: 7 },
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects a later duplicate location after finding the requested location", () => {
+    const history = [
+      {
+        location: { type: "Aisle", aisleNumber: 7 } as const,
+        firstPurchaseSequence: 1,
+      },
+      {
+        location: { type: "Aisle", aisleNumber: 7 } as const,
+        firstPurchaseSequence: 3,
+      },
+    ];
+
+    expect(
+      isRouteLocationVisited(history, { type: "Aisle", aisleNumber: 7 }),
+    ).toBe(false);
+  });
+
+  it("rejects an out-of-order snapshot after finding the requested location", () => {
+    const history = [
+      {
+        location: { type: "Aisle", aisleNumber: 7 } as const,
+        firstPurchaseSequence: 3,
+      },
+      {
+        location: { type: "Department", departmentId: "produce" } as const,
+        firstPurchaseSequence: 2,
+      },
+    ];
+
+    expect(
+      isRouteLocationVisited(history, { type: "Aisle", aisleNumber: 7 }),
+    ).toBe(false);
+  });
+
+  it("returns true for a valid history containing the requested location", () => {
+    const history = [
+      {
+        location: { type: "Aisle", aisleNumber: 7 } as const,
+        firstPurchaseSequence: 1,
+      },
+      {
+        location: { type: "Department", departmentId: "produce" } as const,
+        firstPurchaseSequence: 3,
+      },
+    ];
+
+    expect(
+      isRouteLocationVisited(history, { type: "Aisle", aisleNumber: 7 }),
+    ).toBe(true);
+  });
+
+  it("adds new Aisle and Department visits in sequence order", () => {
+    const history = [
+      {
+        location: { type: "Aisle", aisleNumber: 7 } as const,
+        firstPurchaseSequence: 3,
+      },
+    ];
+
+    const withDepartment = addRouteVisit(
+      history,
+      { type: "Department", departmentId: "produce" },
+      5,
+      6,
+    );
+    expect(withDepartment).toEqual([
+      {
+        location: { type: "Aisle", aisleNumber: 7 },
+        firstPurchaseSequence: 3,
+      },
+      {
+        location: { type: "Department", departmentId: "produce" },
+        firstPurchaseSequence: 5,
+      },
+    ]);
+
+    const withEarlierAisle = addRouteVisit(
+      history,
+      { type: "Aisle", aisleNumber: 2 },
+      1,
+      4,
+    );
+    expect(withEarlierAisle).toEqual([
+      {
+        location: { type: "Aisle", aisleNumber: 2 },
+        firstPurchaseSequence: 1,
+      },
+      {
+        location: { type: "Aisle", aisleNumber: 7 },
+        firstPurchaseSequence: 3,
+      },
+    ]);
+  });
+
+  it("preserves an existing snapshot and prevents duplicate logical locations", () => {
+    const existingSnapshot = Object.freeze({
+      location: Object.freeze({ type: "Aisle", aisleNumber: 7 } as const),
+      firstPurchaseSequence: 2,
+    });
+    const history = Object.freeze([existingSnapshot]);
+
+    const result = addRouteVisit(
+      history,
+      { type: "Aisle", aisleNumber: 7 },
+      5,
+      6,
+    );
+
+    expect(result).toEqual(history);
+    expect(result?.[0]).toBe(existingSnapshot);
+  });
+
+  it("treats valid Unassigned as a no-op", () => {
+    const history = [
+      {
+        location: { type: "Aisle", aisleNumber: 7 } as const,
+        firstPurchaseSequence: 2,
+      },
+    ];
+
+    expect(
+      addRouteVisit(
+        history,
+        { type: "Unassigned" },
+        3,
+        4,
+      ),
+    ).toEqual(history);
+  });
+
+  it("rejects invalid or unsafe sequence values and counter boundaries", () => {
+    for (const sequence of [0, -1, 1.5, NaN, Infinity, "2", Number.MAX_SAFE_INTEGER + 1]) {
+      expect(
+        addRouteVisit(
+          [],
+          { type: "Aisle", aisleNumber: 7 },
+          sequence as number,
+          10,
+        ),
+      ).toBeNull();
+    }
+    expect(
+      addRouteVisit(
+        [],
+        { type: "Aisle", aisleNumber: 7 },
+        4,
+        4,
+      ),
+    ).toBeNull();
+    expect(
+      addRouteVisit(
+        [],
+        { type: "Aisle", aisleNumber: 7 },
+        5,
+        4,
+      ),
+    ).toBeNull();
+  });
+
+  it("rejects invalid locations and invalid history", () => {
+    expect(
+      addRouteVisit(
+        [],
+        { type: "Aisle", aisleNumber: 0 },
+        1,
+        2,
+      ),
+    ).toBeNull();
+    expect(
+      addRouteVisit(
+        [],
+        { type: "Department", departmentId: "unknown" } as unknown as Location,
+        1,
+        2,
+      ),
+    ).toBeNull();
+    expect(
+      addRouteVisit(
+        [
+          {
+            location: { type: "Aisle", aisleNumber: 7 },
+            firstPurchaseSequence: 2,
+          },
+          {
+            location: { type: "Department", departmentId: "produce" },
+            firstPurchaseSequence: 1,
+          },
+        ],
+        { type: "Aisle", aisleNumber: 3 },
+        3,
+        4,
+      ),
+    ).toBeNull();
+  });
+
+  it("does not mutate the input array or existing snapshots", () => {
+    const existingSnapshot = {
+      location: { type: "Aisle", aisleNumber: 7 } as const,
+      firstPurchaseSequence: 3,
+    };
+    const history = [existingSnapshot];
+    const originalHistory = [...history];
+    const originalSnapshot = { ...existingSnapshot };
+
+    const result = addRouteVisit(
+      history,
+      { type: "Department", departmentId: "produce" },
+      5,
+      6,
+    );
+
+    expect(history).toEqual(originalHistory);
+    expect(existingSnapshot).toEqual(originalSnapshot);
+    expect(result).not.toBe(history);
   });
 });
 

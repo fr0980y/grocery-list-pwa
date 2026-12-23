@@ -8,6 +8,7 @@
  */
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import Dexie from "dexie";
 import {
   db,
   GroceryListDatabase,
@@ -181,6 +182,103 @@ describe("GroceryListDatabase", () => {
     database.close();
   });
 
+  it("migrates existing shopping lists with route history defaults", async () => {
+    const databaseName = "phase-2-route-visits-migration-test";
+    const previousDatabase = new Dexie(databaseName);
+    previousDatabase.version(1).stores({
+      stores: "&id,&normalizedName",
+      storeBranches: "&id,storeId,&[storeId+normalizedName]",
+      groceryItems: "&id,&normalizedName",
+      storeItemAssociations:
+        "&id,storeBranchId,groceryItemId,&[storeBranchId+groceryItemId]",
+      shoppingLists: "&id,&storeBranchId",
+      shoppingListEntries:
+        "&id,shoppingListId,groceryItemId,&[shoppingListId+groceryItemId]",
+    });
+
+    const missingRouteVisits = {
+      id: "list-missing-route-visits",
+      storeBranchId: "branch-1",
+      nextAddSequence: 8,
+      nextPurchaseSequence: 5,
+      createdAt: 12,
+      updatedAt: 34,
+    };
+    const existingRouteVisits = {
+      id: "list-with-route-visits",
+      storeBranchId: "branch-2",
+      nextAddSequence: 3,
+      nextPurchaseSequence: 6,
+      routeVisits: [
+        {
+          location: { type: "Aisle", aisleNumber: 7 },
+          firstPurchaseSequence: 2,
+        },
+        {
+          location: { type: "Department", departmentId: "produce" },
+          firstPurchaseSequence: 4,
+        },
+      ],
+      createdAt: 56,
+      updatedAt: 78,
+    };
+
+    let migratedDatabase: GroceryListDatabase | undefined;
+    try {
+      await previousDatabase.open();
+      await previousDatabase.table("shoppingLists").bulkAdd([
+        missingRouteVisits,
+        existingRouteVisits,
+      ]);
+      previousDatabase.close();
+
+      migratedDatabase = new GroceryListDatabase(databaseName);
+      await getDatabaseReadiness(migratedDatabase);
+
+      await expect(
+        migratedDatabase.shoppingLists.get("list-missing-route-visits"),
+      ).resolves.toEqual({
+        ...missingRouteVisits,
+        routeVisits: [],
+      });
+      await expect(
+        migratedDatabase.shoppingLists.get("list-with-route-visits"),
+      ).resolves.toEqual(existingRouteVisits);
+      await expect(
+        migratedDatabase.shoppingLists.count(),
+      ).resolves.toBe(2);
+    } finally {
+      previousDatabase.close();
+      migratedDatabase?.close();
+    }
+  });
+
+  it("initializes fresh shopping lists with empty route history", async () => {
+    const database = new GroceryListDatabase("phase-2-fresh-route-visits-test");
+
+    try {
+      await getDatabaseReadiness(database);
+      await database.shoppingLists.add({
+        id: "fresh-list",
+        storeBranchId: "fresh-branch",
+        nextAddSequence: 1,
+        nextPurchaseSequence: 1,
+        routeVisits: [],
+        createdAt: 1,
+        updatedAt: 1,
+      });
+
+      await expect(
+        database.shoppingLists.get("fresh-list"),
+      ).resolves.toMatchObject({
+        id: "fresh-list",
+        routeVisits: [],
+      });
+    } finally {
+      database.close();
+    }
+  });
+
   it("enforces primary keys and normalized unique indexes", async () => {
     const database = new GroceryListDatabase("phase-2-unique-test");
     await getDatabaseReadiness(database);
@@ -263,6 +361,7 @@ describe("GroceryListDatabase", () => {
       storeBranchId: "branch-1",
       nextAddSequence: 1,
       nextPurchaseSequence: 1,
+      routeVisits: [],
       createdAt: 1,
       updatedAt: 1,
     });
@@ -272,6 +371,7 @@ describe("GroceryListDatabase", () => {
         storeBranchId: "branch-1",
         nextAddSequence: 1,
         nextPurchaseSequence: 1,
+        routeVisits: [],
         createdAt: 1,
         updatedAt: 1,
       }),

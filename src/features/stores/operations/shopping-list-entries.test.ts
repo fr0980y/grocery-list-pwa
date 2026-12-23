@@ -2,6 +2,7 @@
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GroceryListDatabase } from "../../../shared/persistence";
+import type { RouteVisitSnapshot } from "../../../shared/domain";
 
 const databases: GroceryListDatabase[] = [];
 
@@ -22,8 +23,10 @@ afterEach(() => {
 import Dexie from "dexie";
 import {
   createShoppingListEntry,
+  purchaseShoppingListEntry,
   removeShoppingListEntry,
   ShoppingListEntryOperationError,
+  unpurchaseShoppingListEntry,
 } from "./index";
 
 describe("shopping-list entry creation", () => {
@@ -71,10 +74,137 @@ describe("shopping-list entry creation", () => {
       storeBranchId: branchId,
       nextAddSequence: options.nextAddSequence ?? 1,
       nextPurchaseSequence: 4,
+      routeVisits: [],
       createdAt: 1,
       updatedAt: 1,
     });
   };
+
+  it.each([
+    ["zero", 0],
+    ["negative", -1],
+    ["fractional", 1.5],
+    ["NaN", NaN],
+    ["positive infinity", Infinity],
+    ["negative infinity", -Infinity],
+    ["maximum safe integer", Number.MAX_SAFE_INTEGER],
+    ["outside safe range", Number.MAX_SAFE_INTEGER + 1],
+  ])("rejects invalid nextAddSequence: %s", async (_description, nextAddSequence) => {
+    const database = makeDatabase(`entry-create-invalid-add-${String(nextAddSequence)}`);
+    await seedEntryDependencies(database, { nextAddSequence });
+    const associationBefore =
+      await database.storeItemAssociations.get("Association-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    await expect(
+      createShoppingListEntry(
+        { shoppingListId: "List-A", storeItemAssociationId: "Association-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_ADD_SEQUENCE_COUNTER" });
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+    await expect(
+      database.storeItemAssociations.get("Association-A"),
+    ).resolves.toEqual(associationBefore);
+  });
+
+  it("rejects a null persisted association location without creating an entry", async () => {
+    const database = makeDatabase("entry-create-null-association-location");
+    await seedEntryDependencies(database);
+    await database.storeItemAssociations.put({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: null,
+      isRegular: true,
+      createdAt: 1,
+      updatedAt: 1,
+    } as never);
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    await expect(
+      createShoppingListEntry(
+        { shoppingListId: "List-A", storeItemAssociationId: "Association-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_DESTINATION" });
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+  });
+
+  it("rejects an invalid persisted association location shape", async () => {
+    const database = makeDatabase("entry-create-invalid-association-location");
+    await seedEntryDependencies(database);
+    await database.storeItemAssociations.put({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 0 },
+      isRegular: true,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    await expect(
+      createShoppingListEntry(
+        { shoppingListId: "List-A", storeItemAssociationId: "Association-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_DESTINATION" });
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+  });
+
+  it("rejects a non-boolean persisted regular designation", async () => {
+    const database = makeDatabase("entry-create-invalid-association-regular");
+    await seedEntryDependencies(database);
+    await database.storeItemAssociations.put({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 7 },
+      isRegular: "yes",
+      createdAt: 1,
+      updatedAt: 1,
+    } as never);
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    await expect(
+      createShoppingListEntry(
+        { shoppingListId: "List-A", storeItemAssociationId: "Association-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_STATE" });
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+  });
+
+  it("accepts a valid counter immediately below the safe-integer maximum", async () => {
+    const database = makeDatabase("entry-create-add-safe-boundary");
+    await seedEntryDependencies(database, {
+      nextAddSequence: Number.MAX_SAFE_INTEGER - 1,
+    });
+
+    const created = await createShoppingListEntry(
+      { shoppingListId: "List-A", storeItemAssociationId: "Association-A" },
+      database,
+    );
+
+    expect(created.addSequence).toBe(Number.MAX_SAFE_INTEGER - 1);
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: Number.MAX_SAFE_INTEGER,
+    });
+  });
 
   it("creates and returns an entry from a non-default sequence with independent defaults", async () => {
     const database = makeDatabase("entry-create-success-test");
@@ -110,6 +240,7 @@ describe("shopping-list entry creation", () => {
       storeBranchId: "Branch-A",
       nextAddSequence: 10,
       nextPurchaseSequence: 4,
+      routeVisits: [],
       createdAt: 1,
       updatedAt: 500,
     });
@@ -622,6 +753,882 @@ describe("shopping-list entry creation", () => {
   });
 });
 
+/** Focused integration tests for shopping-list entry purchase and unpurchase. */
+describe("shopping-list entry purchase and unpurchase", () => {
+  const seedPurchaseRecords = async (
+    database: GroceryListDatabase,
+    options: {
+      location?: { type: "Aisle"; aisleNumber: number } |
+        { type: "Department"; departmentId: "produce" | "dairy" } |
+        { type: "Unassigned" };
+      isRegular?: boolean;
+      nextPurchaseSequence?: number;
+      routeVisits?: RouteVisitSnapshot[];
+    } = {},
+  ) => {
+    await database.storeBranches.add({
+      id: "Branch-A",
+      storeId: "Store-A",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: options.location ?? { type: "Aisle", aisleNumber: 7 },
+      isRegular: options.isRegular ?? false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.shoppingLists.add({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence: 2,
+      nextPurchaseSequence: options.nextPurchaseSequence ?? 4,
+      routeVisits: options.routeVisits ?? [],
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.shoppingListEntries.add({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 1,
+      isPurchased: false,
+      purchaseSequence: null,
+      purchasedAt: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+  };
+
+  it("purchases an assigned Aisle and creates its first visit", async () => {
+    const database = makeDatabase("purchase-assigned-aisle-test");
+    await seedPurchaseRecords(database);
+    vi.spyOn(Date, "now").mockReturnValue(500);
+
+    const result = await purchaseShoppingListEntry(
+      { entryId: "  Entry-A  " },
+      database,
+    );
+
+    expect(result.changed).toBe(true);
+    expect(result.shoppingListEntry).toMatchObject({
+      isPurchased: true,
+      purchaseSequence: 4,
+      purchasedAt: 500,
+    });
+    expect(result.shoppingList).toMatchObject({
+      nextPurchaseSequence: 5,
+      routeVisits: [
+        {
+          location: { type: "Aisle", aisleNumber: 7 },
+          firstPurchaseSequence: 4,
+        },
+      ],
+    });
+  });
+
+  it("purchases an assigned Department and preserves an existing visit", async () => {
+    const database = makeDatabase("purchase-assigned-department-test");
+    await seedPurchaseRecords(database, {
+      location: { type: "Department", departmentId: "produce" },
+      nextPurchaseSequence: 6,
+      routeVisits: [
+        {
+          location: { type: "Department", departmentId: "produce" },
+          firstPurchaseSequence: 2,
+        },
+      ],
+    });
+
+    const result = await purchaseShoppingListEntry(
+      { entryId: "Entry-A" },
+      database,
+    );
+
+    expect(result.shoppingListEntry.purchaseSequence).toBe(6);
+    expect(result.shoppingList.nextPurchaseSequence).toBe(7);
+    expect(result.shoppingList.routeVisits).toEqual([
+      {
+        location: { type: "Department", departmentId: "produce" },
+        firstPurchaseSequence: 2,
+      },
+    ]);
+  });
+
+  it("treats repeated purchase as a read-only no-op", async () => {
+    const database = makeDatabase("purchase-repeat-no-op-test");
+    await seedPurchaseRecords(database);
+    await database.shoppingListEntries.put({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 1,
+      isPurchased: true,
+      purchaseSequence: 3,
+      purchasedAt: 200,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const before = await database.shoppingListEntries.get("Entry-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+    const result = await purchaseShoppingListEntry(
+      {
+        entryId: "Entry-A",
+        unassignedResolution: {
+          kind: "selected",
+          location: { type: "Aisle", aisleNumber: 3 },
+          makeRegular: true,
+        },
+      },
+      database,
+    );
+
+    expect(result.changed).toBe(false);
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toEqual(
+      before,
+    );
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+  });
+
+  it("rejects an invalid nextPurchaseSequence before a purchased no-op", async () => {
+    const database = makeDatabase("purchase-no-op-invalid-next-sequence");
+    await seedPurchaseRecords(database, { nextPurchaseSequence: 0 });
+    await database.shoppingListEntries.put({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 1,
+      isPurchased: true,
+      purchaseSequence: 3,
+      purchasedAt: 200,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const entryBefore = await database.shoppingListEntries.get("Entry-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+    const associationBefore =
+      await database.storeItemAssociations.get("Association-A");
+    const branchBefore = await database.storeBranches.get("Branch-A");
+
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_SEQUENCE_COUNTER" });
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toEqual(
+      entryBefore,
+    );
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+    await expect(
+      database.storeItemAssociations.get("Association-A"),
+    ).resolves.toEqual(associationBefore);
+    await expect(database.storeBranches.get("Branch-A")).resolves.toEqual(
+      branchBefore,
+    );
+  });
+
+  it("rejects a purchaseSequence greater than or equal to nextPurchaseSequence", async () => {
+    const database = makeDatabase("purchase-no-op-sequence-order");
+    await seedPurchaseRecords(database, { nextPurchaseSequence: 4 });
+    await database.shoppingListEntries.put({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 1,
+      isPurchased: true,
+      purchaseSequence: 4,
+      purchasedAt: 200,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const entryBefore = await database.shoppingListEntries.get("Entry-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+    const associationBefore =
+      await database.storeItemAssociations.get("Association-A");
+    const branchBefore = await database.storeBranches.get("Branch-A");
+
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_SEQUENCE_COUNTER" });
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toEqual(
+      entryBefore,
+    );
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+    await expect(
+      database.storeItemAssociations.get("Association-A"),
+    ).resolves.toEqual(associationBefore);
+    await expect(database.storeBranches.get("Branch-A")).resolves.toEqual(
+      branchBefore,
+    );
+  });
+
+  it.each([0, "", null])(
+    "rejects malformed falsy isPurchased=%j in purchase operation",
+    async (isPurchased) => {
+      const database = makeDatabase(`purchase-invalid-is-purchased-${String(isPurchased)}`);
+      await seedPurchaseRecords(database);
+      await database.shoppingListEntries.put({
+        id: "Entry-A",
+        shoppingListId: "List-A",
+        groceryItemId: "Item-A",
+        quantity: null,
+        unit: null,
+        addSequence: 1,
+        isPurchased,
+        purchaseSequence: null,
+        purchasedAt: null,
+        createdAt: 1,
+        updatedAt: 1,
+      } as never);
+      const entryBefore =
+        await database.shoppingListEntries.get("Entry-A");
+      const listBefore = await database.shoppingLists.get("List-A");
+      const associationBefore =
+        await database.storeItemAssociations.get("Association-A");
+      const branchBefore =
+        await database.storeBranches.get("Branch-A");
+
+      await expect(
+        purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+      ).rejects.toMatchObject({ code: "INVALID_PURCHASE_STATE" });
+      await expect(
+        database.shoppingListEntries.get("Entry-A"),
+      ).resolves.toEqual(entryBefore);
+      await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+        listBefore,
+      );
+      await expect(
+        database.storeItemAssociations.get("Association-A"),
+      ).resolves.toEqual(associationBefore);
+      await expect(database.storeBranches.get("Branch-A")).resolves.toEqual(
+        branchBefore,
+      );
+    },
+  );
+
+  it("rejects current route history containing the same Aisle at the current counter", async () => {
+    const database = makeDatabase("purchase-same-location-current-counter");
+    await seedPurchaseRecords(database, {
+      location: { type: "Aisle", aisleNumber: 7 },
+      nextPurchaseSequence: 5,
+      routeVisits: [
+        {
+          location: { type: "Aisle", aisleNumber: 7 },
+          firstPurchaseSequence: 5,
+        },
+      ],
+    });
+    const entryBefore =
+      await database.shoppingListEntries.get("Entry-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+    const associationBefore =
+      await database.storeItemAssociations.get("Association-A");
+    const branchBefore =
+      await database.storeBranches.get("Branch-A");
+
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_ROUTE_HISTORY" });
+    await expect(
+      database.shoppingListEntries.get("Entry-A"),
+    ).resolves.toEqual(entryBefore);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+    await expect(
+      database.storeItemAssociations.get("Association-A"),
+    ).resolves.toEqual(associationBefore);
+    await expect(database.storeBranches.get("Branch-A")).resolves.toEqual(
+      branchBefore,
+    );
+  });
+
+  it("rejects malformed routeVisits before a purchased no-op", async () => {
+    const database = makeDatabase("purchase-no-op-malformed-route");
+    await seedPurchaseRecords(database, {
+      nextPurchaseSequence: 6,
+      routeVisits: [
+        {
+          location: { type: "Department", departmentId: "unknown" },
+          firstPurchaseSequence: 2,
+        },
+      ] as never,
+    });
+    await database.shoppingListEntries.put({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 1,
+      isPurchased: true,
+      purchaseSequence: 3,
+      purchasedAt: 200,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const entryBefore = await database.shoppingListEntries.get("Entry-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+    const associationBefore =
+      await database.storeItemAssociations.get("Association-A");
+    const branchBefore = await database.storeBranches.get("Branch-A");
+
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_ROUTE_HISTORY" });
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toEqual(
+      entryBefore,
+    );
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+    await expect(
+      database.storeItemAssociations.get("Association-A"),
+    ).resolves.toEqual(associationBefore);
+    await expect(database.storeBranches.get("Branch-A")).resolves.toEqual(
+      branchBefore,
+    );
+  });
+
+  it("purchases Unassigned with an Aisle destination and updates aisle preference", async () => {
+    const database = makeDatabase("purchase-unassigned-aisle-test");
+    await seedPurchaseRecords(database, {
+      location: { type: "Unassigned" },
+      isRegular: false,
+      nextPurchaseSequence: 4,
+    });
+
+    const result = await purchaseShoppingListEntry(
+      {
+        entryId: "Entry-A",
+        unassignedResolution: {
+          kind: "selected",
+          location: { type: "Aisle", aisleNumber: 9 },
+          makeRegular: true,
+        },
+      },
+      database,
+    );
+
+    expect(result.storeItemAssociation.location).toEqual({
+      type: "Aisle",
+      aisleNumber: 9,
+    });
+    expect(result.storeItemAssociation.isRegular).toBe(true);
+    expect(result.storeBranch.lastUsedAisleNumber).toBe(9);
+  });
+
+  it("purchases Unassigned with a Department and preserves aisle preference", async () => {
+    const database = makeDatabase("purchase-unassigned-department-test");
+    await seedPurchaseRecords(database, {
+      location: { type: "Unassigned" },
+      isRegular: true,
+      nextPurchaseSequence: 4,
+    });
+    await database.storeBranches.put({
+      id: "Branch-A",
+      storeId: "Store-A",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: 12,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const result = await purchaseShoppingListEntry(
+      {
+        entryId: "Entry-A",
+        unassignedResolution: {
+          kind: "selected",
+          location: { type: "Department", departmentId: "dairy" },
+          makeRegular: false,
+        },
+      },
+      database,
+    );
+
+    expect(result.storeItemAssociation.location).toEqual({
+      type: "Department",
+      departmentId: "dairy",
+    });
+    expect(result.storeItemAssociation.isRegular).toBe(true);
+    expect(result.storeBranch.lastUsedAisleNumber).toBe(12);
+  });
+
+  it("purchases Unassigned after dismissal without changing location or regular designation", async () => {
+    const database = makeDatabase("purchase-unassigned-dismissed-test");
+    await seedPurchaseRecords(database, {
+      location: { type: "Unassigned" },
+      isRegular: true,
+      nextPurchaseSequence: 4,
+      routeVisits: [
+        {
+          location: { type: "Aisle", aisleNumber: 7 },
+          firstPurchaseSequence: 2,
+        },
+      ],
+    });
+
+    const result = await purchaseShoppingListEntry(
+      {
+        entryId: "Entry-A",
+        unassignedResolution: { kind: "dismissed" },
+      },
+      database,
+    );
+
+    expect(result.storeItemAssociation.location).toEqual({
+      type: "Unassigned",
+    });
+    expect(result.storeItemAssociation.isRegular).toBe(true);
+    expect(result.shoppingList.routeVisits).toEqual([
+      {
+        location: { type: "Aisle", aisleNumber: 7 },
+        firstPurchaseSequence: 2,
+      },
+    ]);
+  });
+
+  it("rejects missing, malformed, and mismatched Unassigned resolutions", async () => {
+    const database = makeDatabase("purchase-resolution-validation-test");
+    await seedPurchaseRecords(database, {
+      location: { type: "Unassigned" },
+    });
+
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "UNASSIGNED_DESTINATION_REQUIRED" });
+    await expect(
+      purchaseShoppingListEntry(
+        {
+          entryId: "Entry-A",
+          unassignedResolution: {
+            kind: "selected",
+            location: { type: "Department", departmentId: "unknown" },
+            makeRegular: true,
+          } as never,
+        },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "INVALID_UNASSIGNED_PURCHASE_RESOLUTION",
+    });
+
+    await database.storeItemAssociations.put({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 7 },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await expect(
+      purchaseShoppingListEntry(
+        {
+          entryId: "Entry-A",
+          unassignedResolution: { kind: "dismissed" },
+        },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "INVALID_UNASSIGNED_PURCHASE_RESOLUTION",
+    });
+  });
+
+  it("rejects a persisted association with null location without changing records", async () => {
+    const database = makeDatabase("purchase-null-association-location-test");
+    await seedPurchaseRecords(database);
+    const associationBefore = await database.storeItemAssociations.get(
+      "Association-A",
+    );
+    const malformedAssociation = {
+      ...associationBefore!,
+      location: null,
+    };
+    await database.storeItemAssociations.put(
+      malformedAssociation as never,
+    );
+    const entryBefore = await database.shoppingListEntries.get("Entry-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+    const branchBefore = await database.storeBranches.get("Branch-A");
+
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_DESTINATION" });
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toEqual(
+      entryBefore,
+    );
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+    await expect(
+      database.storeItemAssociations.get("Association-A"),
+    ).resolves.toEqual(malformedAssociation);
+    await expect(database.storeBranches.get("Branch-A")).resolves.toEqual(
+      branchBefore,
+    );
+  });
+
+  it("rejects a persisted association with invalid location shape", async () => {
+    const database = makeDatabase("purchase-invalid-association-location-test");
+    await seedPurchaseRecords(database);
+    const malformedAssociation = {
+      ...(await database.storeItemAssociations.get("Association-A"))!,
+      location: { type: "Aisle", aisleNumber: 0 },
+    };
+    await database.storeItemAssociations.put(
+      malformedAssociation as never,
+    );
+    const entryBefore = await database.shoppingListEntries.get("Entry-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+    const branchBefore = await database.storeBranches.get("Branch-A");
+
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_DESTINATION" });
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toEqual(
+      entryBefore,
+    );
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+    await expect(
+      database.storeItemAssociations.get("Association-A"),
+    ).resolves.toEqual(malformedAssociation);
+    await expect(database.storeBranches.get("Branch-A")).resolves.toEqual(
+      branchBefore,
+    );
+  });
+
+  it("rejects a persisted association with non-boolean isRegular", async () => {
+    const database = makeDatabase("purchase-invalid-regular-state-test");
+    await seedPurchaseRecords(database);
+    const malformedAssociation = {
+      ...(await database.storeItemAssociations.get("Association-A"))!,
+      isRegular: "yes",
+    };
+    await database.storeItemAssociations.put(
+      malformedAssociation as never,
+    );
+    const entryBefore = await database.shoppingListEntries.get("Entry-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+    const branchBefore = await database.storeBranches.get("Branch-A");
+
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_STATE" });
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toEqual(
+      entryBefore,
+    );
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+    await expect(
+      database.storeItemAssociations.get("Association-A"),
+    ).resolves.toEqual(malformedAssociation);
+    await expect(database.storeBranches.get("Branch-A")).resolves.toEqual(
+      branchBefore,
+    );
+  });
+
+  it("rejects malformed route history and unsafe purchase counters", async () => {
+    const database = makeDatabase("purchase-invalid-state-test");
+    await seedPurchaseRecords(database, {
+      nextPurchaseSequence: Number.MAX_SAFE_INTEGER,
+      routeVisits: [],
+    });
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_SEQUENCE_COUNTER" });
+
+    await database.shoppingLists.put({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence: 2,
+      nextPurchaseSequence: 4,
+      routeVisits: [
+        {
+          location: { type: "Aisle", aisleNumber: 7 },
+          firstPurchaseSequence: 5,
+        },
+      ],
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_ROUTE_HISTORY" });
+  });
+
+  it("rejects missing persisted purchase records", async () => {
+    const database = makeDatabase("purchase-missing-record-test");
+    await seedPurchaseRecords(database);
+
+    await database.storeItemAssociations.delete("Association-A");
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "STORE_ITEM_ASSOCIATION_NOT_FOUND" });
+
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 7 },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.groceryItems.delete("Item-A");
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "GROCERY_ITEM_NOT_FOUND" });
+
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeBranches.delete("Branch-A");
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "STORE_BRANCH_NOT_FOUND" });
+
+    await database.storeBranches.add({
+      id: "Branch-A",
+      storeId: "Store-A",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.shoppingLists.delete("List-A");
+    await expect(
+      purchaseShoppingListEntry({ entryId: "Entry-A" }, database),
+    ).rejects.toMatchObject({ code: "SHOPPING_LIST_NOT_FOUND" });
+  });
+
+  it("rolls back a failed list write and does not consume the purchase sequence", async () => {
+    const database = makeDatabase("purchase-rollback-test");
+    await seedPurchaseRecords(database, {
+      location: { type: "Unassigned" },
+    });
+    vi.spyOn(Date, "now").mockReturnValue(500);
+    const entryBefore =
+      await database.shoppingListEntries.get("Entry-A");
+    const listBefore = await database.shoppingLists.get("List-A");
+    const associationBefore =
+      await database.storeItemAssociations.get("Association-A");
+    const injected = new Error("injected shopping-list purchase write failure");
+
+    vi.spyOn(database.shoppingLists, "put").mockRejectedValueOnce(injected);
+
+    await expect(
+      purchaseShoppingListEntry(
+        {
+          entryId: "Entry-A",
+          unassignedResolution: {
+            kind: "selected",
+            location: { type: "Aisle", aisleNumber: 9 },
+            makeRegular: true,
+          },
+        },
+        database,
+      ),
+    ).rejects.toBe(injected);
+    await expect(
+      database.shoppingListEntries.get("Entry-A"),
+    ).resolves.toEqual(entryBefore);
+    await expect(
+      database.shoppingLists.get("List-A"),
+    ).resolves.toEqual(listBefore);
+    await expect(
+      database.storeItemAssociations.get("Association-A"),
+    ).resolves.toEqual(associationBefore);
+    await expect(
+      database.storeBranches.get("Branch-A"),
+    ).resolves.toMatchObject({ lastUsedAisleNumber: null });
+  });
+
+  it.each([0, "", null])(
+    "rejects malformed falsy isPurchased=%j in unpurchase operation",
+    async (isPurchased) => {
+      const database = makeDatabase(`unpurchase-invalid-is-purchased-${String(isPurchased)}`);
+      await seedPurchaseRecords(database);
+      await database.shoppingListEntries.put({
+        id: "Entry-A",
+        shoppingListId: "List-A",
+        groceryItemId: "Item-A",
+        quantity: null,
+        unit: null,
+        addSequence: 1,
+        isPurchased,
+        purchaseSequence: null,
+        purchasedAt: null,
+        createdAt: 1,
+        updatedAt: 1,
+      } as never);
+      const entryBefore =
+        await database.shoppingListEntries.get("Entry-A");
+      const listBefore =
+        await database.shoppingLists.get("List-A");
+      const associationBefore =
+        await database.storeItemAssociations.get("Association-A");
+      const branchBefore =
+        await database.storeBranches.get("Branch-A");
+
+      await expect(
+        unpurchaseShoppingListEntry("Entry-A", database),
+      ).rejects.toMatchObject({ code: "INVALID_PURCHASE_STATE" });
+      await expect(
+        database.shoppingListEntries.get("Entry-A"),
+      ).resolves.toEqual(entryBefore);
+      await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+        listBefore,
+      );
+      await expect(
+        database.storeItemAssociations.get("Association-A"),
+      ).resolves.toEqual(associationBefore);
+      await expect(database.storeBranches.get("Branch-A")).resolves.toEqual(
+        branchBefore,
+      );
+    },
+  );
+
+  it("unpurchase clears purchase metadata and repeated unpurchase is a no-op", async () => {
+    const database = makeDatabase("unpurchase-test");
+    await seedPurchaseRecords(database, {
+      routeVisits: [
+        {
+          location: { type: "Aisle", aisleNumber: 7 },
+          firstPurchaseSequence: 2,
+        },
+      ],
+    });
+    await database.shoppingListEntries.put({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 1,
+      isPurchased: true,
+      purchaseSequence: 3,
+      purchasedAt: 200,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(600);
+
+    const result = await unpurchaseShoppingListEntry("Entry-A", database);
+
+    expect(result.changed).toBe(true);
+    expect(result.shoppingListEntry).toMatchObject({
+      isPurchased: false,
+      purchaseSequence: null,
+      purchasedAt: null,
+      updatedAt: 600,
+    });
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextPurchaseSequence: 4,
+      routeVisits: [
+        {
+          location: { type: "Aisle", aisleNumber: 7 },
+          firstPurchaseSequence: 2,
+        },
+      ],
+    });
+
+    const before = await database.shoppingListEntries.get("Entry-A");
+    const repeated = await unpurchaseShoppingListEntry("Entry-A", database);
+    expect(repeated.changed).toBe(false);
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toEqual(
+      before,
+    );
+  });
+
+  it("repurchase after unpurchase allocates a new sequence", async () => {
+    const database = makeDatabase("purchase-repurchase-test");
+    await seedPurchaseRecords(database);
+    vi.spyOn(Date, "now").mockReturnValue(700);
+
+    await purchaseShoppingListEntry({ entryId: "Entry-A" }, database);
+    await unpurchaseShoppingListEntry("Entry-A", database);
+    const repurchased = await purchaseShoppingListEntry(
+      { entryId: "Entry-A" },
+      database,
+    );
+
+    expect(repurchased.shoppingListEntry.purchaseSequence).toBe(5);
+    expect(repurchased.shoppingList.nextPurchaseSequence).toBe(6);
+  });
+
+  it("rolls back unpurchase entry write failures", async () => {
+    const database = makeDatabase("unpurchase-rollback-test");
+    await seedPurchaseRecords(database);
+    await database.shoppingListEntries.put({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 1,
+      isPurchased: true,
+      purchaseSequence: 3,
+      purchasedAt: 200,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const before = await database.shoppingListEntries.get("Entry-A");
+    const injected = new Error("injected unpurchase write failure");
+    vi.spyOn(database.shoppingListEntries, "put").mockRejectedValueOnce(
+      injected,
+    );
+
+    await expect(
+      unpurchaseShoppingListEntry("Entry-A", database),
+    ).rejects.toBe(injected);
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toEqual(
+      before,
+    );
+  });
+});
+
 /** Focused integration tests for shopping-list entry removal. */
 describe("shopping-list entry removal", () => {
   const seedRemovalRecords = async (
@@ -661,6 +1668,7 @@ describe("shopping-list entry removal", () => {
       storeBranchId: "Branch-A",
       nextAddSequence: options.nextAddSequence ?? 8,
       nextPurchaseSequence: options.nextPurchaseSequence ?? 5,
+      routeVisits: [],
       createdAt: 14,
       updatedAt: 15,
     });

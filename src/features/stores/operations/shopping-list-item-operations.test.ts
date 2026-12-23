@@ -41,10 +41,348 @@ describe("combined shopping-list item operations", () => {
       storeBranchId: branchId,
       nextAddSequence: 7,
       nextPurchaseSequence: 3,
+      routeVisits: [],
       createdAt: 1,
       updatedAt: 1,
     });
   };
+
+  it.each([
+    ["zero", 0],
+    ["negative", -1],
+    ["fractional", 1.5],
+    ["NaN", NaN],
+    ["positive infinity", Infinity],
+    ["negative infinity", -Infinity],
+    ["maximum safe integer", Number.MAX_SAFE_INTEGER],
+    ["outside safe range", Number.MAX_SAFE_INTEGER + 1],
+  ])("existing-item addition rejects invalid nextAddSequence: %s", async (_description, nextAddSequence) => {
+    const database = makeDatabase(`combined-existing-invalid-add-${String(nextAddSequence)}`);
+    await seedBranchAndList(database);
+    await database.shoppingLists.put({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence,
+      nextPurchaseSequence: 3,
+      routeVisits: [],
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    await expect(
+      addExistingGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_ADD_SEQUENCE_COUNTER" });
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+  });
+
+  it("existing-item addition accepts the valid add-sequence boundary", async () => {
+    const database = makeDatabase("combined-existing-add-safe-boundary");
+    await seedBranchAndList(database);
+    await database.shoppingLists.put({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence: Number.MAX_SAFE_INTEGER - 1,
+      nextPurchaseSequence: 3,
+      routeVisits: [],
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const result = await addExistingGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    );
+
+    expect(result.shoppingListEntry.addSequence).toBe(
+      Number.MAX_SAFE_INTEGER - 1,
+    );
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: Number.MAX_SAFE_INTEGER,
+    });
+  });
+
+  it.each([
+    ["zero", 0],
+    ["negative", -1],
+    ["fractional", 1.5],
+    ["NaN", NaN],
+    ["positive infinity", Infinity],
+    ["negative infinity", -Infinity],
+    ["maximum safe integer", Number.MAX_SAFE_INTEGER],
+    ["outside safe range", Number.MAX_SAFE_INTEGER + 1],
+  ])("new-item creation rejects invalid nextAddSequence: %s", async (_description, nextAddSequence) => {
+    const database = makeDatabase(`combined-create-invalid-add-${String(nextAddSequence)}`);
+    await seedBranchAndList(database);
+    await database.shoppingLists.put({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence,
+      nextPurchaseSequence: 3,
+      routeVisits: [],
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    await expect(
+      createAndAddGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", name: "Milk" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_ADD_SEQUENCE_COUNTER" });
+    await expect(database.groceryItems.count()).resolves.toBe(0);
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+  });
+
+  it("new-item creation accepts the valid add-sequence boundary", async () => {
+    const database = makeDatabase("combined-create-add-safe-boundary");
+    await seedBranchAndList(database);
+    await database.shoppingLists.put({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence: Number.MAX_SAFE_INTEGER - 1,
+      nextPurchaseSequence: 3,
+      routeVisits: [],
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const result = await createAndAddGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", name: "Milk" },
+      database,
+    );
+
+    expect(result.shoppingListEntry.addSequence).toBe(
+      Number.MAX_SAFE_INTEGER - 1,
+    );
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: Number.MAX_SAFE_INTEGER,
+    });
+  });
+
+  it("existing-item addition rejects null persisted association location", async () => {
+    const database = makeDatabase("combined-existing-null-association-location");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: null,
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    } as never);
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    await expect(
+      addExistingGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_DESTINATION" });
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+  });
+
+  it("existing-item addition rejects invalid persisted location shape", async () => {
+    const database = makeDatabase("combined-existing-invalid-association-location");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Department", departmentId: "unknown" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    } as never);
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    await expect(
+      addExistingGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_DESTINATION" });
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+  });
+
+  it("existing-item addition rejects non-boolean regular designation", async () => {
+    const database = makeDatabase("combined-existing-invalid-association-regular");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: "yes",
+      createdAt: 1,
+      updatedAt: 1,
+    } as never);
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    await expect(
+      addExistingGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_STATE" });
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+  });
+
+  it("new-item creation rejects null persisted association location and rolls back", async () => {
+    const database = makeDatabase("combined-create-null-association-location");
+    await seedBranchAndList(database);
+    const originalAdd = database.storeItemAssociations.add.bind(
+      database.storeItemAssociations,
+    );
+    vi.spyOn(database.storeItemAssociations, "add").mockImplementationOnce(
+      (record) => originalAdd({ ...record, location: null } as never),
+    );
+
+    await expect(
+      createAndAddGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", name: "Milk" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_DESTINATION" });
+    await expect(database.groceryItems.count()).resolves.toBe(0);
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+  });
+
+  it("new-item creation rejects invalid persisted location shape and rolls back", async () => {
+    const database = makeDatabase("combined-create-invalid-association-location");
+    await seedBranchAndList(database);
+    const originalAdd = database.storeItemAssociations.add.bind(
+      database.storeItemAssociations,
+    );
+    vi.spyOn(database.storeItemAssociations, "add").mockImplementationOnce(
+      (record) =>
+        originalAdd({
+          ...record,
+          location: { type: "Department", departmentId: "unknown" },
+        } as never),
+    );
+
+    await expect(
+      createAndAddGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", name: "Milk" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_DESTINATION" });
+    await expect(database.groceryItems.count()).resolves.toBe(0);
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+  });
+
+  it("new-item creation rejects non-boolean regular designation and rolls back", async () => {
+    const database = makeDatabase("combined-create-invalid-association-regular");
+    await seedBranchAndList(database);
+    const originalAdd = database.storeItemAssociations.add.bind(
+      database.storeItemAssociations,
+    );
+    vi.spyOn(database.storeItemAssociations, "add").mockImplementationOnce(
+      (record) => originalAdd({ ...record, isRegular: "yes" } as never),
+    );
+
+    await expect(
+      createAndAddGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", name: "Milk" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_PURCHASE_STATE" });
+    await expect(database.groceryItems.count()).resolves.toBe(0);
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+  });
 
   it("creates and adds a new item with new defaults and increments sequence", async () => {
     const database = makeDatabase("combined-create-success");
