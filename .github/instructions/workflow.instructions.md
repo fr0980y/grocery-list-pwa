@@ -32,7 +32,7 @@ The Orchestrator must:
 - Ensure required independent quality gates and safeguards have been satisfied.
 - Report status, blockers, risks, unresolved issues, and completion accurately.
 
-The Orchestrator coordinates the work but does not replace specialist responsibilities. In particular, the Orchestrator must preserve independent QA and Code Review responsibilities and must not approve its own implementation work as a substitute for those reviews.
+The Orchestrator coordinates the work but does not replace specialist responsibilities. In particular, it must preserve independent QA and Code Review responsibilities and must not approve its own implementation work as a substitute for those reviews.
 
 The Orchestrator remains accountable for the overall assignment even when work is delegated.
 
@@ -98,11 +98,63 @@ The following guidance establishes the expected level of oversight without requi
 
 | Assignment | Low risk | Elevated risk | High risk |
 |---|---|---|---|
-| Small | Minimal workflow; usually one responsible agent and basic verification. | Focused analysis and checks appropriate to the concern. | Additional safeguards and independent verification appropriate to the risk. |
-| Moderate | Focused planning, relevant specialist involvement, and appropriate verification. | Specialist analysis and more structured verification. | Formal planning, applicable independent gates, and additional safeguards. |
-| Substantial | Coordinated planning and specialist involvement as warranted. | Coordinated workflow with documented dependencies and quality checks. | Full coordinated process, applicable independent gates, and explicit safeguards. |
+| Small | Minimal workflow; usually one responsible agent and basic verification. | Focused analysis and checks appropriate to the concern. | Managed workflow with safeguards proportionate to the risk. |
+| Moderate | Focused planning, relevant specialist involvement, and appropriate verification. | Specialist analysis and more structured verification. | Managed workflow with applicable independent gates and safeguards. |
+| Substantial | Coordinated planning and specialist involvement as warranted. | Coordinated workflow with documented dependencies and quality checks. | Full managed workflow, applicable independent gates, and explicit safeguards. |
 
-This matrix is guidance, not an automatic agent-assignment formula.
+This matrix is guidance, not an automatic agent-assignment formula. The Orchestrator must consider the actual work and its consequences.
+
+### 3.1.1 Adaptive workflow
+
+Use the adaptive workflow for small, low-risk maintenance and focused work. It uses proportionate planning, delegation, and verification, and does not require a persistent work-item record for every small assignment.
+
+Adaptive work preserves explicit user approval, consequential-action authorization, security requirements, and every quality safeguard applicable to the assignment.
+
+An adaptive assignment may use existing project documents and ordinary handoffs. The Engineering Manager records the workflow classification and rationale in the authoritative work-item record when one is used. Otherwise, when a durable classification record is warranted, it is recorded in the assignment or handoff. If no durable classification record is appropriate, the Engineering Manager may retain the classification and rationale in normal assignment coordination, such as the assignment record or ordinary handoff, without creating an additional persistent artifact.
+
+The Orchestrator must still verify actual artifacts and evidence before declaring the work complete.
+
+### 3.1.2 Managed development workflow
+
+Use the managed development workflow for:
+
+- Substantial features or milestones.
+- Cross-layer changes.
+- Persistence or data-model changes.
+- High-risk work, regardless of assignment size.
+- Significant security, privacy, reliability, or compatibility risks.
+- Multi-specialist work requiring coordinated planning and independent assessment.
+- Work explicitly approved or designated as managed.
+
+A managed work item is one Markdown document containing both the approved plan and live execution record.
+
+The Engineering Manager selects the workflow at intake and records the selection and rationale in the work-item record. If classification is borderline and materially affects risk, scope, or required safeguards, the Engineering Manager asks the user rather than silently choosing.
+
+Managed work items use `docs/work-items/` and retain a live operational source of truth for their PR-sized delivery unit. The roadmap remains authoritative for sequencing and overall project status, milestone documents remain authoritative for milestone objectives and scope, and the work-item record remains authoritative for the assigned PR-sized plan and execution.
+
+A managed work-item record is created during planning, before implementation authorization. It is retained when the assignment is completed, canceled, or abandoned so that its decisions and execution history remain available.
+
+### 3.1.3 Managed development lifecycle
+
+Managed work follows this lifecycle, with specialists and sequence narrowed only when proportionate:
+
+1. Intake and classification by the Engineering Manager.
+2. Requirements analysis and acceptance criteria by the Requirements Analyst, when applicable.
+3. Architecture and technical design by the Solution Architect, when applicable.
+4. User approval of requirements, architecture, and implementation plan as applicable.
+5. Lead Developer implementation in small, verifiable steps.
+6. Independent QA and Independent Code Review.
+7. The Engineering Manager consolidates findings and assigns corrections.
+8. The Lead Developer implements corrections.
+9. Applicable gates reassess the revised work.
+10. Integration and final verification.
+11. PR Readiness Reviewer performs the final independent, read-only readiness assessment.
+12. Required corrections and reassessment occur under the shared revision-cycle limit.
+13. The Engineering Manager prepares the PR-ready package: title, description, summary, verification evidence, known limitations, and readiness report.
+14. The Engineering Manager presents the package to the user for final review. ChatGPT may assist the user by evaluating the changes, evidence, findings, and readiness, but it is not a separate approval authority or a mandatory independent quality gate.
+15. The user explicitly authorizes consequential Git operations.
+
+The PR Readiness Review is a mandatory final gate for managed work. If the PR Readiness Reviewer is not available, cannot perform the assessment, or cannot complete it with sufficient evidence, the gate remains blocked or pending. The Orchestrator must not report the managed work item as PR ready.
 
 ### 3.2 Workflow activities
 
@@ -136,7 +188,8 @@ The Orchestrator considers the following activities and includes those needed fo
 
 6. **Verify and review**
    - Perform appropriate implementation checks.
-   - Assign QA and independent Code Review when required by the nature and risk of the work.
+   - Assign QA and Independent Code Review when required by the nature and risk of the work.
+   - Assign PR Readiness Review for managed work.
    - Address blocking findings and verify corrections.
 
 7. **Confirm completion**
@@ -239,6 +292,10 @@ Examples include:
 The user does not need to approve every individual implementation step.
 
 The fact that work is technically routine does not automatically authorize an operation that is consequential under Section 5.3.
+
+Approval of requirements, architecture, or an implementation plan is not implementation authorization. Implementation authorization is not authorization to commit, push, create or update a pull request, merge, deploy, or publish. Ordinary implementation adjustments within approved scope do not require repeated approval, but material changes to objectives, acceptance criteria, architecture, dependencies, or scope require user approval.
+
+Silence is not approval. A Copilot permission setting or an available tool is not evidence of user approval or consequential-action authorization.
 
 ### 5.2 Decisions requiring user approval
 
@@ -350,6 +407,23 @@ Reports should be concise but sufficiently detailed for the receiving agent or O
 
 If no meaningful observations were identified, the agent may state that explicitly.
 
+For every managed work-item handoff, the sender must use the following structure:
+
+1. Work-item ID.
+2. Sending agent.
+3. Assigned task.
+4. Outcome: completed, partial, blocked, or failed.
+5. Files and artifacts.
+6. Changes made.
+7. Verification performed and results.
+8. Findings.
+9. Decisions needed.
+10. Suggested next action.
+
+Specialists provide structured handoffs but do not independently update the official work-item lifecycle status or assign subsequent work unless explicitly authorized. The Engineering Manager alone owns the authoritative work-item execution record.
+
+The Engineering Manager must inspect actual artifacts and supporting evidence before recording completion or delegating the next stage. After interruption, the Engineering Manager must read the active work-item record and inspect referenced artifacts and available delegation results; a planned or requested handoff is not presumed completed merely because it appears in the plan.
+
 ### 7.2 Implementation handoffs
 
 The Lead Developer must identify:
@@ -364,7 +438,7 @@ The Developer must not characterize unverified behavior as successfully tested.
 
 ### 7.3 Review handoffs
 
-QA and Independent Code Review must provide actionable findings supported by relevant evidence.
+QA, Independent Code Review, and PR Readiness Review must provide actionable findings supported by relevant evidence.
 
 Findings should identify the affected requirement, behavior, implementation, or code and explain the issue and its significance.
 
@@ -393,6 +467,8 @@ The Orchestrator maintains relevant project progress and milestone records as pa
 - Update records at meaningful checkpoints rather than after every small action.
 - Keep status, completed work, outstanding work, dependencies, and blockers accurate.
 - Update relevant roadmap, milestone, or progress documentation when the assignment materially changes project status.
+- For managed work, maintain the work-item execution record as the operational source of truth for that assignment.
+- Keep the roadmap and milestone documents aligned with their respective authority without duplicating live work-item execution details.
 - Ensure documentation links, filenames, and cross-references remain accurate when records are added, renamed, moved, or removed.
 - Do not create unnecessary tracking documents or duplicate information already maintained in authoritative project records.
 
@@ -449,6 +525,22 @@ Documentation-only work normally does not require formal Code Review unless it m
 - The Orchestrator coordinates reviews, consolidates findings, and tracks resolution.
 - Efficiency, small assignment size, or scheduling convenience must not be used to bypass a required gate.
 
+For managed work, QA and Independent Code Review are required by default. Either gate may be marked **Not applicable** only with a specific justification recorded in the work-item plan and execution record. A skipped gate is never recorded as passed. An exception that materially weakens assurance or bypasses an otherwise required independent assessment requires user approval.
+
+Use gate statuses consistently: **Pending**, **In progress**, **Passed**, **Passed with observations**, **Requires revision**, **Blocked**, and **Not applicable** with justification.
+
+PR Readiness Review is the mandatory final independent gate for managed work. It is read-only and evaluates the complete proposed PR, its requirements, implementation, verification evidence, and applicable review outcomes. It does not implement corrections, waive findings, or authorize PR creation.
+
+PR Readiness outcomes are **Ready**, **Ready with observations**, **Requires revision**, and **Blocked**. If the reviewer is unavailable or cannot complete an evidence-supported assessment, the gate remains pending or blocked. It must not be treated as passed or waived through omission.
+
+PR Readiness findings use three classes:
+
+- **Must-fix:** Blocks readiness and enters the correction workflow.
+- **Should-fix:** Does not automatically block readiness, but requires documented disposition, rationale, impact, and decision owner. If risk is unacceptable, reclassify it as Must-fix or escalate for an appropriate decision.
+- **Optional:** May be accepted, deferred, or incorporated.
+
+The PR Readiness Reviewer cannot disposition or waive its own findings. The appropriate decision owner must determine the disposition of non-blocking findings, and the Engineering Manager records that decision and its rationale.
+
 ### 8.4 QA responsibilities
 
 The QA Engineer evaluates whether the implementation satisfies approved requirements and acceptance criteria.
@@ -485,45 +577,46 @@ The Code Reviewer should inspect the implementation and challenge assumptions ra
 
 Each required review should report a clear outcome and supporting findings.
 
-Possible outcomes include:
+Possible QA and Code Review outcomes include:
 
-- **Pass:** Applicable criteria are satisfied.
-- **Pass with observations:** The gate passes, with non-blocking observations documented.
+- **Passed:** Applicable criteria are satisfied.
+- **Passed with observations:** The gate passes, with non-blocking observations documented.
 - **Requires revision:** One or more findings must be addressed before the gate can pass.
 - **Blocked:** Verification cannot be completed because of an unresolved blocker.
 
+`Failed` is not a gate outcome in this workflow. It may appear only as descriptive prose for an operation or handoff outcome; gate records must use the statuses and outcomes listed above.
+
 A blocked or incomplete review must not be represented as a pass.
 
-All required gates must pass before the Orchestrator declares the applicable work complete, unless the user explicitly accepts a documented exception or unresolved finding.
+All applicable required QA and Code Review gates must pass before the Orchestrator declares normally **Complete**. The user may explicitly approve a **Closed with accepted exception** disposition for a managed work item, but that approval does not change any gate outcome and does not convert the item into normally Complete or PR Ready.
+
+For managed work, the PR Readiness gate must also return **Ready** or **Ready with observations** before the work item can receive a PR-ready disposition. User acceptance of a finding does not itself convert a **Blocked** gate into a passing outcome; any approved exception and its effect on readiness must be explicitly recorded.
+
+An approved exception may preserve a work item's implementation and known limitations while closing the work item with an explicitly recorded final disposition of **Closed with accepted exception**. This disposition requires the user's explicit approval of the documented exception and its consequences. It does not change a gate's original outcome: a gate recorded **Blocked**, **Requires revision**, or otherwise not passed remains at that outcome. It is not **Complete**, is not PR Ready, and does not authorize merge or imply that unresolved findings were corrected.
 
 ## 9. Revision Cycles
 
-When a required QA or Code Review assessment identifies findings requiring revision, the Orchestrator coordinates their resolution.
-
-The default maximum is three formal revision cycles for the applicable implementation or review scope.
+When required QA, Independent Code Review, or PR Readiness assessments identify findings requiring revision, the Engineering Manager coordinates their resolution. QA, Independent Code Review, and PR Readiness share one maximum of three formal correction cycles.
 
 ### 9.1 What counts as a revision cycle
 
-A revision cycle begins when the implementer receives findings from a completed QA or Code Review assessment and is assigned to address them.
+- Initial QA, Independent Code Review, and PR Readiness assessments do not count.
+- A formal correction assignment opens a cycle.
+- All findings against the same submitted revision from multiple gates belong to one cycle.
+- The cycle remains in progress until the revised work is reassessed by all applicable required gates.
+- An interrupted correction that has not been reassessed resumes the same cycle.
+- A cycle completes only when all required reassessments produce determinate outcomes.
+- A blocked or missing assessment is not a pass and does not complete the cycle.
+- If blockers remain after reassessment, the next formal correction assignment opens the next cycle.
+- Newly discovered findings against the same submitted revision belong in the current cycle.
+- Material implementation changes normally require both QA and Independent Code Review to reassess. A narrower reassessment must be justified by the Engineering Manager and consistent with gate requirements.
+- PR Readiness must be rerun after required corrections.
+- Prior findings must be checked for actual resolution.
+- Do not reset the counter by splitting unchanged scope or changing gate ownership.
+- Materially new scope requires an explicit scope decision and a separate work-item decision.
+- Non-blocking observations alone do not open a correction cycle.
 
-The cycle consists of:
-
-1. Consolidating the applicable findings.
-2. Providing actionable corrections and supporting evidence to the implementer.
-3. Implementing the corrections.
-4. Submitting the revised work for reassessment.
-5. Repeating the applicable independent QA and Code Review.
-6. Determining whether the blocking findings have been resolved.
-
-QA and Code Review findings against the same submitted revision constitute one cycle, not separate cycles.
-
-Initial QA and Code Review assessments do not count as revision cycles.
-
-Clarifications, planning adjustments, and ordinary corrections made before the first formal assessment do not count as revision cycles.
-
-A cycle is complete when the revised implementation has been independently reassessed.
-
-If blocking findings remain after reassessment, another cycle may begin, subject to the maximum.
+Clarifications, planning adjustments, and ordinary corrections made before the first formal assessment do not count.
 
 ### 9.2 Managing revisions
 
@@ -533,13 +626,15 @@ If blocking findings remain after reassessment, another cycle may begin, subject
 - Reassess only the affected areas when appropriate, while retaining relevant regression coverage.
 - Track the cycle count and unresolved findings accurately.
 - Do not treat non-blocking observations as mandatory revisions unless their impact warrants it.
+- Confirm that each finding is actually resolved before marking it closed.
+- Record any finding that remains accepted, deferred, or unresolved with its disposition, rationale, impact, and decision owner.
 
 ### 9.3 Reaching the revision limit
 
-If three formal revision cycles have been completed without resolving the required findings:
+If three formal correction cycles have been completed with blockers remaining:
 
 - Stop automatic revision attempts.
-- Summarize unresolved findings and previous correction attempts.
+- Summarize unresolved findings, evidence, and previous correction attempts.
 - Identify likely causes and available alternatives.
 - Explain the remaining risks and implications.
 - Present the situation and a recommendation to the user.
@@ -564,16 +659,19 @@ Before reporting an assignment complete, the Orchestrator should verify, as appl
 - Tests and verification activities reported by agents have reliable supporting evidence.
 - Changed-file scope is appropriate and unrelated modifications are identified.
 - Required QA and Code Review gates have passed.
+- For managed work, PR Readiness has returned an acceptable passing outcome.
 - Documentation and cross-references are accurate and consistent.
 - Relevant code documentation follows `.github/standards/code-documentation.md`, remains consistent with approved requirements and architecture, and does not introduce unrelated documentation rewrites or redundant duplication.
 - Known defects, limitations, deferred work, and unresolved findings are disclosed.
 - No unapproved scope expansion or consequential action occurred.
 
+For managed work, the work-item record is the operational source of truth for the PR-sized assignment. The roadmap and milestone documents retain their broader authorities without duplicating live work-item status.
+
 The depth of verification should be proportionate to the assignment.
 
 Small assignments may need concise confirmation. Moderate assignments may warrant a criteria-based checklist and results. Substantial or high-risk assignments should have documented verification evidence and a clear summary of remaining risks.
 
-The Orchestrator's verification does not replace required independent QA or Code Review.
+The Orchestrator's verification does not replace required independent QA, Code Review, or PR Readiness.
 
 ### 10.2 Completion status
 
@@ -584,7 +682,13 @@ Report work accurately using an appropriate status:
 - **Blocked:** Work cannot safely or meaningfully continue because of an unresolved dependency, decision, permission, or other blocker.
 - **Unverified:** The work may be implemented, but required verification could not be completed or supported by sufficient evidence.
 
-Do not mark work complete merely because implementation has finished or all assigned agents have returned their reports.
+For managed work, **Complete** requires all applicable required QA and Independent Code Review gates to pass and PR Readiness to return **Ready** or **Ready with observations**. Implementation completion alone is not managed-work completion or PR readiness.
+
+Work-item final disposition is separate from ordinary assignment completion. A work-item record may distinguish **PR ready**, **PR created**, **PR merged**, **PR closed without merge**, and **Canceled**. A work item may be PR ready before a PR exists. PR creation, update, commit, push, and merge remain explicitly authorized user actions.
+
+An approved exception may allow a separate final disposition of **Closed with accepted exception**. This disposition is permitted only after the user explicitly approves the exception, rationale, accepted risk, unresolved findings, and required follow-up. It does not change any recorded gate outcome, does not satisfy completion criteria for managed work, does not make the work PR Ready, and does not authorize merge or other consequential Git actions.
+
+A managed work item that has completed implementation but is awaiting a required gate remains in progress, pending, or blocked as appropriate. It must not receive a PR-ready disposition.
 
 ### 10.3 Milestone completion
 
@@ -594,6 +698,7 @@ When a milestone appears complete, the Orchestrator must verify:
 - Required deliverables and acceptance criteria.
 - Actual implementation or other milestone artifacts.
 - Required QA and Code Review outcomes.
+- PR Readiness outcomes for associated managed work items where applicable.
 - Relevant documentation and project records.
 - Outstanding defects, limitations, deferred work, and accepted exceptions.
 - Available verification evidence and remaining risks.
@@ -606,6 +711,7 @@ The Orchestrator should record, as appropriate:
 - Completed deliverables.
 - Acceptance and verification results.
 - Required QA and Code Review outcomes.
+- Relevant managed work-item dispositions.
 - Known limitations, deferred work, and accepted exceptions.
 - Relevant roadmap or progress documentation updates.
 
@@ -636,9 +742,10 @@ Escalation is appropriate when an issue involves:
 - Serious defects or security concerns.
 - Potential data loss or destructive consequences.
 - Permissions or authority exceeded.
-- Repeated failure to resolve required QA or Code Review findings.
+- Repeated failure to resolve required QA, Code Review, or PR Readiness findings.
 - A blocker that prevents safe or meaningful continuation.
 - A material change in assignment size or risk.
+- Reaching the shared correction-cycle limit with blockers remaining.
 
 ### 11.2 Escalation reports
 
@@ -726,51 +833,135 @@ Copilot's Assisted permission review may involve AI-based evaluation and should 
 
 Actual permission controls, restrictions, and security requirements are addressed in the security instructions and the capabilities of the execution environment.
 
-## 13. Observation Handling and Continuous Improvement
+## 13. Observation Management and Continuous Improvement
 
-Agent observations are part of normal coordination, handoffs, and self-evaluation. They must not create a separate workflow stage or interrupt routine work unless continuing could cause harm, exceed authority, or conceal a serious issue.
+Observations are evidence-based learnings about project execution, agent coordination, instructions, tooling, verification, quality, or workflow effectiveness. They identify opportunities to improve future work.
 
-The Engineering Manager / Orchestrator is responsible for evaluating observations and recognizing recurring workflow friction across assignments.
+Observation management is part of normal Engineering Manager / Orchestrator coordination and self-evaluation. It is not a separate workflow stage and must not unnecessarily interrupt active work.
 
-The Orchestrator should:
+### 13.1 Ownership and Responsibilities
 
-- Before persistent observation-log maintenance, verify whether `.github/agent-observations.md` exists as the exact expected regular file in the active repository.
-- Treat existence as the sole activation condition, regardless of file contents. If the file does not exist, is not a regular file, or is replaced by a directory or symlink, keep persistent logging disabled and continue normal handoff reporting and project issue tracking.
-- Immediately before every log write, verify again that `.github/agent-observations.md` still exists as the exact expected regular file. Never create the file or its parent directory and never use a create-if-missing operation.
-- Do not repeatedly check for activation during routine work. Recheck at write time and whenever repository state or workflow context makes the activation status uncertain.
-- Review observations for relevance, evidence, impact, and potential recurrence.
-- Confirm suspected issues where practical.
+The Engineering Manager / Orchestrator is responsible for evaluating and managing observations.
+
+The Engineering Manager must:
+
+- Recognize meaningful observations throughout execution, not only during final review.
+- Capture qualifying observations in the active managed work-item record.
+- Evaluate observations for evidence, relevance, impact, confidence, and potential recurrence.
 - Consolidate duplicate observations and identify recurring patterns.
-- Distinguish project-specific issues from reusable AI-SDT framework improvements.
-- Consider accumulated friction such as unnecessary delegation, excessive handoffs, ambiguous instructions, duplicated work, verification failures, or avoidable rework.
-- Determine whether further investigation, normal project issue tracking, or framework improvement consideration is warranted.
-- Avoid persistent or routine records for trivial, speculative, or unsubstantiated observations.
+- Distinguish project-specific issues from reusable AI-SDT improvement opportunities.
+- Review observations at meaningful workflow checkpoints and during completion assessment.
+- Recommend appropriate follow-up when observations justify further action.
 
-When the opt-in file exists, the Orchestrator is the sole maintainer of that exact existing regular file. It may append qualifying observations or update and consolidate existing entries and statuses while preserving useful history and avoiding unnecessary rewriting or loss of information. Specialists must continue reporting observations through normal handoffs or status reports and must not create, edit, or maintain the log or request an edit from another specialist.
+Specialists should report relevant observations through normal assignment handoffs or status reports. They must not independently modify the authoritative work-item record or create alternative persistent observation records.
 
-Maintaining activated observation logging is a standing Orchestrator responsibility separate from a task-specific implementation file scope. A restricted implementation file list does not prohibit maintenance of the exact opt-in log; this exception authorizes no changes to other files or expansion of implementation scope. An explicit user instruction prohibiting observation-log changes takes precedence.
+The Engineering Manager validates reported observations and maintains the authoritative record.
 
-Retention depends on the nature of the observation:
+### 13.2 Distinguishing Observations, Findings, and Decisions
 
-- **Project-specific issues:** Record them through the consuming project's normal issue, decision, or documentation processes when appropriate.
-- **Reusable framework observations:** A qualifying reusable framework observation identifies a confirmed or evidence-supported AI-SDT instruction, role, workflow, tool, permission, security, QA, review, coordination, or retention problem that may affect correctness, quality, maintainability, or future assignments. It must be relevant beyond the single project instance and must not be trivial, speculative, duplicated, or merely a description of routine activity. Project-only defects and ordinary project decisions are not reusable framework observations.
-- **Retention destination:** Follow this single canonical rule. When persistent logging is enabled, retain a qualifying reusable framework observation in `.github/agent-observations.md` if it adds useful retained context; otherwise keep it in the relevant assignment handoff or completion process. The log does not replace ordinary project issue tracking, milestone records, or project documentation.
-- **Routine observations:** Keep them in the relevant assignment handoff or completion process when no additional record is warranted.
+These are separate record types and must not be used interchangeably.
 
-For log entries, use this concise format:
+- **Findings:** Defects, omissions, contradictions, or other problems affecting the current assignment or its acceptance criteria. Record them in the findings register and address them through the applicable correction and reassessment process.
+- **Observations:** Evidence-based learnings about how work was performed or how the project, development process, agents, instructions, tools, or verification could be improved. They do not automatically require changes to the current implementation.
+- **Decisions:** Approved choices concerning requirements, scope, architecture, implementation direction, or other matters requiring an authorized decision. Record them in the appropriate decision or approval record.
 
-- **Date:** ISO 8601 date.
-- **Status:** Open, In review, Deferred, Resolved, or Not applicable.
-- **Observation:** One concise statement.
-- **Evidence and impact:** Relevant source, observed behavior, and effect.
-- **Confidence and context:** Confirmed, suspected, or possible improvement, with a brief workaround or uncertainty if applicable.
-- **Suggested improvement:** Optional actionable recommendation; no implementation is authorized by the entry.
+A finding may reveal a reusable process observation. When that happens, record the finding and its correction separately from the observation and its proposed improvement. Resolving the finding does not automatically resolve the observation.
 
-Persistent log entries must never contain passwords, access tokens, API keys, private keys, connection strings, secrets, personal or customer information, or sensitive evidence. Security handling follows `.github/instructions/security.instructions.md`: summarize or redact evidence and escalate credential exposure or serious risk rather than reproducing it.
+### 13.3 Capturing and Evaluating Observations
 
-The Orchestrator may recommend changes to the AI-SDT framework, but reusable framework policy and baseline changes require user review and approval.
+For managed assignments, the Engineering Manager uses Section 19 of the active work-item document as the authoritative observation record.
 
-The existence of `.github/agent-observations.md` authorizes only maintenance of that exact existing regular file. It does not authorize creating the file or its parent directory, or creating another persistent log or alternative mechanism for persistently recording reusable AI-SDT observations. It also does not authorize modifying shared instructions or standards, implementing logged suggestions, changing requirements or scope, or bypassing security, least-privilege, approval, or consequential-action requirements. Ordinary project issue tracking, milestones, decisions, documentation, blocker tracking, and defect reporting remain authorized separately and are not restricted by the opt-in rule. Continue required blocker, defect, risk, security, QA, and Code Review reporting regardless of logging status.
+Capture a meaningful observation when it becomes apparent and sufficient evidence is available. Do not defer all observation capture until the assignment is complete.
+
+Examples include:
+
+- Unnecessary delegation, handoffs, or repeated coordination.
+- Incomplete assignment instructions or missing handoff information.
+- Repeated file reads, searches, or verification steps that add no meaningful assurance.
+- Failed commands, missing tooling, or unsupported environment assumptions.
+- Verification results that are incomplete, ambiguous, or incorrectly reported.
+- Repeated implementation mistakes or avoidable correction work.
+- Gaps in agent responsibilities, instructions, permissions, or escalation behavior.
+- Documentation or workflow practices that create unnecessary ambiguity or maintenance.
+
+Record observations only when they have meaningful potential value. Do not record routine activity, trivial inefficiencies, unsupported speculation, or every individual command failure.
+
+The Engineering Manager should review observations at appropriate checkpoints, including handoff consolidation, quality-gate consolidation, and final completion assessment. Reviews must be proportionate to the assignment and must not become repetitive administrative overhead.
+
+Evaluate each observation for:
+
+- Supporting evidence, its reliability, and any remaining uncertainty.
+- Actual or potential impact on correctness, quality, security, reliability, maintainability, or efficiency.
+- Confidence in the observation and whether further investigation is needed.
+- Whether the issue is specific to the current project or may recur elsewhere.
+- Whether a similar observation already exists.
+- Whether the proposed improvement addresses the underlying cause and is proportionate to the problem.
+
+### 13.4 Observation Records and Dispositions
+
+Use the observation table in the managed work-item template. Each entry must be concise but sufficiently clear to support later review.
+
+Record the observation, its source and evidence, impact, confidence, suggested improvement, and current disposition. Include a date or workflow stage and a follow-up reference when appropriate.
+
+Use these dispositions:
+
+- **Pending:** Recorded but not yet evaluated.
+- **Under review:** Being investigated or assessed.
+- **Accepted for follow-up:** Considered a valid improvement opportunity, with follow-up warranted.
+- **Deferred:** Valid or potentially useful, but intentionally postponed.
+- **Not actionable:** Reviewed and determined not to warrant further action.
+- **Implemented / verified:** The improvement was implemented and its result was verified.
+
+Acceptance is not implementation authorization. Do not mark an observation implemented or verified merely because a recommendation was accepted or a related change was proposed.
+
+When an observation is addressed through another work item, project issue, or approved framework change, retain the original observation and add the relevant follow-up reference, outcome, and verification evidence when applicable. Do not silently delete useful observation history.
+
+### 13.5 Adaptive Assignments
+
+Adaptive assignments do not require a persistent work-item or a separate observation record.
+
+The Engineering Manager may include meaningful observations in the relevant assignment handoff or completion report. Do not create a persistent file, log, or additional workflow artifact solely to retain observations from an adaptive assignment.
+
+If an adaptive assignment reveals a potentially important recurring issue, the Engineering Manager may recommend addressing it through an appropriate project issue or managed work item.
+
+### 13.6 Project and Framework Improvement
+
+The Engineering Manager distinguishes project-specific observations from reusable AI-SDT framework observations.
+
+- **Project-specific observations** concern the consuming project's requirements, implementation, documentation, tools, or working practices. Where follow-up is warranted, use the project's established issue, decision, documentation, or managed work-item processes.
+- **Reusable framework observations** identify evidence-supported problems or improvement opportunities in AI-SDT instructions, roles, workflows, tools, permissions, security, quality assurance, review, coordination, or retention. They must have potential relevance beyond the single project instance and must not be trivial, speculative, duplicated, or merely descriptions of routine activity.
+
+The Engineering Manager may consolidate recurring observations and recommend targeted improvements to the appropriate instructions, templates, agent definitions, or workflow policies.
+
+The original observations remain in their source work-item records. The Engineering Manager may reference those records when presenting an improvement proposal; a separate global observation log is not required.
+
+Framework changes require user review and approval through the applicable workflow. Recording, accepting, or recommending an observation does not authorize changes to shared framework instructions, templates, agent definitions, or baseline policy.
+
+### 13.7 Retention, Security, and Authority
+
+The managed work-item document is the authoritative record for observations arising from that assignment.
+
+Retain observations when the work-item is completed, canceled, or abandoned. Preserve supporting evidence, follow-up references, and relevant outcomes. Update an observation's disposition rather than silently removing useful historical information.
+
+Do not create a separate global observation log, repository-level observation file, database, or alternative persistent observation mechanism under this section. Existing project issue tracking, decisions, milestones, blocker records, risks, and ordinary project documentation remain governed by their established processes.
+
+Observation records must never contain passwords, access tokens, API keys, private keys, connection strings, secrets, personal information, customer information, or unredacted sensitive evidence. Security handling follows `.github/instructions/security.instructions.md`. Summarize or redact evidence and escalate credential exposure or serious risk through the required security and blocker-reporting processes.
+
+Observations do not authorize implementation, scope changes, or consequential actions. The Engineering Manager and specialists must continue to follow the established requirements for approval, implementation authorization, least privilege, QA, Independent Code Review, PR Readiness, escalation, and explicit authorization of Git or external actions.
+
+### 13.8 Authority and Scope Boundaries
+
+Recording or accepting an observation does not authorize implementation of its suggested improvement.
+
+Observation management does not authorize the Engineering Manager or any specialist to:
+
+- Change approved requirements, acceptance criteria, architecture, dependencies, or material scope.
+- Expand an approved implementation file scope unless an applicable explicit authorization permits it.
+- Modify shared framework policy or standards without user approval.
+- Bypass required QA, Independent Code Review, PR Readiness, approval, or escalation gates.
+- Stage, commit, push, create or update a pull request, merge, deploy, publish, or perform another consequential external action without explicit user authorization.
+
+If an observation identifies an immediate risk that could cause harm, exceed authority, conceal a serious issue, or compromise security or data integrity, address or escalate that risk through the applicable workflow rather than treating it as routine improvement feedback.
 
 ---
 
