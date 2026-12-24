@@ -713,6 +713,12 @@ Before starting a milestone:
 5. Define acceptance criteria and appropriate automated tests for each step.
 6. Identify migration, data-integrity, accessibility, and security implications before implementation.
 
+Managed PR-sized work must use a work-item record in `../work-items/`. Each work-item record combines the approved plan and live execution record for one intended PR. The Engineering Manager owns and maintains that record; specialists provide structured handoffs rather than independently changing its authoritative lifecycle status.
+
+A milestone may be implemented through multiple PR-sized work items. Those work items organize implementation and review but do not independently redefine milestone scope, requirements, or completion criteria.
+
+Milestone documents remain authoritative for milestone scope and completion. Work-item records do not replace the roadmap or milestone documents and must not be treated as milestone plans.
+
 A milestone is complete only when its completion criteria are satisfied, automated checks pass, and the resulting implementation has been reviewed.
 
 A milestone may be divided into smaller implementation phases or pull requests when that improves reviewability and reduces risk. Such subdivision does not change the milestone's approved scope or completion criteria.
@@ -734,6 +740,14 @@ Do not silently expand a milestone to include unrelated enhancements.
 ## 12. Current implementation status
 
 The repository's implementation state must be verified before beginning Milestone 1.
+
+### Active work items
+
+Active managed work items are listed here so the roadmap can support multiple parallel PR-sized efforts. The linked work-item record is the authoritative source for each work item's detailed plan and execution status. The Engineering Manager maintains the roadmap entries as work-item status changes.
+
+| Work-item ID | Title | Intended PR purpose | Status | Record |
+|---|---|---|---|---|
+| `standalone-work-item-001` | Implement AI-SDT Increment 1 - Managed Workflow and Work-Item Foundation | Establish managed workflow policy, work-item records, and roadmap/index integration | In progress | [`standalone-work-item-001.md`](../work-items/standalone-work-item-001.md) |
 
 The last previously reviewed repository baseline indicated that the project had a Next.js application scaffold configured for static export, but did not yet contain the Dexie database layer or the grocery application features described in this roadmap. Earlier test-foundation work had been reported, but a later repository review did not confirm that the associated dependencies and scripts remained present.
 
