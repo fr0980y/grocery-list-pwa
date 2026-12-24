@@ -138,15 +138,15 @@ Approval of this plan is separate from implementation authorization and conseque
 
 | Field | Value |
 |---|---|
-| Current status | In progress |
-| Lifecycle stage | Targeted reassessment complete; Cycle 1 remains open pending final gate reconciliation |
+| Current status | Closed |
+| Lifecycle stage | Closed with accepted exception for the unavailable PR Readiness process |
 | Next permitted action | No Git, PR, merge, deployment, publication, or PR Readiness action |
 | Current approved plan revision | Revision 1 |
 | Current submitted revision | Local documentation correction revision |
-| Completed correction cycles | 0 |
-| Blocking issue | PR-READINESS-001 - process limitation |
-| Current correction cycle | `Cycle 1 - in progress` |
-| Final disposition | Not applicable |
+| Completed correction cycles | 1 |
+| Blocking issue | None for correction; PR-READINESS-001 is closed through the accepted exception |
+| Current correction cycle | `Cycle 1 - completed` |
+| Final disposition | `Closed with accepted exception` |
 
 ### Formal correction assignment - Cycle 1
 
@@ -160,17 +160,17 @@ Approval of this plan is separate from implementation authorization and conseque
 | Assignment owner | Engineering Manager / Orchestrator |
 | Authorization | `User` — approval evidence: the explicit Product Owner request “Execute Increment 1 — Formal Cycle 1 Correction Assignment” in the current conversation, authorizing implementation of the four originally assigned findings |
 | Authorized file scope | `.github/instructions/workflow.instructions.md`; `.github/templates/work-item.template.md`; `docs/README.md`; `docs/product/roadmap.md`; `docs/work-items/standalone-work-item-001.md` |
-| Current state | In progress |
+| Current state | Completed; Cycle 1 reassessments and accepted-exception closure are complete |
 
 Completion criteria:
 
-- [ ] All eight findings have documented dispositions supported by corrected content.
-- [ ] The work-item record accurately identifies the assignment and progress.
-- [ ] QA reassesses the corrected revision.
-- [ ] Independent Code Review independently reassesses the same corrected revision.
-- [ ] Both reassessments return determinate outcomes.
+- [x] All eight findings have documented dispositions supported by corrected content.
+- [x] The work-item record accurately identifies the assignment and progress.
+- [x] QA reassesses the corrected revision.
+- [x] Independent Code Review independently reassesses the same corrected revision.
+- [x] Both reassessments return determinate outcomes.
 
-This is the formal correction assignment that opens Cycle 1. Documentation corrections remain in progress, and Cycle 1 is not complete until both reassessments are determinate.
+This is the formal correction assignment that opened Cycle 1. Documentation corrections, targeted scope reassessment, and independent gate reassessments are complete for this work item; Cycle 1 is Completed.
 
 The additional findings were identified during reassessment of the same submitted revision. They are included in the existing Cycle 1 correction effort and do not open or reset another cycle.
 
@@ -189,7 +189,7 @@ Those increments are planned future work and are not implemented or verified by 
 - The `.github/templates/` and `docs/work-items/` directories were absent before creation.
 - Complete contents of all five authorized files were inspected.
 - The initial workflow, documentation index, roadmap, template, and work-item implementation was reviewed and the Increment 1 review findings were corrected locally.
-- The approved `Closed with accepted exception` disposition was incorporated into policy and template; no exception has been approved for this work item.
+- The approved `Closed with accepted exception` disposition was incorporated into policy and template. The Product Owner has now approved a one-time exception for this work item because PR Readiness remains unavailable.
 - Markdown escape and UTF-8 encoding searches found no unintended Markdown escapes or encoding corruption in the five authorized files.
 - Local diff, whitespace, changed-path, link, and contradiction reviews were performed.
 
@@ -199,13 +199,13 @@ Those increments are planned future work and are not implemented or verified by 
 
 | Assignment ID | Sender | Recipient | Assigned task | Status | Issued date | Expected output |
 |---|---|---|---|---|---|---|
-| C1-A1 | Engineering Manager / Orchestrator | Engineering Manager / Orchestrator | Correct and preflight findings INC1-QA-F-001, INC1-QA-F-002, INC1-CR-001, and INC1-CR-002 within Cycle 1 | In progress | `[Not separately dated in the work-item]` | Corrected revision with traceable Cycle 1 assignment and verification evidence |
+| C1-A1 | Engineering Manager / Orchestrator | Engineering Manager / Orchestrator | Correct and preflight findings INC1-QA-F-001, INC1-QA-F-002, INC1-CR-001, and INC1-CR-002 within Cycle 1 | Completed | `[Not separately dated in the work-item]` | Corrected revision with traceable Cycle 1 assignment and verification evidence |
 
 #### Managed handoffs
 
 | Work-item ID | Sending agent | Assigned task and recipient | Outcome | Files and artifacts | Changes made | Verification performed and results | Findings | Decisions needed | Suggested next action |
 |---|---|---|---|---|---|---|---|---|---|
-| `standalone-work-item-001` | Engineering Manager / Orchestrator | To Engineering Manager / local implementation: implement and locally verify the five authorized documentation targets | Completed | Five scoped documentation files | Existing Increment 1 implementation and later in-scope corrections | Git status/diff and direct complete-file inspection; no formal specialist handoff was evidenced | Historical and reassessment findings were preserved | No routine implementation decision was needed | Continue under the open Cycle 1 |
+| `standalone-work-item-001` | Engineering Manager / Orchestrator | To Engineering Manager / local implementation: implement and locally verify the five authorized documentation targets | Completed | Five scoped documentation files | Existing Increment 1 implementation and later in-scope corrections | Git status/diff and direct complete-file inspection; no formal specialist handoff was evidenced | Historical and reassessment findings were preserved | No routine implementation decision was needed | Cycle 1 complete; no further correction or PR Readiness action in this work item |
 | `standalone-work-item-001` | Engineering Manager / Orchestrator | To QA Engineer: independently assess the completed documentation against applicable requirements | Historical Blocked | Five scoped files | [Not applicable] | Initial QA assessment used actual repository and file evidence; exact historical result is preserved here | Missing work-item record and broken roadmap link | Restore the work-item record and roadmap link | Reassess after correction |
 | `standalone-work-item-001` | Engineering Manager / Orchestrator | To Independent Code Reviewer: independently review the documentation implementation | Historical Blocked | Five scoped files | [Not applicable] | Initial ICR assessment used actual repository and file evidence; exact historical result is preserved here | Missing work-item record, malformed template metadata, and broken roadmap link | Correct the identified findings | Reassess after correction |
 | `standalone-work-item-001` | Engineering Manager / Orchestrator | To QA Engineer: reassess the initial five-file revision | Completed | Five scoped files | [No implementation changes by the reviewer] | Fresh QA reassessment; outcome Requires revision | INC1-QA-F-001 and INC1-QA-F-002 | Implement the four Cycle 1 findings | Complete Cycle 1 correction and reassessment |
@@ -240,9 +240,9 @@ Historical details not established in the work-item are marked `[Not recorded]` 
 
 | Gate | Status | Outcome | Findings | Evidence | Reassessment needed |
 |---|---|---|---|---|---|
-| QA | Passed with observations | Passed with observations | All previous historical QA findings and targeted INC1-SCOPE-001 reassessment | Targeted QA passed after the title mismatch was classified as non-blocking; no correction cycle is opened | No |
+| QA | Passed with observations | Passed with observations | All previous historical QA findings and targeted INC1-SCOPE-001 reassessment | Targeted QA passed after the title mismatch was classified as non-blocking; no new correction cycle was opened | No |
 | Independent Code Review | Passed with observations | Passed with observations | All previous historical ICR findings and targeted INC1-SCOPE-001 reassessment | Targeted ICR passed; scope and baseline evidence are consistent | No |
-| PR Readiness | Blocked | [Not performed] | PR Readiness process limitation: required reviewer role is not implemented | Not a deliverable defect; no review can be performed in this increment | Not applicable |
+| PR Readiness | Blocked | [Not performed] | Required reviewer role is not implemented; a one-time accepted exception closes this work item | The gate outcome remains unchanged and Blocked; not PR Ready | Not applicable |
 
 PR Readiness finding dispositions:
 
@@ -266,24 +266,24 @@ PR Readiness finding dispositions:
 | INC1-F-001 | QA and Independent Code Review | High / Blocker | Resolved | Create the first work-item record and reconcile it with live execution | This record exists and is linked from the roadmap |
 | INC1-F-002 | Independent Code Review | Medium | Resolved | Correct malformed `Created` metadata syntax in the template | Template metadata uses valid closing backticks |
 | INC1-F-003 | QA and Independent Code Review | Medium | Resolved | Restore the work-item record linked from the roadmap | The record exists at `docs/work-items/standalone-work-item-001.md` and the roadmap link resolves |
-| INC1-F-004 | Independent Code Review | Medium | Resolved | Add `Closed with accepted exception` to the template's live final-disposition metadata | Historical correction evidence is retained; the latest Cycle 1 reassessment remains pending |
-| INC1-F-005 | Independent Code Review | Medium | Resolved | Add current submitted revision, completed correction cycles, and blocking issue fields to the work-item live state | Historical correction evidence is retained; the latest Cycle 1 reassessment remains pending |
-| INC1-F-006 | Independent Code Review | Low | Resolved | Clarify that local correction and formal gate reassessment are separate states | Historical correction evidence is retained; the latest Cycle 1 reassessment remains pending |
-| INC1-QA-F-001 | QA | Medium | Correction implemented; reassessment pending | Add Template revision metadata and set it to Revision 1 | Template and work-item metadata use Revision 1; fresh QA reassessment pending |
-| INC1-QA-F-002 | QA | Medium | Correction implemented; reassessment pending | Record formal Cycle 1 correction assignment and tie it to the four findings | Formal assignment `C1-A1` records Product Owner authorization and Cycle 1 in progress; fresh QA reassessment pending |
-| INC1-CR-001 | Independent Code Review | Medium | Correction implemented; reassessment pending | Remove `Failed` as gate/exception terminology and document it only as descriptive prose where applicable | Workflow and template exception terminology use permitted gate outcomes only; fresh Independent Code Review reassessment pending |
-| INC1-CR-002 | Independent Code Review | Medium | Correction implemented; reassessment pending | Record formal Cycle 1 correction assignment and tie it to the four findings | Formal assignment `C1-A1` records Product Owner authorization and Cycle 1 in progress; fresh Independent Code Review reassessment pending |
-| INC1-QA-F-003 | QA | Medium | Correction implemented; reassessment pending | Remove pipe-bearing table text that could split the work-item Markdown table row | The finding row no longer contains pipe-bearing inline-code text; fresh QA reassessment pending |
-| INC1-CR-R1 | Independent Code Review | Medium | Correction implemented; reassessment pending | Record the approving authority as User and cite the existing conversation authorization | C1-A1 identifies User and references the Product Owner request titled “Execute Increment 1 — Formal Cycle 1 Correction Assignment”; fresh ICR reassessment pending |
-| INC1-CR-R2 | Independent Code Review | Medium | Correction implemented; reassessment pending | Separate the four current formal-assignment findings from cumulative historical findings in the shared correction-cycle history | C1-A1 preserves the original four findings and separately lists the four additional same-revision findings; the cycle table records both groups without changing Cycle 1 |
-| INC1-CR-R3 | Independent Code Review | Medium | Correction implemented; reassessment pending | Replace the incomplete combined handoff table with the managed handoff fields and avoid invented missing details | The handoff history now uses work-item ID, sender, recipient/task, outcome, files, changes, verification, findings, decisions, and next action |
+| INC1-F-004 | Independent Code Review | Medium | Resolved | Add `Closed with accepted exception` to the template's live final-disposition metadata | Historical correction evidence is retained; QA and ICR reassessment outcomes are passed with observations |
+| INC1-F-005 | Independent Code Review | Medium | Resolved | Add current submitted revision, completed correction cycles, and blocking issue fields to the work-item live state | Historical correction evidence is retained; Cycle 1 is completed and PR Readiness remains unavailable |
+| INC1-F-006 | Independent Code Review | Low | Resolved | Clarify that local correction and formal gate reassessment are separate states | Historical correction evidence is retained; QA and ICR reassessments are complete for this work item |
+| INC1-QA-F-001 | QA | Medium | Resolved | Add Template revision metadata and set it to Revision 1 | Template and work-item metadata use Revision 1; targeted reassessment passed |
+| INC1-QA-F-002 | QA | Medium | Resolved | Record formal Cycle 1 correction assignment and tie it to the four findings | Formal assignment `C1-A1` records Product Owner authorization and completed Cycle 1 |
+| INC1-CR-001 | Independent Code Review | Medium | Resolved | Remove `Failed` as gate/exception terminology and document it only as descriptive prose where applicable | Workflow and template exception terminology use permitted gate outcomes only; targeted reassessment passed |
+| INC1-CR-002 | Independent Code Review | Medium | Resolved | Record formal Cycle 1 correction assignment and tie it to the four findings | Formal assignment `C1-A1` records Product Owner authorization and completed Cycle 1 |
+| INC1-QA-F-003 | QA | Medium | Resolved | Remove pipe-bearing table text that could split the work-item Markdown table row | The finding row no longer contains pipe-bearing inline-code text; targeted QA passed |
+| INC1-CR-R1 | Independent Code Review | Medium | Resolved | Record the approving authority as User and cite the existing conversation authorization | C1-A1 identifies User and references the Product Owner request titled “Execute Increment 1 — Formal Cycle 1 Correction Assignment”; targeted ICR passed |
+| INC1-CR-R2 | Independent Code Review | Medium | Resolved | Separate the four current formal-assignment findings from cumulative historical findings in the shared correction-cycle history | C1-A1 preserves the original four findings and separately lists the four additional same-revision findings; the cycle table records both groups and Cycle 1 completion |
+| INC1-CR-R3 | Independent Code Review | Medium | Resolved | Replace the incomplete combined handoff table with the managed handoff fields and avoid invented missing details | The handoff history now uses work-item ID, sender, recipient/task, outcome, files, changes, verification, findings, decisions, and next action; targeted ICR passed |
 | INC1-SCOPE-001 | QA and Independent Code Review | Medium | Resolved by targeted reassessment | PR #28 scope and baseline evidence have been verified | The Engineering Manager agent file was already modified before Increment 1 and is absent from the PR diff. It is not part of Increment 1 scope and its presence does not establish an Increment 1 scope violation. Targeted QA passed with the title-punctuation observation. |
 
 ### Shared correction-cycle history
 
 | Cycle | Opened by and submission | Findings included | Correction outcome | Reassessments | Determinate completion | Status |
 |---|---|---|---|---|---|---|
-| 1 | Cycle 1 documentation correction revision | INC1-QA-F-001, INC1-QA-F-002, INC1-CR-001, INC1-CR-002 | Corrections implemented; reassessment also includes INC1-QA-F-003, INC1-CR-R1, INC1-CR-R2, INC1-CR-R3, and INC1-SCOPE-001 | Targeted scope and ICR reassessments passed; targeted QA passed with a non-blocking title-punctuation observation; PR Readiness process limitation remains | Not completed | In progress |
+| 1 | Cycle 1 documentation correction revision | INC1-QA-F-001, INC1-QA-F-002, INC1-CR-001, INC1-CR-002 | Corrections implemented; reassessment also included INC1-QA-F-003, INC1-CR-R1, INC1-CR-R2, INC1-CR-R3, and INC1-SCOPE-001 | Targeted scope and ICR reassessments passed; targeted QA passed with a non-blocking title-punctuation observation; PR Readiness process limitation was accepted for this work item | Completed | Completed |
 
 ### Blockers, decisions, scope deviations, and risks
 
@@ -291,7 +291,22 @@ PR Readiness finding dispositions:
 |---|---|---|---|---|---|
 | Process limitation | PR-READINESS-001 | The PR Readiness Reviewer agent is not implemented in this increment. | The formal PR Readiness gate cannot be performed. | Engineering Manager / future increment owner | Record this as unavailable, not as a deliverable defect or a separate correction cycle. |
 | Resolved by targeted reassessment | INC1-SCOPE-001 | The actual working tree includes a modified `.github/agents/engineering-manager.agent.md` that pre-dated Increment 1. | PR #28 contains exactly the five authorized paths; the file is absent from the PR diff. | QA / Independent Code Review / Engineering Manager | Preserve the file as out of scope. The title punctuation observation is non-blocking. |
-| Risk | LOCAL-VERIFY-001 | Final verification must establish that only authorized paths changed. | Unauthorized changes could invalidate the work-item scope. | Engineering Manager | Inspect complete diff and status before reporting completion. |
+| Resolved | LOCAL-VERIFY-001 | Final verification must establish that only authorized paths changed. | PR #28 contains exactly the five authorized paths; pre-existing out-of-scope working-tree changes remain separate. | Engineering Manager | Verification evidence is complete for the PR scope. |
+
+### Accepted-exception record
+
+| Field | Value |
+|---|---|
+| Exception | One-time exception for Increment 1: close this work item despite PR Readiness remaining Blocked / Not performed because the required reviewer role is not implemented |
+| Rationale | QA and Independent Code Review passed with observations; PR #28 contains exactly the five authorized paths; targeted scope and baseline reassessment passed; no deliverable defect or unresolved correction finding remains |
+| Accepted risk and consequences | PR Readiness remains unavailable and unchanged; this work item is not PR Ready and is not normally Complete; future managed work must still satisfy the mandatory PR Readiness gate |
+| Unresolved findings | None attributable to this work item; PR-READINESS-001 remains a process limitation, not a deliverable finding |
+| Required follow-up | Implement and execute the PR Readiness Reviewer process in a subsequent increment |
+| User approval authority | User |
+| Approval evidence | Product Owner decision in the current conversation: close Increment 1 with an accepted exception for the unavailable PR Readiness Reviewer |
+| Gate outcomes unchanged | QA: Passed with observations; Independent Code Review: Passed with observations; PR Readiness: Blocked / Not performed |
+| PR-readiness effect | Not PR Ready |
+| Git-operation effect | No merge or other consequential authorization |
 
 ### Observations
 
@@ -312,18 +327,18 @@ PR Readiness finding dispositions:
 | Item | Value |
 |---|---|
 | Proposed PR title | Implement AI-SDT Increment 1 — Managed Workflow and Work-Item Foundation |
-| PR description or summary | [Pending complete verification] |
-| Verification evidence | [Pending complete verification] |
-| Known limitations | PR Readiness Reviewer and later orchestration refinements are future increments. |
-| PR Readiness report | [Not available; gate blocked in this increment] |
-| Final review | Pending user review; ChatGPT may assist but is not an approver or gate |
+| PR description or summary | Proposed update: remove stale pending-targeted-reassessment wording and state that targeted QA and ICR passed with observations, scope is limited to five authorized files, PR Readiness remains unavailable, and a one-time accepted exception closes this work item |
+| Verification evidence | PR #28 contains exactly five authorized paths; targeted QA and ICR passed; PR Readiness remains Blocked / Not performed |
+| Known limitations | PR Readiness Reviewer is not implemented in this increment; this exception does not weaken future managed-work requirements |
+| PR Readiness report | Not available; gate remains Blocked / Not performed; one-time accepted exception documented |
+| Final review | Closed with accepted exception; no merge authorization |
 
 ### Final disposition
 
 | Field | Value |
 |---|---|
-| Final disposition | Not applicable |
+| Final disposition | `Closed with accepted exception` |
 | PR URL | Not applicable |
 | Commit references | Not applicable |
-| Closure or cancellation reason | [To be determined] |
-| Date | [To be determined] |
+| Closure or cancellation reason | PR Readiness Reviewer unavailable; Product Owner approved one-time accepted exception for Increment 1 |
+| Date | 2026-12-24 |
