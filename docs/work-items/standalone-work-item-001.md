@@ -139,12 +139,12 @@ Approval of this plan is separate from implementation authorization and conseque
 | Field | Value |
 |---|---|
 | Current status | In progress |
-| Lifecycle stage | Fresh QA and Independent Code Review reassessment results are recorded; scope correction requires a separate formal Cycle 1 correction assignment |
-| Next permitted action | Consolidate the scope finding and coordinate the Cycle 1 reassessment revision; no Git, PR, merge, deployment, publication, or PR Readiness action |
+| Lifecycle stage | Targeted reassessment complete; Cycle 1 remains open pending final gate reconciliation |
+| Next permitted action | No Git, PR, merge, deployment, publication, or PR Readiness action |
 | Current approved plan revision | Revision 1 |
 | Current submitted revision | Local documentation correction revision |
 | Completed correction cycles | 0 |
-| Blocking issue | INC1-SCOPE-001 and PR-READINESS-001 |
+| Blocking issue | PR-READINESS-001 - process limitation |
 | Current correction cycle | `Cycle 1 - in progress` |
 | Final disposition | Not applicable |
 
@@ -240,15 +240,24 @@ Historical details not established in the work-item are marked `[Not recorded]` 
 
 | Gate | Status | Outcome | Findings | Evidence | Reassessment needed |
 |---|---|---|---|---|---|
-| QA | Requires revision | Requires revision | INC1-QA-F-001, INC1-QA-F-002, INC1-QA-F-003, and INC1-SCOPE-001 | Fresh reassessment preserved the eight prior findings and found one scope-integrity defect; reassessment remains pending | Yes |
-| Independent Code Review | Requires revision | Requires revision | INC1-CR-001, INC1-CR-002, INC1-CR-R1, INC1-CR-R2, INC1-CR-R3, and INC1-SCOPE-001 | Fresh reassessment preserved the prior findings and found one scope-integrity defect; reassessment remains pending | Yes |
-| PR Readiness | Blocked | [Not performed] | PR Readiness Reviewer is not created in this increment | None | Reassess only in a future managed increment that implements the gate |
+| QA | Passed with observations | Passed with observations | All previous historical QA findings and targeted INC1-SCOPE-001 reassessment | Targeted QA passed after the title mismatch was classified as non-blocking; no correction cycle is opened | No |
+| Independent Code Review | Passed with observations | Passed with observations | All previous historical ICR findings and targeted INC1-SCOPE-001 reassessment | Targeted ICR passed; scope and baseline evidence are consistent | No |
+| PR Readiness | Blocked | [Not performed] | PR Readiness process limitation: required reviewer role is not implemented | Not a deliverable defect; no review can be performed in this increment | Not applicable |
 
 PR Readiness finding dispositions:
 
 | Finding | Class | Disposition | Decision owner | Rationale and impact |
 |---|---|---|---|---|
 | [None recorded] | [Not applicable] | [No finding] | [None] | [No PR Readiness assessment has occurred] |
+
+### Targeted reassessment of INC1-SCOPE-001
+
+| Reassessment | Outcome | Evidence | Remaining correction |
+|---|---|---|---|
+| Finding scope | PASS | PR #28 changed exactly the five authorized files. `.github/agents/engineering-manager.agent.md` is pre-existing and absent from the PR diff. | None for scope |
+| Targeted QA | PASS with non-blocking observation | Work-item title uses a hyphen; submitted PR #28 title uses an em dash. Scope itself is accurate and all existing acceptance criteria remain satisfied. | None; title punctuation may be synchronized later, but is not treated as a defect or correction cycle |
+| Targeted Independent Code Review | PASS | The PR changed-file set, baseline distinction, and work-item scope evidence are accurate and consistent. | None |
+| PR Readiness | Blocked | PR Readiness Reviewer remains unavailable; no readiness assessment was performed. | Future PR Readiness implementation or reassessment |
 
 ### Findings and dispositions
 
@@ -268,20 +277,20 @@ PR Readiness finding dispositions:
 | INC1-CR-R1 | Independent Code Review | Medium | Correction implemented; reassessment pending | Record the approving authority as User and cite the existing conversation authorization | C1-A1 identifies User and references the Product Owner request titled “Execute Increment 1 — Formal Cycle 1 Correction Assignment”; fresh ICR reassessment pending |
 | INC1-CR-R2 | Independent Code Review | Medium | Correction implemented; reassessment pending | Separate the four current formal-assignment findings from cumulative historical findings in the shared correction-cycle history | C1-A1 preserves the original four findings and separately lists the four additional same-revision findings; the cycle table records both groups without changing Cycle 1 |
 | INC1-CR-R3 | Independent Code Review | Medium | Correction implemented; reassessment pending | Replace the incomplete combined handoff table with the managed handoff fields and avoid invented missing details | The handoff history now uses work-item ID, sender, recipient/task, outcome, files, changes, verification, findings, decisions, and next action |
-| INC1-SCOPE-001 | QA and Independent Code Review | Medium | Pending targeted reassessment | Baseline evidence has been clarified; QA and Independent Code Review reassessment are required before closure | The Engineering Manager agent file was already modified before Increment 1 correction work began and is not part of the Increment 1 change scope. Its presence in the current working tree does not establish that Increment 1 introduced an out-of-scope change. |
+| INC1-SCOPE-001 | QA and Independent Code Review | Medium | Resolved by targeted reassessment | PR #28 scope and baseline evidence have been verified | The Engineering Manager agent file was already modified before Increment 1 and is absent from the PR diff. It is not part of Increment 1 scope and its presence does not establish an Increment 1 scope violation. Targeted QA passed with the title-punctuation observation. |
 
 ### Shared correction-cycle history
 
 | Cycle | Opened by and submission | Findings included | Correction outcome | Reassessments | Determinate completion | Status |
 |---|---|---|---|---|---|---|
-| 1 | Cycle 1 documentation correction revision | INC1-QA-F-001, INC1-QA-F-002, INC1-CR-001, INC1-CR-002 | Corrections implemented; reassessment also includes INC1-QA-F-003, INC1-CR-R1, INC1-CR-R2, INC1-CR-R3, and INC1-SCOPE-001 | Fresh QA and ICR reassessments require scope correction; reassessment remains pending | Not completed | In progress |
+| 1 | Cycle 1 documentation correction revision | INC1-QA-F-001, INC1-QA-F-002, INC1-CR-001, INC1-CR-002 | Corrections implemented; reassessment also includes INC1-QA-F-003, INC1-CR-R1, INC1-CR-R2, INC1-CR-R3, and INC1-SCOPE-001 | Targeted scope and ICR reassessments passed; targeted QA passed with a non-blocking title-punctuation observation; PR Readiness process limitation remains | Not completed | In progress |
 
 ### Blockers, decisions, scope deviations, and risks
 
 | Type | ID | Description | Impact | Owner | Resolution or decision |
 |---|---|---|---|---|---|
-| Blocker | PR-READINESS-001 | The PR Readiness Reviewer agent does not exist in this increment. | Final managed gate cannot be performed. | Engineering Manager / future increment owner | Do not claim readiness; implement this role in a subsequent increment. |
-| Pending targeted reassessment | INC1-SCOPE-001 | The actual working tree includes a modified `.github/agents/engineering-manager.agent.md` that pre-dated Increment 1. | It does not establish an Increment 1 scope violation, but targeted QA and Independent Code Review reassessment are required before closure. | QA / Independent Code Review / Engineering Manager | Preserve the file as out of scope and do not modify or include it without an explicit scope decision. |
+| Process limitation | PR-READINESS-001 | The PR Readiness Reviewer agent is not implemented in this increment. | The formal PR Readiness gate cannot be performed. | Engineering Manager / future increment owner | Record this as unavailable, not as a deliverable defect or a separate correction cycle. |
+| Resolved by targeted reassessment | INC1-SCOPE-001 | The actual working tree includes a modified `.github/agents/engineering-manager.agent.md` that pre-dated Increment 1. | PR #28 contains exactly the five authorized paths; the file is absent from the PR diff. | QA / Independent Code Review / Engineering Manager | Preserve the file as out of scope. The title punctuation observation is non-blocking. |
 | Risk | LOCAL-VERIFY-001 | Final verification must establish that only authorized paths changed. | Unauthorized changes could invalidate the work-item scope. | Engineering Manager | Inspect complete diff and status before reporting completion. |
 
 ### Observations
@@ -290,6 +299,7 @@ PR Readiness finding dispositions:
 |---|---|---|---|---|---|---|---|---|---|
 | INC1-O-001 | 2026-12-24 / Correction review | Workflow and review coordination | The work-item record was missing while the roadmap listed it as active, and the template contained malformed metadata. | Latest prior QA and Independent Code Review assessments; current repository and file checks | Created blocker risk and broken record-link risk | Confirmed | Add final completeness checks for required work-item existence and Markdown metadata before formal gate assignment | Accepted for follow-up | This work-item record and correction diff |
 | INC1-O-002 | 2026-12-24 / Fresh QA reassessment | Work-item metadata | The work-item record used both `Work-item ID` and `Work-item ID canonical value`, creating duplicate identifier metadata. | QA reassessment reported this as a low-severity metadata consistency observation; it identified `Standalone 001` in metadata and `standalone-work-item-001` as the canonical value. | A future reader could interpret duplicate ID fields inconsistently. | Confirmed | Retain `Work-item ID` as the single canonical identifier and remove the redundant canonical-value row. | Implemented / verified | This correction in `docs/work-items/standalone-work-item-001.md` |
+| INC1-O-003 | 2026-12-24 / PR #28 targeted reassessment | PR title metadata | The work-item title uses a hyphen while PR #28 uses an em dash. | Targeted QA and PR metadata evidence; submitted PR title is `Implement AI-SDT Increment 1 — Managed Workflow and Work-Item Foundation`. | None for scope or implementation quality. | Confirmed | Synchronize title punctuation only if work-item title metadata is later maintained; do not modify PR or open a correction cycle. | Non-blocking observation | PR #28 targeted reassessment |
 
 ### Plan revision history
 
