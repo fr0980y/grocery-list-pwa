@@ -9,7 +9,7 @@ assignees: []
 
 ## Proposed Work
 
-Describe the idea or potential work clearly. Keep it focused enough that it can be evaluated later.
+Describe the idea or potential work clearly. Keep it focused enough to evaluate later.
 
 ## Rationale
 
@@ -31,14 +31,38 @@ List known dependencies, risks, constraints, or decisions that may affect this w
 
 Link relevant Issues, pull requests, product decisions, milestone plans, or architecture documentation.
 
-- 
+-
+
+## Evaluation and Disposition
+
+Complete this section when the proposal is evaluated. Leave it pending until a decision is made.
+
+- **Evaluation status:** Pending
+- **Evaluated by:**
+- **Evaluation date:**
+
+Disposition:
+
+- [ ] Retain for future consideration
+- [ ] Promote to active work
+- [ ] Defer pending a dependency, decision, or additional evidence
+- [ ] Decline; no further action planned
+- [ ] Superseded by other work
+
+Rationale:
+
+Related implementation Issue, if promoted:
+
+Additional context or conditions:
 
 ---
 
-## Workflow reminders
+## Workflow Reminders
 
-- This Issue is a record for future evaluation, not an implementation commitment.
-- Keep its Status in **Backlog** unless the Product Owner explicitly authorizes it.
-- Do not move it to **Ready**, begin implementation, or expand an active milestone based solely on the existence of this Issue.
+- This Issue records a proposal for future evaluation. It is not an implementation commitment, approved scope, or authorization.
+- Keep its Status in **Backlog** unless the Product Owner explicitly authorizes the work through an appropriately scoped implementation Issue.
+- Do not move it to **Ready**, begin implementation, or expand an active milestone based solely on the existence of this Issue or a recommendation to pursue it.
+- If promoted, create or identify an implementation Issue with its own purpose, scope, acceptance criteria, dependencies, verification expectations, and explicit Product Owner authorization.
 - Minor observations that do not warrant independent tracking should remain in the originating Issue instead.
 - The `future-consideration` label keeps this work out of the active Work Board while preserving it in the All Work view.
+- Retain the Issue and its disposition as history. Do not silently delete or repurpose it when priorities change.

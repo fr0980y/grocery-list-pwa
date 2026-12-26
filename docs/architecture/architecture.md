@@ -429,7 +429,6 @@ Examples include:
 - Create branch with its empty shopping list and last-used branch update as one atomic operation.
 - Rename store.
 - Delete store.
-- Create branch.
 - Rename branch.
 - Delete branch.
 - Select active shopping branch.

@@ -333,11 +333,11 @@ The standard establishes expectations for useful documentation, not a mechanical
 
 ## 18. Completion Expectations
 
-Before considering an implementation task complete, review changed code for documentation quality.
+Before considering an implementation task complete, review changed code for documentation quality in proportion to the scope of the changes.
 
 Confirm, as applicable, that:
 
-- New source files have appropriate headers.
+- New source files have appropriate headers when their purpose or responsibility would benefit from one.
 - New functions and methods have suitable documentation where their purpose, behavior, or contracts are not self-evident.
 - Changed public contracts and behaviors are accurately documented.
 - Important domain rules, assumptions, and non-obvious logic are explained.

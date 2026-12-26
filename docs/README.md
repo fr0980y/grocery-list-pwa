@@ -4,33 +4,30 @@
 
 This directory contains the authoritative product, design, and technical documentation for the Grocery List PWA.
 
-The documentation establishes approved product behavior, requirements, user experience, data structures, and application architecture. It provides the reference baseline for implementation, testing, maintenance, and future product decisions.
+The documentation establishes approved product behavior, requirements, user experience, data structures, application architecture, and milestone objectives. It provides the reference baseline for implementation, testing, maintenance, and future product decisions.
 
 Documentation must remain consistent with current approved decisions. When a decision changes, all affected documents must be reviewed and updated.
 
 This documentation is part of the project's source of truth. It does not, by itself, authorize implementation or other consequential actions.
 
+GitHub Issues and the associated GitHub Project are used separately to coordinate and track operational work. They do not replace the authoritative product and technical documentation maintained here.
+
 ## 2. Documentation Structure
 
-The documentation is organized into seven areas:
+The documentation is organized into four areas:
 
 | Directory | Purpose |
 |---|---|
 | `product/` | Product requirements, scope, roadmap, and approved product decisions. |
 | `design/` | User experience, interaction behavior, and interface design. |
 | `architecture/` | Application architecture, data model, and technical decisions. |
-| `milestones/` | Authoritative milestone objectives, scope, requirements, phases, implementation steps, and completion criteria. |
-| `work-items/` | Retained plans and live execution records for PR-sized managed assignments. |
-| `operations/` | Deployment, release, maintenance, and operational procedures. |
-| `quality/` | Test strategy, test plans, QA records, and release-quality assessments. |
+| `milestones/` | Authoritative milestone objectives, scope, requirements, and completion criteria. |
 
-Not every directory needs documents immediately. Create documentation when the corresponding development activity requires it rather than creating placeholder documents prematurely.
-
-In particular, the `work-items/` directory may remain empty until a managed assignment requires a work-item record.
+Create additional documentation or directories when an actual project need arises. Do not maintain empty directories or placeholder documents solely for possible future use.
 
 ## 3. Current Authoritative Documents
 
-The following documents currently establish the primary product, design, and architecture baseline.
+The following documents establish the primary product, design, and architecture baseline.
 
 ### Product
 
@@ -40,7 +37,9 @@ Defines the approved functional and nonfunctional requirements of the applicatio
 
 **`product/roadmap.md`**
 
-Defines planned implementation milestones, their scope, dependencies, priorities, and completion criteria. It also provides the project-level view of implementation progress and active managed work items.
+Defines planned implementation milestones, their objectives, scope, sequencing, dependencies, and priorities.
+
+The roadmap provides a high-level view of planned project progression. GitHub Issues and the GitHub Project provide current operational work status and execution tracking.
 
 The roadmap establishes sequencing and priorities, not authorization to begin implementation.
 
@@ -72,6 +71,14 @@ Records technical and architectural decisions using Technical Decision Records (
 
 It preserves the rationale behind technology choices and distinguishes accepted decisions from deferred implementation questions.
 
+### Milestones
+
+**`milestones/`**
+
+Contains milestone documents defining the approved objectives, scope, requirements, and completion criteria for individual milestones.
+
+These documents provide the high-level baseline for milestone planning and completion. They do not replace GitHub Issues as the operational records for individual assignments.
+
 ## 4. Document Authority
 
 Each document has a defined area of authority based on its subject. Authority is not determined by a document's position in this index or by which document was updated most recently.
@@ -84,32 +91,37 @@ The primary areas of authority are:
 - **Data Model:** The logical structure and relationships of persistent application data.
 - **Architecture:** The overall technical structure, technology constraints, and system boundaries.
 - **Technical Decisions:** The rationale and status of specific engineering choices.
-- **Roadmap:** Implementation sequencing, priorities, dependencies, and overall project progress.
-- **Milestones:** Milestone objectives, scope, requirements, phases, implementation steps, and milestone completion.
-- **Managed Work Items:** The approved PR-sized plan and live execution record for an individual managed assignment.
+- **Roadmap:** Planned implementation sequencing, priorities, dependencies, and high-level project direction.
+- **Milestones:** Approved milestone objectives, scope, requirements, and completion criteria.
+- **GitHub Issues:** Operational records for individually tracked assignments, including objectives, bounded scope, acceptance criteria, ownership, dependencies, implementation authorization, findings, progress, and verification.
+- **GitHub Project:** Operational organization and status views of tracked Issues.
+- **Pull Requests:** Proposed changes, review discussion, and associated verification evidence.
+- **Git History:** The historical record of committed and merged changes.
 
-These documents are complementary, not independent specifications.
+These sources are complementary, not independent specifications.
 
 A lower-level implementation plan must not silently override an approved product decision, requirement, or architectural constraint.
 
-The roadmap, milestone documents, and work-item records have distinct responsibilities:
+The roadmap, milestone documents, and GitHub Issues have distinct responsibilities:
 
-- The roadmap governs project-level sequencing, priorities, dependencies, and overall progress.
-- Milestone documents govern the objectives, scope, requirements, phases, implementation steps, and completion criteria of their respective milestones.
-- Work-item records govern the approved plan, execution, verification, quality-gate outcomes, and final disposition of an individual managed assignment.
+- The roadmap governs high-level sequencing, priorities, dependencies, and planned project progression.
+- Milestone documents govern the objectives, scope, requirements, and completion criteria of their respective milestones.
+- GitHub Issues govern the operational planning, execution, findings, and verification of individual tracked assignments.
 
-A milestone document may reference related work-item records, but must not duplicate their live execution status. A work-item record may reference milestone requirements and implementation steps, but must not silently redefine them.
+GitHub Issues may reference roadmap and milestone requirements, but must not silently redefine them. Milestone documents may reference related Issues, but must not duplicate their live execution status or history.
 
-If documents conflict:
+The GitHub Project is a view and organizational mechanism for Issues. It does not supersede the Issue as the authoritative operational record.
+
+If documents or operational records conflict:
 
 1. Identify the conflicting statements and the subject to which they relate.
-2. Identify the document and decision owner with authority over that subject.
+2. Identify the document or decision owner with authority over that subject.
 3. Determine whether an approved decision or requirement has changed.
 4. Obtain any required approval before changing the authoritative direction.
-5. Update the affected documents and preserve relevant decision history.
+5. Update affected documents and operational records while preserving relevant history.
 6. Do not proceed with affected implementation while a material conflict remains unresolved.
 
-Do not resolve conflicts silently, by assumption, or solely by choosing the most recently updated document.
+Do not resolve conflicts silently, by assumption, or solely by choosing the most recently updated source.
 
 ## 5. Decision Management
 
@@ -149,9 +161,11 @@ Historical decisions must not be treated as current implementation instructions 
 
 Proposals and unresolved questions must remain distinguishable from approved decisions.
 
-## 6. Milestones and Managed Work Items
+Resulting actionable implementation or follow-up work should be tracked through GitHub Issues when it requires independent ownership, scheduling, acceptance criteria, or durable coordination.
 
-Milestones and work items support different levels of planning and execution. Neither replaces the other.
+## 6. Milestones and Operational Work Tracking
+
+Milestones and GitHub Issues support different levels of planning and execution. Neither replaces the other.
 
 ### Milestones
 
@@ -164,79 +178,45 @@ They should be prepared before the corresponding milestone begins and must refle
 A milestone document may contain:
 
 - Milestone objectives and scope.
-- Requirements and acceptance criteria.
+- Relevant requirements and acceptance criteria.
 - Architecture and design references.
-- Phases and ordered implementation steps.
 - Dependencies and constraints.
 - Milestone-level verification and completion criteria.
-- References to associated managed work items.
+- References to associated GitHub Issues.
 
-Milestone documents remain authoritative for milestone scope and completion. They must not duplicate the live execution history of individual work items.
+Milestone documents remain authoritative for milestone scope and completion criteria. They should remain focused on milestone-level planning rather than becoming detailed execution trackers.
 
-### Managed Work Items
+### GitHub Issues and Project
 
-`work-items/`
+GitHub Issues are the operational source of truth for individually tracked assignments.
 
-This directory contains retained plans and live execution records for PR-sized managed assignments.
+An Issue should be created when work requires durable ownership, scheduling, acceptance criteria, findings, progress tracking, or coordination across sessions.
 
-A managed work-item record is created during planning, before implementation authorization. It combines the approved plan and the live execution record in one Markdown document.
+An Issue may contain or reference:
 
-Each record is the operational source of truth for its assignment, including:
-
-- Approved objectives, scope, requirements, and acceptance criteria.
-- Ordered implementation and verification plans.
+- Objectives and bounded scope.
+- Acceptance criteria.
+- Accountable ownership and dependencies.
+- Explicit implementation authorization.
+- Implementation and verification plans appropriate to the assignment.
 - Required quality gates and their outcomes.
 - Agent assignments and handoffs.
-- Actual changes and verification evidence.
-- Findings, corrections, and shared correction-cycle history.
-- Blockers, decisions, risks, and scope revisions.
-- PR readiness information and final disposition.
+- Findings, corrections, and correction-cycle history.
+- Blockers, decisions, risks, and approved scope revisions.
+- Pull request references and verification evidence.
+- Final disposition.
 
-The work-item record does not replace the roadmap or milestone documents:
+The GitHub Project organizes and displays these Issues through its configured fields and views. It is not a separate execution record.
 
-- The roadmap remains authoritative for milestone sequencing, priorities, dependencies, and overall project status.
-- Milestone documents remain authoritative for milestone objectives, scope, requirements, phases, implementation steps, and milestone completion.
-- Work-item records remain authoritative for one managed assignment's approved plan, execution, verification, gate outcomes, and final disposition.
+Not every small maintenance task, routine step, or adaptive assignment requires an Issue. Work should be tracked at a level that supports meaningful independent management without creating unnecessary administrative overhead.
 
-Create work-item records for managed assignments, not automatically for every small maintenance task or adaptive assignment.
+Parent Issues may describe larger outcomes and organize independently manageable child Issues. Each independently managed implementation assignment must have its own appropriate scope, acceptance criteria, ownership, and explicit implementation authorization.
 
-Retain work-item records after cancellation or abandonment so that completed work, decisions, findings, and reasons for closure remain traceable.
+Issue status, including `Ready`, does not independently grant implementation authorization. Authorization must be explicitly provided and recorded in the Issue.
 
-The `work-items/` directory does not require an example or placeholder record. Its first record should be created when the first applicable managed assignment is planned.
+Repository documentation remains authoritative for product and technical decisions. Operational tracking must not silently redefine that baseline.
 
-## 7. Operations and Quality Documentation
-
-These areas should be populated as the corresponding development and release activities become relevant.
-
-### Operations
-
-`operations/`
-
-Will contain operational documentation such as:
-
-- Deployment procedures.
-- Release and update procedures.
-- Maintenance guidance.
-- Troubleshooting procedures.
-- Recovery and operational instructions.
-
-Operational documentation must reflect the approved deployment architecture and actual application behavior.
-
-### Quality
-
-`quality/`
-
-Will contain quality-engineering documentation such as:
-
-- Test strategy.
-- Test plans and acceptance criteria.
-- QA execution records.
-- Defect and issue records.
-- Release-readiness assessments.
-
-Quality documentation must remain consistent with approved requirements, acceptance criteria, and the project's quality-gate policies.
-
-## 8. Documentation Maintenance
+## 7. Documentation Maintenance
 
 Documentation is part of the project's source of truth and must be maintained alongside implementation.
 
@@ -247,27 +227,29 @@ Contributors and AI development agents must:
 - Avoid introducing undocumented changes to product behavior.
 - Update affected documentation when implementation reveals that an approved decision needs revision.
 - Identify inconsistencies rather than resolving them through unsupported assumptions.
-- Keep implementation plans aligned with the current architecture and data model.
+- Keep implementation aligned with the current architecture and data model.
 - Distinguish approved decisions from proposals and unresolved questions.
-- Preserve relevant decision, plan-revision, and supersession history.
-- Ensure that recorded implementation and verification status reflects actual work and supporting evidence.
+- Preserve relevant decision and supersession history.
+- Ensure that documented behavior and technical constraints reflect the actual approved baseline.
 
 Documentation changes must be reviewed for consistency with other authoritative documents.
 
-The existence of an approved plan does not imply implementation authorization. The existence of implementation authorization does not imply authorization for commits, pushes, PR creation or updates, merges, deployment, or publication.
+Operational execution status and verification evidence belong in the appropriate GitHub Issue and pull request records, rather than being duplicated in product documentation.
 
-## 9. Current Development Status
+The existence of an approved plan does not imply implementation authorization. The existence of implementation authorization does not imply authorization for commits, pushes, PR creation or updates, merges, deployment, or publication. Those actions require their own authorization under the project's workflow.
+
+## 8. Current Documentation Baseline
 
 The current authoritative documentation set establishes the approved baseline for:
 
 - Product requirements and MVP scope.
 - Product decisions.
-- Implementation roadmap and milestone sequencing.
+- Implementation roadmap and milestone objectives.
 - User experience and interaction behavior.
 - Logical data model and relationships.
 - Application architecture and technical decisions.
 
-The roadmap is the authoritative source for current milestone sequencing and overall implementation progress. Individual milestone documents and managed work-item records provide the corresponding milestone-level and assignment-level detail.
+The roadmap provides high-level implementation direction. Individual milestone documents provide milestone-level objectives and completion criteria. GitHub Issues and the GitHub Project provide operational execution tracking.
 
 Contributors and AI development agents must reconcile changes across affected documents and retain PDR/TDR supersession history.
 

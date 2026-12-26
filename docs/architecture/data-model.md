@@ -224,7 +224,7 @@ Each route visit snapshot contains:
 
 An Aisle snapshot stores `aisleNumber`. A Department snapshot stores the stable predefined `departmentId`. Historical department labels are not stored.
 
-The logical identity of an Aisle snapshot is `aisle:<number>`, while the stored snapshot object contains `aisleNumber`. The logical identity of a Department snapshot is `department:<departmentId>`, while the stored snapshot object contains `departmentId`. Historical department labels are not stored.
+The logical identity of an Aisle snapshot is `aisle:<number>`, while the stored snapshot object contains `aisleNumber`. The logical identity of a Department snapshot is `department:<departmentId>`, while the stored snapshot object contains `departmentId`.
 
 **Rules**
 
@@ -234,6 +234,7 @@ The logical identity of an Aisle snapshot is `aisle:<number>`, while the stored 
 - A newly created branch receives an empty shopping list.
 - Clearing or regenerating a list does not require creating a new shopping-list identity.
 - Sequence counters are managed by the application and must not be reused or decremented.
+- `nextAddSequence` and `nextPurchaseSequence` must be positive whole numbers representing the next available sequence values.
 - `routeVisits` must contain no `Unassigned` snapshot.
 - Within a shopping list, each logical Aisle or Department location may have at most one route snapshot.
 - Route snapshot identity is the complete location identity: Aisle plus aisle number or Department plus department ID.
@@ -243,7 +244,7 @@ The logical identity of an Aisle snapshot is `aisle:<number>`, while the stored 
 - `firstPurchaseSequence` records the original visit order and must not be changed by later purchases in the area.
 - Unpurchase, repurchase, and individual entry removal do not remove or rewrite route snapshots.
 - Ordinary association location changes do not create or rewrite route snapshots.
-- Purchasing an Unassigned entry resolves the location through the purchase-time assignment workflow before creating a route snapshot.
+- Purchasing an Unassigned entry may proceed without assigning a location. A route snapshot is created only if the user explicitly selects a destination through the purchase-time assignment workflow.
 - Clear sets `routeVisits` to an empty array; Clear Undo restores the exact prior array.
 - Successful Default-items merge-and-regeneration sets `routeVisits` to an empty array.
 - Existing shopping lists migrate with `routeVisits: []`; migrations must not reconstruct history from currently purchased entries.
@@ -297,6 +298,8 @@ It references the global grocery item and its owning shopping list. The branch i
 `addSequence` preserves the original order in which entries were added to the shopping list.
 
 - Assign the next available sequence when an entry is created.
+- `addSequence` must be a positive whole number and unique within its shopping list.
+- `ShoppingList.nextAddSequence` must be a positive whole number representing the next available value.
 - Do not change the sequence when quantity, unit, location, or purchased state changes.
 - When regenerating a list, retained unchecked entries keep their existing addition sequence.
 - Newly generated entries receive new sequence values after the retained entries.
@@ -309,6 +312,8 @@ This provides deterministic ordering without relying on timestamps, which may no
 `purchaseSequence` records the order in which entries were marked purchased.
 
 - When an unchecked entry becomes purchased, assign the next available purchase sequence and set `purchasedAt`.
+- A non-null `purchaseSequence` must be a positive whole number and unique among currently purchased entries in its shopping list.
+- `ShoppingList.nextPurchaseSequence` must be a positive whole number representing the next available value.
 - Purchase-sequence allocation and entry metadata updates must occur in one atomic transaction.
 - A sequence is consumed only when the purchase transaction commits successfully.
 - If the transaction fails, neither the entry metadata nor `ShoppingList.nextPurchaseSequence` may remain inconsistent.
@@ -476,6 +481,8 @@ The logical model requires the following constraints.
 | Shopping list | Unique `storeBranchId`; exactly one list per branch. |
 | Shopping-list entry | Unique combination of `shoppingListId` and `groceryItemId`. |
 | Shopping-list entry integrity | Every entry must reference an existing `GroceryItem` and exactly one `StoreItemAssociation` matching both the entry's owning branch and grocery item. |
+| Addition sequence | Positive whole number, unique within its shopping list. Sequence values are not reused. |
+| Purchase sequence | Null for unpurchased entries; otherwise a positive whole number unique among currently purchased entries within its shopping list. Sequence values are not reused. |
 | Route history | One embedded snapshot array belongs to one active shopping list. Each snapshot has a valid Aisle or Department identity and a positive `firstPurchaseSequence`; identities are unique within the list. |
 | Aisle number | Positive whole number, with no configured maximum. |
 | Grocery category | Null or a valid predefined category identifier. |
@@ -488,7 +495,9 @@ Where names are compared, leading and trailing whitespace is ignored and capital
 The physical database schema must enforce these constraints as reliably as IndexedDB permits. Operations that depend on multiple records must use appropriate transaction boundaries.
 
 When a migration encounters legacy records that could violate these constraints, it must preserve valid existing data and maintain referential integrity.
+
 If the correct recovery cannot be determined safely, the migration must be blocked and the problem reported clearly. The exact repair or recovery strategy remains an implementation decision.
+
 Migration must not silently discard valid records, introduce duplicate names or relationships, create invalid sequence values, or manufacture route-history visits.
 
 ## 8. Quantity and Unit Validation
@@ -551,9 +560,13 @@ Shopping-area ordering combines the branch associations and purchase sequence wi
 - `Unassigned` is always presented last, including when it contains purchased items.
 
 Route history is independent per branch and shopping list. It is not derived solely from currently purchased entries.
+
 Unchecking an entry, changing quantity or unit, moving a purchased or unpurchased item, or later purchases must not erase or rewrite an existing visit.
+
 When an item that is purchased while `Unassigned` receives a location through the purchase prompt, the assigned destination becomes a visit.
+
 Moving a location without that purchase-time assignment does not create a route visit.
+
 Unassigned itself is not a route visit. A route-history record must be unique per visited area within a branch/list, must reference a valid Aisle or Department location, and must preserve a position consistent with the purchase sequence that recorded the first visit.
 
 The physical representation is the embedded `ShoppingList.routeVisits` array established by TDR-035.
@@ -597,7 +610,9 @@ If the branch has no regular items, the resulting list contains only the retaine
 Clearing the list removes all entries from the active list from the user's immediate view.
 
 The operation must support Undo. The affected records and exact prior route history remain recoverable during the operation's captured Undo opportunity.
+
 Undo restores the prior list and route history exactly.
+
 When the opportunity expires or is otherwise finalized, the pending deletion completes.
 
 The shopping-list record itself remains in place.

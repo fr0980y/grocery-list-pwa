@@ -28,6 +28,8 @@ If an implementation detail in this plan conflicts with an authoritative documen
 
 This plan does not independently authorize implementation, dependency installation, or consequential repository operations. Those actions remain subject to the project's approval workflow.
 
+GitHub Issues and the associated GitHub Project provide the operational records for implementation authorization, ownership, dependencies, progress, findings, and verification. This milestone document defines the approved milestone scope and implementation expectations; it is not an operational work tracker.
+
 ## 2. Milestone goal
 
 Establish the reliable local data foundation and core domain behavior required by subsequent milestones.
@@ -324,10 +326,6 @@ The milestone is divided into five phases. Each phase should produce a reviewabl
 
 **Phase completion:** The foundational domain operations work through the database layer and are covered by automated tests.
 
-**Step 1 implementation status — StoreBranch and ShoppingList retrieval:** Implemented and covered by focused Fake IndexedDB tests. Public retrieval now provides StoreBranch records by Store and the ShoppingList associated with a StoreBranch. This step does not complete the remaining Phase 3 entity-operation corrections or the broader Milestone 1 acceptance checklist.
-
-**Step 2 implementation status — GroceryItem and StoreItemAssociation retrieval:** Implemented and covered by focused Fake IndexedDB tests. Public retrieval now provides the global GroceryItem catalog and branch-filtered StoreItemAssociation records, including deterministic ordering and persisted-record validation.
-
 ### Phase 4 — Transactional integrity
 
 **Goal:** Ensure related operations preserve the approved data relationships and cannot leave partial changes.
@@ -412,7 +410,6 @@ Full user-facing cascade workflows and the deferred Undo lifecycle remain outsid
 - Migration/versioning foundation verification.
 - Data-integrity and transaction verification.
 - Updated documentation where implementation details were resolved.
-- Updated implementation status, if the project uses a milestone status record.
 
 **Verification**
 
@@ -515,15 +512,21 @@ Milestone 1 is complete only when all applicable criteria below have been satisf
 
 Implementation must follow the project's AI-SDT workflow and the instructions in `AGENTS.md`.
 
-Before implementation:
+This plan defines the milestone baseline. GitHub Issues are the operational records for independently managed implementation work, and the GitHub Project provides the corresponding work organization and status view. Do not create parallel Markdown work-item records or use this milestone document as a running execution log.
+
+### Before implementation
 
 1. Verify the current Git status and preserve existing user changes.
 2. Inspect the current dependencies, scripts, configuration, source files, and tests.
 3. Review the applicable Next.js 16 documentation in the installed `node_modules/next/dist/docs/` before changing framework-specific code.
 4. Confirm the approved technical decisions and this implementation plan.
 5. Identify the smallest independently verifiable next implementation step.
+6. Ensure that the relevant GitHub Issue defines the work's objective, bounded scope, acceptance criteria, accountable owner, and dependencies.
+7. Confirm that explicit implementation authorization has been recorded for that Issue before implementation begins.
 
-During implementation:
+A `Ready` status indicates that work is sufficiently defined and prepared; it does not independently authorize implementation. Each independently manageable Issue or child Issue requires its own explicit authorization. Authorization of a parent Issue does not authorize its children.
+
+### During implementation
 
 - Work in small, reviewable increments.
 - Run relevant tests after each meaningful change.
@@ -532,14 +535,20 @@ During implementation:
 - Do not expand the milestone into later milestone functionality.
 - Document material implementation decisions and update authoritative documents when necessary.
 - Preserve unrelated user changes.
-- Do not treat an approved plan as authorization for consequential Git or deployment operations.
+- Do not treat an approved plan or implementation authorization as authorization for consequential Git or deployment operations.
+- Keep operational progress, blockers, findings, and verification evidence in the relevant GitHub Issue and PR rather than duplicating them in this document.
 
-At phase and milestone boundaries:
+### At phase and milestone boundaries
 
-- Verify the phase deliverables and acceptance criteria.
+- Verify the phase deliverables and applicable acceptance criteria.
 - Obtain the required QA and independent code-review results.
-- Address review findings before proceeding.
+- App code changes and test or test-infrastructure changes require both independent QA and independent code review, regardless of change size. The scope of each review should be proportionate to the changes.
+- Address required review findings before considering the affected work complete.
+- Record findings and their dispositions in the originating GitHub Issue. Create a separate linked correction Issue only when the follow-up work is independently manageable.
 - Record unresolved issues explicitly rather than silently accepting them.
+- The Engineering Manager coordinates Issue and Project status and determines whether the applicable completion conditions have been met.
+
+A phase being planned or its Issue being marked Ready does not establish that the phase has been implemented or verified. Phase and milestone completion must reflect actual deliverables and evidence.
 
 ## 9. Dependencies, risks, and deferred questions
 
@@ -591,10 +600,10 @@ Milestone 1 is complete when:
 3. QA and independent code review have been completed.
 4. No unresolved data-integrity issue remains.
 5. Implementation documentation accurately reflects the delivered behavior.
-6. Any remaining limitations or follow-up work are explicitly recorded.
+6. Any remaining limitations or follow-up work are explicitly recorded in the relevant GitHub Issue or linked follow-up Issues.
 
 The completed foundation becomes the dependency for Milestone 2.
 
 Milestone 2 will introduce the application shell, store and branch management workflows, and the persisted `AppSettings` record, including theme and Undo-duration preferences. Those additions must use controlled schema evolution and preserve existing Milestone 1 data.
 
-Completing this plan does not itself mean that Milestone 1 implementation has started or that the milestone is complete. Those statuses must reflect verified repository work.
+Completing this plan does not itself mean that Milestone 1 implementation has started or that the milestone is complete. Those statuses must reflect verified repository work and be maintained through the relevant GitHub Issues and Project.
