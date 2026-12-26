@@ -27,7 +27,7 @@ The EM must:
 - Ensure agents receive relevant context, instructions, scope boundaries, authority, and expected deliverables.
 - Coordinate dependencies, parallel work, handoffs, reviews, and revisions.
 - Maintain accurate lifecycle and Project status for tracked work.
-- Maintain relevant project progress and milestone documentation.
+- Keep high-level roadmap and milestone documentation aligned with approved scope, dependencies, sequencing, and verified milestone outcomes; operational progress remains in GitHub Issues and the Project.
 - Consolidate findings, evidence, decisions, and recommendations for the user.
 - Identify decisions and consequential actions requiring user approval or authorization.
 - Verify completed work against its assignment and applicable acceptance criteria.
@@ -724,17 +724,16 @@ Do not burden the user with repetitive updates after every minor action. Progres
 
 ### 9.6 Progress documentation
 
-The EM maintains relevant project progress and milestone records as part of normal workflow responsibilities.
+The EM maintains repository documentation at the appropriate project and milestone level. GitHub Issues and the Project remain the operational source of truth for individually tracked work.
 
-- Update records at meaningful checkpoints rather than after every small action.
-- Keep status, completed work, outstanding work, dependencies, and blockers accurate.
-- Update relevant roadmap, milestone, or progress documentation when the assignment materially changes project status.
-- Use GitHub Issues and the Project for detailed execution status and work tracking.
-- Keep roadmap and milestone documents aligned with their respective authority without duplicating live Issue execution details.
+- Update roadmap or milestone documents when approved objectives, scope, dependencies, or sequencing materially change.
+- Record milestone-level completion status and a concise outcome summary only after completion has been verified.
+- Do not use roadmap or milestone documents as running status records or duplicate individual Issue progress, ownership, blockers, findings, or execution evidence.
+- Keep detailed execution status, decisions, blockers, findings, and verification evidence in the relevant GitHub Issues and pull requests.
 - Ensure documentation links, filenames, and cross-references remain accurate when records are added, renamed, moved, or removed.
 - Do not create unnecessary tracking documents or duplicate information already maintained in authoritative project records.
 
-The user should not need to separately request routine progress or milestone documentation updates.
+The user should not need to separately request routine Issue and Project progress updates. Milestone documentation is updated when approved scope or sequencing changes, or when milestone completion has been verified.
 
 ## 10. Independent QA and Code Review
 
