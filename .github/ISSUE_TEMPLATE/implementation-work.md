@@ -14,29 +14,42 @@ Describe the outcome this work should achieve and why it is needed.
 
 ### Included
 
-- 
+-
 
 ### Excluded
 
-- 
+-
 
-Keep this Issue focused. Reference the authoritative product, architecture, and milestone documents rather than copying their full contents here.
+Keep this Issue focused. Reference authoritative product, architecture, and milestone documents rather than copying their full contents here.
 
 ## Acceptance Criteria
 
 List individually verifiable outcomes. Use observable behavior or implementation results wherever possible.
 
-- [ ] 
+- [ ]
 
 ## Dependencies
 
 List required prior work, decisions, or external dependencies. If there are none, write "None."
 
-- 
+-
+
+## Implementation Authorization
+
+Record the Product Owner's explicit authorization before implementation begins.
+
+- **Authorization:** Pending
+- **Authorized by:**
+- **Date:**
+- **Authorized scope or conditions:**
+
+Authorization applies only to this Issue and its recorded scope. Parent Issue authorization does not authorize child Issues, and authorization of one child does not authorize its siblings.
+
+Implementation authorization permits in-scope implementation, local file modifications, testing, verification, and related Issue/Project coordination. It does not authorize staging, committing, pushing, creating or updating pull requests, merging, deploying, releasing, or other consequential external actions. Those actions require separate explicit authorization.
 
 ## Verification Expectations
 
-Identify the verification appropriate to this work. Not every item applies to every Issue.
+Identify the verification appropriate to this work. Not every item applies to every Issue; document the rationale for any item or gate that is not applicable.
 
 - [ ] Relevant automated tests pass.
 - [ ] Linting passes.
@@ -45,9 +58,18 @@ Identify the verification appropriate to this work. Not every item applies to ev
 - [ ] Relevant manual or integration verification is completed.
 - [ ] Failure paths and invalid inputs are covered where applicable.
 
-Add any work-specific verification details:
+**Independent quality gates:**
 
-- 
+- App code changes and test code or test-infrastructure changes require both QA Engineer verification and Independent Code Review.
+- Architecture or technical design changes require Independent Code Review. QA applies where the change affects testable requirements, behavior, or operational procedures.
+- Product or process documentation changes require content and consistency verification. Independent Code Review and QA apply where appropriate to the nature and impact of the changes.
+- Minor administrative or formatting-only changes receive proportionate checks; they do not automatically require formal gates.
+
+A gate that is not applicable must have a specific rationale recorded. A skipped gate is not a passed gate. Required gates cannot be waived without explicit Product Owner approval, which must be documented.
+
+Add work-specific verification details:
+
+-
 
 ## Documentation Expectations
 
@@ -58,18 +80,25 @@ Add any work-specific verification details:
 
 ## Completion Evidence
 
-Record the evidence that demonstrates the acceptance criteria and applicable review gates are satisfied.
+Record evidence demonstrating that the acceptance criteria and applicable quality gates have been satisfied.
 
-- Pull request:
-- Relevant test / lint / type-check / build results:
-- Implementation notes or other evidence:
+- **Pull request:**
+- **QA outcome and evidence:**
+- **Independent Code Review outcome and evidence:**
+- **Relevant test, lint, type-check, and build results:**
+- **Implementation notes or other evidence:**
+
+If a required gate is not applicable, record its rationale. If an approved exception or alternative disposition is used, document the approval, rationale, impact, and remaining limitations. Do not represent an unpassed gate as passed.
 
 ---
 
-## Workflow reminders
+## Workflow Reminders
 
-- Project fields (Status, Work Type, Priority, Size, and where applicable Severity) are maintained in the GitHub Project; they are not Issue labels.
+- Project fields such as Status, Work Type, Priority, and Size are maintained in the GitHub Project; they are not Issue labels.
 - Use the appropriate milestone/phase labels when applicable.
-- **Backlog** means identified but not approved for execution. **Ready** means the Product Owner has explicitly authorized the work and dependencies are satisfied.
-- Creating this Issue, completing its plan, or receiving a recommendation does not authorize implementation. Do not move it to **Ready** without explicit Product Owner authorization.
-- Do not expand scope based on an assumption. Record proposed additions and obtain the required decision first.
+- **Backlog** means identified but not approved for execution. **Ready** means the work is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded in this Issue.
+- Creating this Issue, completing its plan, assigning an owner, or receiving a recommendation does not authorize implementation. Do not move it to **Ready** without explicit Product Owner authorization.
+- Assign one accountable owner. The Engineering Manager normally coordinates the work; a specialist may own implementation or investigation.
+- Do not expand scope based on an assumption. Record proposed additions and obtain the required decision before proceeding.
+- Record material findings, their evidence, and their dispositions. Do not silently discard unresolved findings.
+- Keep the Issue's status and completion evidence aligned with actual work and verification results. A report or checklist alone does not establish that the work is complete.

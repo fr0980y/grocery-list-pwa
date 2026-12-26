@@ -43,7 +43,7 @@ Some cross-cutting work, particularly accessibility, error handling, and test in
 
 Establish the reliable local data foundation and core domain behavior needed by every subsequent feature.
 
-This milestone should prove that the application can create, retrieve, update, and delete its core records safely, with data persisting across application sessions.
+This milestone should prove that the application can create, retrieve, and update its core records safely, with data persisting across application sessions. It also establishes the foundational shopping-list entry-removal operation without introducing the later management workflows for deleting stores, branches, catalog items, or branch associations.
 
 ### Scope
 
@@ -94,11 +94,15 @@ Implement and test the foundational operations needed to demonstrate the model:
 - Edit an entry's quantity and unit independently.
 - Check and uncheck an entry.
 - Maintain purchase sequence metadata.
-- Remove an entry.
+- Remove an individual shopping-list entry without deleting or modifying its global grocery item or branch association.
 - Create and retrieve the branch's independent active list.
 - Perform representative multi-record operations transactionally.
 
 This milestone does not require the complete user-facing workflows for these operations.
+
+Deletion of stores, branches, global grocery items, and branch associations, including their relationship-aware lifecycle behavior, belongs to the later milestones that introduce those management workflows.
+
+Purchase-state and purchase-sequence behavior established here does not include current-trip route capture, route-history management, or the user-facing purchase-time destination-assignment workflow. Those capabilities belong to Milestone 4.
 
 ### Dependencies
 
@@ -110,7 +114,8 @@ This milestone does not require the complete user-facing workflows for these ope
 
 - The database initializes successfully and is ready before database-dependent application functionality is used.
 - The schema represents the approved entities and relationships without obsolete area-model structures.
-- Core records can be created, retrieved, updated, and deleted.
+- Core records can be created, retrieved, and updated.
+- Shopping-list entry removal preserves its global grocery item and branch association.
 - Data persists across reloads and browser sessions.
 - Independent branches have independent shopping lists.
 - Domain validation rejects invalid quantities and invalid relationships.
@@ -124,7 +129,10 @@ This milestone does not require the complete user-facing workflows for these ope
 ### Out of scope
 
 - Complete store, branch, and catalog user interfaces.
+- Deletion workflows for stores, branches, global grocery items, and branch associations.
 - Full shopping screen.
+- Current-trip route capture and route-history management.
+- Purchase-time destination-assignment workflow.
 - PWA installation and offline app-shell launch.
 - Service-worker update workflow.
 - Cloud sync, accounts, or backend services.
@@ -337,7 +345,7 @@ This is the milestone that delivers the core user-facing purpose of the applicat
 
 Implement the shopping purchase and route lifecycle in this order:
 
-1. **Purchase transition:** Implement purchase, unpurchase, and repurchase metadata transitions and purchase-sequence allocation. A purchase in an Aisle or Department creates a route visit only when that logical location has not previously been visited by the list. Unassigned purchases remain always allowed, and destination assignment is optional.
+1. **Purchase transition and route capture:** Extend the purchase, unpurchase, and repurchase metadata operations established in Milestone 1 with current-trip route capture. A purchase in an Aisle or Department creates a route visit only when that logical location has not previously been visited by the list. Unassigned purchases remain allowed; their optional destination-assignment flow is handled separately in the next step.
 2. **Unassigned purchase resolution:** If the optional purchase-time prompt is dismissed or skipped, complete the purchase atomically with normal purchase metadata and the incremented `nextPurchaseSequence`, leave the entry Unassigned, and create no route snapshot. If a destination is selected, revalidate the relevant records and state within the purchase read/write transaction, apply the association and optional regular designation changes, allocate the purchase sequence, update purchase metadata, and create a route snapshot only if the selected Aisle or Department is not already visited. Commit both destination and dismissed-prompt purchase paths atomically; keep this behavior separate from unpurchase. Purchase and route history are independent: an entry purchase is recorded even when no route visit is recorded.
 3. **Removal and Clear/Undo:** Preserve route history during individual entry removal and snapshot/restore exact entries, sequence counters, and route history for Clear Undo.
 4. **Default-items regeneration:** Perform merge-and-regenerate atomically, reset route history only after that operation succeeds, and preserve `nextPurchaseSequence` without decrementing or resetting it.
@@ -702,24 +710,28 @@ The following requirements apply throughout implementation and are not deferred 
 
 ## 11. Implementation planning and milestone control
 
-This roadmap defines milestone outcomes and boundaries. It is not a substitute for detailed implementation plans.
+This roadmap defines milestone outcomes and boundaries. It is not a substitute for detailed implementation planning or operational work tracking.
 
 Before starting a milestone:
 
 1. Verify the current repository state, including dependencies, scripts, tests, and existing implementation.
 2. Review the relevant product requirements, UX specification, architecture, data model, and technical decisions.
-3. Create or update a focused implementation plan for the milestone.
-4. Break the milestone into small, independently verifiable implementation steps.
-5. Define acceptance criteria and appropriate automated tests for each step.
-6. Identify migration, data-integrity, accessibility, and security implications before implementation.
+3. Confirm the milestone's approved scope, dependencies, and completion criteria.
+4. Identify independently manageable implementation work that requires durable ownership, authorization, coordination, or verification.
+5. Create or update GitHub Issues for work that requires formal tracking. Define each Issue's objective, bounded scope, acceptance criteria, dependencies, accountable owner, and required verification.
+6. Define appropriate automated tests and identify migration, data-integrity, accessibility, and security implications before implementation.
 
-Managed PR-sized work must use a work-item record in `../work-items/`. Each work-item record combines the approved plan and live execution record for one intended PR. The Engineering Manager owns and maintains that record; specialists provide structured handoffs rather than independently changing its authoritative lifecycle status.
+GitHub Issues are the authoritative operational records for individually tracked work. The GitHub Project organizes and displays that work, including its status, type, priority, size, and relationships.
 
-A milestone may be implemented through multiple PR-sized work items. Those work items organize implementation and review but do not independently redefine milestone scope, requirements, or completion criteria.
+Implementation authorization must be explicitly recorded in the relevant Issue before implementation begins. An Issue's Ready status does not independently authorize implementation. Parent Issue authorization does not authorize independently managed child Issues.
 
-Milestone documents remain authoritative for milestone scope and completion. Work-item records do not replace the roadmap or milestone documents and must not be treated as milestone plans.
+Not every implementation step requires a separate Issue. Work that does not need durable ownership, scheduling, acceptance criteria, findings, or cross-session coordination may be handled through the approved adaptive workflow. Do not create Issues for every routine task or handoff.
 
-A milestone is complete only when its completion criteria are satisfied, automated checks pass, and the resulting implementation has been reviewed.
+Managed implementation work must follow the approved workflow for planning, authorization, implementation, independent quality gates, findings, correction cycles, and completion. The Engineering Manager coordinates the Issue and Project records and overall work status. Specialists provide progress reports, findings, and verification evidence through their handoffs.
+
+Milestone documents remain authoritative for milestone scope and completion criteria. GitHub Issues do not redefine milestone scope, and the GitHub Project is not a replacement for this roadmap.
+
+A milestone is complete only when its completion criteria are satisfied, required quality gates and automated checks pass, and the resulting implementation has been accepted through the approved workflow.
 
 A milestone may be divided into smaller implementation phases or pull requests when that improves reviewability and reduces risk. Such subdivision does not change the milestone's approved scope or completion criteria.
 
@@ -727,37 +739,36 @@ A milestone may be divided into smaller implementation phases or pull requests w
 
 If implementation reveals a missing requirement, architectural issue, or necessary dependency:
 
-- Document the issue.
+- Document the issue in the appropriate GitHub Issue or implementation handoff.
 - Determine whether it affects product requirements, design, architecture, or implementation sequencing.
-- Update the authoritative document before relying on the changed behavior.
-- Record material decisions in the decisions document.
+- Obtain the required product-owner approval before changing established product scope or behavior.
+- Update the authoritative repository document before relying on changed requirements or decisions.
+- Record material product and technical decisions in the appropriate decisions document.
 - Update this roadmap if milestone scope, order, or dependencies change.
 
 Do not silently expand a milestone to include unrelated enhancements.
 
 ---
 
-## 12. Current implementation status
+## 12. Current implementation baseline
 
-The repository's implementation state must be verified before beginning Milestone 1.
+The repository's implementation state must be verified before beginning or continuing milestone work.
 
-### Active work items
+Historical descriptions of the repository are not authoritative evidence of its current state. Previous implementation reports, plans, and milestone documents must not be treated as proof that code, dependencies, tests, or configuration remain present.
 
-Active managed work items are listed here so the roadmap can support multiple parallel PR-sized efforts. The linked work-item record is the authoritative source for each work item's detailed plan and execution status. The Engineering Manager maintains the roadmap entries as work-item status changes.
+Before preparing implementation work:
 
-| Work-item ID | Title | Intended PR purpose | Status | Record |
-|---|---|---|---|---|
-| `standalone-work-item-001` | Implement AI-SDT Increment 1 - Managed Workflow and Work-Item Foundation | Establish managed workflow policy, work-item records, and roadmap/index integration | In progress | [`standalone-work-item-001.md`](../work-items/standalone-work-item-001.md) |
-
-The last previously reviewed repository baseline indicated that the project had a Next.js application scaffold configured for static export, but did not yet contain the Dexie database layer or the grocery application features described in this roadmap. Earlier test-foundation work had been reported, but a later repository review did not confirm that the associated dependencies and scripts remained present.
-
-Therefore:
-
-- Treat this as a historical baseline, not a claim about the repository's current state.
-- Reinspect `package.json`, project configuration, source files, tests, and Git status before implementation.
+- Inspect the current Git branch and working-tree state.
+- Review `package.json`, project configuration, source files, tests, and relevant documentation.
+- Confirm which milestone capabilities are already implemented and verified.
+- Identify incomplete, unverified, or outdated implementation.
 - Retain existing work that is present and valid.
-- Do not recreate or remove dependencies based solely on this historical status.
-- Confirm the actual starting point before preparing the Milestone 1 implementation plan.
+- Do not recreate or remove dependencies based solely on historical descriptions.
+- Reconcile the proposed work with the actual repository state and current approved milestone scope.
+
+The GitHub Issues and Project provide the current operational view of tracked implementation work. The repository, its tests, and its Git history provide the evidence of actual implementation and delivery.
+
+Do not maintain a separate active-work table or duplicate individual Issue status and execution details in this roadmap.
 
 No milestone should be considered started or completed solely because an earlier planning document described its intended work.
 

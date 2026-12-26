@@ -28,6 +28,8 @@ If an implementation detail in this plan conflicts with an authoritative documen
 
 This plan does not independently authorize implementation, dependency installation, or consequential repository operations. Those actions remain subject to the project's approval workflow.
 
+GitHub Issues and the associated GitHub Project provide the operational records for implementation authorization, ownership, dependencies, progress, findings, and verification. This milestone document defines the approved milestone scope and implementation expectations; it is not an operational work tracker.
+
 ## 2. Milestone goal
 
 Establish the reliable local data foundation and core domain behavior required by subsequent milestones.
@@ -117,7 +119,7 @@ The following are outside Milestone 1:
 | Branch-specific item management interface | Milestone 3 |
 | Complete shopping screen and shopping workflows | Milestone 4 |
 | Full Undo lifecycle and deferred-deletion behavior | Milestone 4 |
-| Current-trip route history | Milestone 4 |
+| Current-trip route capture, route-history management, and purchase-time destination assignment | Milestone 4 |
 | PWA installation and offline app-shell launch | Milestone 5 |
 | Service-worker lifecycle and update workflow | Milestone 5 |
 | Cloud services, accounts, synchronization, and backend | Excluded from MVP |
@@ -324,10 +326,6 @@ The milestone is divided into five phases. Each phase should produce a reviewabl
 
 **Phase completion:** The foundational domain operations work through the database layer and are covered by automated tests.
 
-**Step 1 implementation status — StoreBranch and ShoppingList retrieval:** Implemented and covered by focused Fake IndexedDB tests. Public retrieval now provides StoreBranch records by Store and the ShoppingList associated with a StoreBranch. This step does not complete the remaining Phase 3 entity-operation corrections or the broader Milestone 1 acceptance checklist.
-
-**Step 2 implementation status — GroceryItem and StoreItemAssociation retrieval:** Implemented and covered by focused Fake IndexedDB tests. Public retrieval now provides the global GroceryItem catalog and branch-filtered StoreItemAssociation records, including deterministic ordering and persisted-record validation.
-
 ### Phase 4 — Transactional integrity
 
 **Goal:** Ensure related operations preserve the approved data relationships and cannot leave partial changes.
@@ -338,8 +336,6 @@ The milestone is divided into five phases. Each phase should produce a reviewabl
 - Transaction-safe association and entry operations where multiple records are affected.
 - New-entry addition-sequence allocation using `ShoppingList.nextAddSequence`.
 - Purchase and unpurchase operations using `ShoppingList.nextPurchaseSequence` and the approved purchase metadata rules.
-- Optional purchase-time destination assignment for entries whose current location is `Unassigned`.
-- Embedded `ShoppingList.routeVisits` updates for Aisle and Department purchases.
 - Atomic sequence-counter and entry-metadata updates.
 - Relationship validation for shopping-list entries.
 - Entry removal that does not delete or alter its global grocery item or branch association.
@@ -364,10 +360,7 @@ In particular:
 - Adding an entry must not succeed unless its required branch association exists.
 - Removing a shopping-list entry must leave its global grocery item and branch association intact.
 - Purchase-state changes and their sequence metadata must remain consistent.
-- Purchasing an entry whose location is `Unassigned` is always allowed. The purchase flow may offer optional destination assignment, but dismissing or skipping the prompt must still complete the purchase.
-- When an `Unassigned` purchase prompt is dismissed or skipped, update the entry's purchased state, purchase sequence, and `purchasedAt`; increment `ShoppingList.nextPurchaseSequence`; leave the association `Unassigned`; and add no route visit.
-- When a destination is selected for an `Unassigned` purchase, revalidate and update the selected association together with the purchase metadata and `nextPurchaseSequence`, and add a route snapshot only if the destination is not already visited.
-- Existing route snapshots are never rewritten or removed by unpurchase, repurchase, ordinary association-location changes, or entry removal. A subsequent purchase in a previously unvisited location creates a new snapshot with that purchase's sequence as its `firstPurchaseSequence`. Repurchasing an entry consumes a new purchase sequence but preserves an existing visit's immutable `firstPurchaseSequence`.
+- Purchasing an entry whose location is `Unassigned` is allowed. In Milestone 1, the operation updates purchase state and metadata while leaving the association `Unassigned`; it does not prompt for destination assignment or create route history. Milestone 4 extends the purchase flow with optional destination assignment and current-trip route capture.
 - Checking and unchecking entries must preserve the approved purchase-ordering behavior.
 - No in-scope operation may leave an active entry without its required branch association.
 - Transaction failures must not be reported as successful operations.
@@ -378,8 +371,7 @@ The addition and purchase sequence representation is already defined by the data
 - Editing quantity, unit, location, or purchased state must not change an entry's `addSequence`.
 - When an unchecked entry is marked purchased, assign the current `ShoppingList.nextPurchaseSequence` to `purchaseSequence`, set `purchasedAt`, and advance `nextPurchaseSequence` in the same transaction.
 - A purchase sequence is consumed only when the transaction commits successfully.
-- A failed purchase transaction must leave the entry metadata and `ShoppingList.nextPurchaseSequence` unchanged. A selected-destination transaction must also roll back the association and route-history changes together.
-- A failed dismissed-prompt purchase must leave the entry unpurchased and must not increment `ShoppingList.nextPurchaseSequence` or add route history.
+- A failed purchase transaction must leave the entry metadata and `ShoppingList.nextPurchaseSequence` unchanged.
 - When an entry is unchecked, clear `purchaseSequence` and `purchasedAt` but do not decrement or otherwise change `nextPurchaseSequence`.
 - Purchasing that entry again assigns a new purchase sequence from the current counter.
 - Neither addition nor purchase sequence values may be reused after an entry is deleted; counters must not be decremented to fill gaps.
@@ -399,6 +391,7 @@ Full user-facing cascade workflows and the deferred Undo lifecycle remain outsid
 - Deletion does not cause either sequence counter to be decremented or a prior value to be reused.
 - No tested operation leaves orphaned or invalid active-list relationships.
 - Tests cover both successful and failed transaction paths.
+- An Unassigned entry can be purchased without changing its association; route capture and destination assignment remain deferred to Milestone 4.
 
 **Phase completion:** The core multi-record operations preserve the approved integrity rules under normal and failure conditions.
 
@@ -412,7 +405,6 @@ Full user-facing cascade workflows and the deferred Undo lifecycle remain outsid
 - Migration/versioning foundation verification.
 - Data-integrity and transaction verification.
 - Updated documentation where implementation details were resolved.
-- Updated implementation status, if the project uses a milestone status record.
 
 **Verification**
 
@@ -515,15 +507,21 @@ Milestone 1 is complete only when all applicable criteria below have been satisf
 
 Implementation must follow the project's AI-SDT workflow and the instructions in `AGENTS.md`.
 
-Before implementation:
+This plan defines the milestone baseline. GitHub Issues are the operational records for independently managed implementation work, and the GitHub Project provides the corresponding work organization and status view. Do not create parallel Markdown work-item records or use this milestone document as a running execution log.
+
+### Before implementation
 
 1. Verify the current Git status and preserve existing user changes.
 2. Inspect the current dependencies, scripts, configuration, source files, and tests.
 3. Review the applicable Next.js 16 documentation in the installed `node_modules/next/dist/docs/` before changing framework-specific code.
 4. Confirm the approved technical decisions and this implementation plan.
 5. Identify the smallest independently verifiable next implementation step.
+6. Ensure that the relevant GitHub Issue defines the work's objective, bounded scope, acceptance criteria, accountable owner, and dependencies.
+7. Confirm that explicit implementation authorization has been recorded for that Issue before implementation begins.
 
-During implementation:
+A `Ready` status indicates that work is sufficiently defined and prepared; it does not independently authorize implementation. Each independently manageable Issue or child Issue requires its own explicit authorization. Authorization of a parent Issue does not authorize its children.
+
+### During implementation
 
 - Work in small, reviewable increments.
 - Run relevant tests after each meaningful change.
@@ -532,14 +530,20 @@ During implementation:
 - Do not expand the milestone into later milestone functionality.
 - Document material implementation decisions and update authoritative documents when necessary.
 - Preserve unrelated user changes.
-- Do not treat an approved plan as authorization for consequential Git or deployment operations.
+- Do not treat an approved plan or implementation authorization as authorization for consequential Git or deployment operations.
+- Keep operational progress, blockers, findings, and verification evidence in the relevant GitHub Issue and PR rather than duplicating them in this document.
 
-At phase and milestone boundaries:
+### At phase and milestone boundaries
 
-- Verify the phase deliverables and acceptance criteria.
+- Verify the phase deliverables and applicable acceptance criteria.
 - Obtain the required QA and independent code-review results.
-- Address review findings before proceeding.
+- App code changes and test or test-infrastructure changes require both independent QA and independent code review, regardless of change size. The scope of each review should be proportionate to the changes.
+- Address required review findings before considering the affected work complete.
+- Record findings and their dispositions in the originating GitHub Issue. Create a separate linked correction Issue only when the follow-up work is independently manageable.
 - Record unresolved issues explicitly rather than silently accepting them.
+- The Engineering Manager coordinates Issue and Project status and determines whether the applicable completion conditions have been met.
+
+A phase being planned or its Issue being marked Ready does not establish that the phase has been implemented or verified. Phase and milestone completion must reflect actual deliverables and evidence.
 
 ## 9. Dependencies, risks, and deferred questions
 
@@ -591,10 +595,10 @@ Milestone 1 is complete when:
 3. QA and independent code review have been completed.
 4. No unresolved data-integrity issue remains.
 5. Implementation documentation accurately reflects the delivered behavior.
-6. Any remaining limitations or follow-up work are explicitly recorded.
+6. Any remaining limitations or follow-up work are explicitly recorded in the relevant GitHub Issue or linked follow-up Issues.
 
 The completed foundation becomes the dependency for Milestone 2.
 
 Milestone 2 will introduce the application shell, store and branch management workflows, and the persisted `AppSettings` record, including theme and Undo-duration preferences. Those additions must use controlled schema evolution and preserve existing Milestone 1 data.
 
-Completing this plan does not itself mean that Milestone 1 implementation has started or that the milestone is complete. Those statuses must reflect verified repository work.
+Completing this plan does not itself mean that Milestone 1 implementation has started or that the milestone is complete. Those statuses must reflect verified repository work and be maintained through the relevant GitHub Issues and Project.

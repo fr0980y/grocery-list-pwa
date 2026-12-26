@@ -10,7 +10,7 @@ assignees: []
 
 Link the Issue whose implementation or work is being reviewed.
 
-- 
+-
 
 ## Reviewer
 
@@ -44,7 +44,7 @@ Select the best fit and add context as needed.
 
 ## Severity
 
-Select a severity and explain why it is appropriate. Severity describes the impact of the finding; it does not decide its disposition.
+Select a severity and explain why it is appropriate. Severity describes the impact of the finding; it does not determine its disposition or automatically authorize a correction.
 
 - [ ] Low
 - [ ] Medium
@@ -57,11 +57,11 @@ Rationale:
 
 State the recommended disposition and explain the reasoning. This is a recommendation, not authorization.
 
-- [ ] Authorize correction
-- [ ] Accept as-is
-- [ ] Defer
-- [ ] Reject recommendation
-- [ ] Needs further investigation
+- [ ] Recommend correction
+- [ ] Recommend acceptance as-is
+- [ ] Recommend deferral
+- [ ] Recommend rejection of the concern or proposed correction
+- [ ] Recommend further investigation
 
 Recommendation and rationale:
 
@@ -72,32 +72,40 @@ Complete this section when Product Owner judgment is required. Leave it pending 
 - [ ] Authorize correction
 - [ ] Accept as-is
 - [ ] Defer
-- [ ] Reject recommendation
-- [ ] Needs further investigation
+- [ ] Reject the recommendation
+- [ ] Require further investigation
 
 Decision rationale:
 
 Decision date / reference, if useful:
 
+If a correction is authorized, identify the authorized scope and any conditions:
+
 ## Correction Tracking
 
 Complete when a correction is authorized or otherwise required.
 
-- Correction cycle: [1, 2, or 3]
-- Authorized correction / follow-up:
-- Related correction Issue, if one was justified:
-- Pull request:
-- Verification evidence and outcome:
+- **Correction cycle:** [1, 2, or 3]
+- **Authorized correction / follow-up:**
+- **Related correction Issue, if one was justified:**
+- **Pull request:**
+- **Verification evidence and outcome:**
 
-The maximum is three correction cycles. If the finding remains unresolved after the third cycle, escalate it to the Product Owner. Do not start a fourth cycle or expand scope automatically.
+Correction-cycle accounting is shared across QA and Independent Code Review for the originating implementation Issue. All findings raised against the same submitted revision belong to the same correction cycle; do not count a separate cycle for each finding or reviewer.
+
+The maximum is three correction cycles. If required findings remain unresolved after the third cycle, stop and escalate the evidence, history, and available options to the Product Owner. Do not start a fourth cycle or expand scope automatically.
 
 ---
 
-## Workflow reminders
+## Workflow Reminders
 
-- Reviewers identify findings and recommend dispositions; the Product Owner makes the decision.
-- Severity does not automatically determine disposition.
+- Normally record findings directly in the originating implementation Issue. This template is primarily for a finding that justifies a separate, independently tracked Issue.
+- Create a separate correction Issue only when the correction is substantial enough to warrant its own scope, acceptance criteria, ownership, status, and coordination.
+- Link a separate correction Issue to the originating implementation Issue. Preserve the finding and its disposition in the originating Issue as well.
+- Reviewers identify findings and recommend dispositions; the Product Owner makes decisions requiring Product Owner judgment.
+- Severity does not automatically determine disposition or authorization.
 - A finding or reviewer recommendation does not authorize a correction or scope expansion.
-- Normally record findings in the originating implementation Issue. Create a separate correction Issue only when the correction is substantial enough to need its own scope, acceptance criteria, status, and pull request.
-- Use the `qa` or `independent-review` label to identify the review gate when tracking the finding as a separate Issue. Use `needs-product-owner` when a Product Owner decision is pending.
-- Keep QA and Independent Code Review as separate, independent gates.
+- When a separate correction Issue is created, it requires its own explicit Product Owner implementation authorization before implementation begins. Authorization of the originating Issue does not authorize the separate Issue.
+- Use the `qa` or `independent-review` label to identify the review gate when tracking a finding as a separate Issue. Use `needs-product-owner` when a Product Owner decision is pending.
+- Keep QA and Independent Code Review as separate, independent gates. One gate cannot substitute for the other when both are required.
+- Do not silently discard findings. Record their evidence, disposition, rationale, and resolution or remaining impact.

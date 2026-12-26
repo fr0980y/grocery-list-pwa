@@ -89,8 +89,13 @@ They must be followed alongside the common agent instructions, workflow instruct
 ## 9. Include Security in Quality Assurance and Code Review
 
 - Security must be considered throughout requirements analysis, design, implementation, testing, and verification whenever relevant to the work.
-- QA and independent Code Review must assess security implications within their respective responsibilities when those assessments are applicable to the assignment.
-- Formal QA and Code Review assignments follow the risk-based selection criteria in the workflow instructions. This does not remove the obligation to identify, report, and address security concerns during other work.
+- QA and Independent Code Review must assess security implications within their respective responsibilities when applicable to the assignment.
+- The baseline quality-gate requirements in the workflow instructions remain mandatory:
+  - Application-code changes require both QA and Independent Code Review, regardless of change size.
+  - Test and test-infrastructure changes require both QA and Independent Code Review, regardless of change size.
+  - Architecture and technical-design changes require Independent Code Review, with QA as applicable.
+  - Documentation and other changes receive the applicable verification defined by the workflow instructions.
+- Security-sensitive implications may require additional focused analysis, verification, or specialist involvement. They do not remove or weaken any otherwise-required quality gate.
 - Changes with meaningful security, privacy, access-control, data-protection, or other security-sensitive implications require appropriate security-focused verification and independent scrutiny.
 - High-risk security-sensitive work must receive the applicable independent quality and security checks regardless of assignment size.
 - Security findings must be documented with sufficient detail to understand their impact and recommended remediation, without unnecessarily exposing sensitive information.

@@ -62,7 +62,12 @@ On larger screens, the navigation may adapt to a suitable desktop layout, but al
 
 ### 3.4 Settings Access
 
-Settings should be accessible without occupying a primary navigation position.
+Settings must be accessible through a consistent, clearly identifiable secondary navigation control.
+
+- The control must be available from the primary application destinations.
+- It must remain accessible on mobile and desktop layouts.
+- Selecting it opens the Settings screen.
+- Settings must not occupy a primary navigation position.
 
 The Settings screen contains exactly two preferences:
 

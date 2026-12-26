@@ -39,7 +39,8 @@ Follow the applicable instructions together. If a material conflict cannot reaso
 - Identify material gaps, inconsistencies, or outdated information rather than silently making assumptions.
 - Reuse established project terminology and concepts consistently.
 - Keep reusable AI-SDT framework guidance separate from project-specific requirements, decisions, architecture, and implementation details.
-- Do not introduce framework-development records, experimental framework history, or reusable framework observations into ordinary consuming-project documentation unless explicitly authorized. The narrow opt-in rule in Section 11 permits the Engineering Manager / Orchestrator to maintain only an already-existing `.github/agent-observations.md` for qualifying reusable framework observations.
+- Do not introduce framework-development records, experimental framework history, or reusable framework observations into ordinary consuming-project documentation unless explicitly authorized.
+- Use the established workflow for reporting observations and determining whether they warrant tracked follow-up work. Do not create or maintain persistent observation logs.
 
 ## 3. Be Accurate and Evidence-Based
 
@@ -166,18 +167,29 @@ Additional expectations:
 - Avoid recording trivial inconveniences or unrelated project issues as reusable framework observations.
 - Continue assigned work when safe and practical; observations should not unnecessarily interrupt development or become a separate workflow stage.
 - Do not independently modify shared AI-SDT instructions or framework policy based on an observation. Framework changes require the appropriate review and user approval.
-- Normal observation identification and reporting are mandatory regardless of whether persistent observation logging is enabled.
-- Persistent logging is enabled only when `.github/agent-observations.md` exists as the exact expected regular file in the active repository. Its existence is the sole activation condition; a directory or symlink does not satisfy activation. Do not use the file's contents to decide whether logging is enabled. Its contents may be read for qualifying-entry maintenance.
-- Do not create `.github/agent-observations.md`, its parent directory, another log file, or any alternative log location. If the file does not exist, skip persistent log duties entirely.
-- When the file exists, the narrowly scoped existence-based authorization allows only the Engineering Manager / Orchestrator to maintain that exact file. Specialists must report observations through normal handoffs and must not create, edit, or request edits to the log.
-- Persistent log maintenance does not authorize implementing logged suggestions, changing requirements or scope, modifying framework instructions, or weakening normal project issue tracking, milestone or documentation processes, blocker handling, QA, independent review, or serious-risk escalation.
+- Do not create, edit, maintain, or request maintenance of persistent observation logs or alternative observation-tracking files.
+- Meaningful observations that warrant durable ownership, scheduling, acceptance criteria, or coordinated follow-up should be referred to the Engineering Manager / Orchestrator for evaluation and possible GitHub Issue creation.
+- Minor observations may remain in ordinary handoffs or completion reports without creating additional tracking work.
+- Observation reporting does not authorize implementing a suggested improvement, changing requirements or scope, or bypassing normal project approval and quality processes.
+- Continue normal blocker handling, serious-risk escalation, QA, and independent review regardless of whether an observation is recorded as a separate Issue.
 
-## 12. Observation Evaluation and Retention
+## 12. Observation Evaluation and Continuous Improvement
 
-The Engineering Manager / Orchestrator is responsible for evaluating reported observations, identifying recurring patterns, and determining appropriate follow-up and retention.
+The Engineering Manager / Orchestrator is responsible for evaluating reported observations, identifying recurring patterns, and determining appropriate follow-up.
 
-Follow the observation evaluation, handling, and retention procedures defined in **Section 13 of `.github/instructions/workflow.instructions.md` — Observation Handling and Continuous Improvement**.
+The Engineering Manager should distinguish between:
+
+- Project-specific defects or improvements that belong in the project's operational workflow.
+- Reusable AI-SDT framework improvements that may warrant separate framework-level consideration.
+- Minor observations that do not justify additional tracked work.
+- Urgent risks or blockers requiring immediate attention under the applicable workflow.
+
+When an observation warrants independently managed work, the Engineering Manager should coordinate its evaluation and tracking through the appropriate GitHub Issue and Project workflow.
+
+Do not create a parallel observation log or use ordinary project documentation as a substitute for the operational tracking process.
+
+Follow the observation evaluation, handling, and continuous-improvement procedures defined in **Section 13 of `.github/instructions/workflow.instructions.md` — Observation Handling and Continuous Improvement**.
 
 ---
 
-These instructions establish universal expectations for all AI-SDT agents. Detailed assignment classification, delegation, workflow procedures, approvals, authorization boundaries, quality-gate selection, revision cycles, milestone tracking, completion verification, and escalation are defined in the workflow instructions. Security-specific safeguards and restrictions are defined in the security instructions.
+These instructions establish universal expectations for all AI-SDT agents. Detailed assignment classification, delegation, workflow procedures, approvals, authorization boundaries, quality-gate selection, revision cycles, Project tracking, completion verification, and escalation are defined in the workflow instructions. Security-specific safeguards and restrictions are defined in the security instructions.
