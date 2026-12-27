@@ -774,7 +774,7 @@ The following baseline requirements apply:
 
 The EM determines the specific scope of applicable checks during planning and records the requirements and rationale in the Issue when work is tracked.
 
-A high-risk assignment requires all applicable independent assessments and safeguards regardless of its size or work type.
+A high-risk assignment requires all applicable independent assessments and safeguards regardless of its size or change category.
 
 ### 10.1 QA requirements
 
