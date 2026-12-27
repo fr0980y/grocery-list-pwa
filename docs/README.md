@@ -212,7 +212,7 @@ Not every small maintenance task, routine step, or adaptive assignment requires 
 
 Parent Issues may describe larger outcomes and organize independently manageable child Issues. Each independently managed implementation assignment must have its own appropriate scope, acceptance criteria, ownership, and explicit implementation authorization.
 
-Issue status, including `Ready`, does not independently grant implementation authorization. Authorization must be explicitly provided and recorded in the Issue.
+Issue status, including `Todo`, does not independently grant implementation authorization. Authorization must be explicitly provided and recorded in the Issue; `Todo` is used only after that authorization is recorded and dependencies are satisfied.
 
 Repository documentation remains authoritative for product and technical decisions. Operational tracking must not silently redefine that baseline.
 
@@ -236,7 +236,7 @@ Documentation changes must be reviewed for consistency with other authoritative 
 
 Operational execution status and verification evidence belong in the appropriate GitHub Issue and pull request records, rather than being duplicated in product documentation.
 
-The existence of an approved plan does not imply implementation authorization. The existence of implementation authorization does not imply authorization for commits, pushes, PR creation or updates, merges, deployment, or publication. Those actions require their own authorization under the project's workflow.
+The existence of an approved plan does not imply implementation authorization. Implementation authorization does not imply authorization for consequential Git operations. The workflow permits an optional, Issue-specific authorization for branch creation, staging, committing, pushing, and creating one PR; updating an existing PR, merging, deployment, and publication remain separately authorized actions.
 
 ## 8. Current Documentation Baseline
 
