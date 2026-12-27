@@ -519,7 +519,7 @@ This plan defines the milestone baseline. GitHub Issues are the operational reco
 6. Ensure that the relevant GitHub Issue defines the work's objective, bounded scope, acceptance criteria, accountable owner, and dependencies.
 7. Confirm that explicit implementation authorization has been recorded for that Issue before implementation begins.
 
-A `Ready` status indicates that work is sufficiently defined and prepared; it does not independently authorize implementation. Each independently manageable Issue or child Issue requires its own explicit authorization. Authorization of a parent Issue does not authorize its children.
+A `Todo` status indicates that work is sufficiently defined, dependencies are satisfied, and explicit implementation authorization has been recorded; the status itself does not replace that authorization record. Each independently manageable Issue or child Issue requires its own explicit authorization. Authorization of a parent Issue does not authorize its children.
 
 ### During implementation
 
@@ -543,7 +543,7 @@ A `Ready` status indicates that work is sufficiently defined and prepared; it do
 - Record unresolved issues explicitly rather than silently accepting them.
 - The Engineering Manager coordinates Issue and Project status and determines whether the applicable completion conditions have been met.
 
-A phase being planned or its Issue being marked Ready does not establish that the phase has been implemented or verified. Phase and milestone completion must reflect actual deliverables and evidence.
+A phase being planned or its Issue being marked Todo does not establish that the phase has been implemented or verified. Phase and milestone completion must reflect actual deliverables and evidence.
 
 ## 9. Dependencies, risks, and deferred questions
 

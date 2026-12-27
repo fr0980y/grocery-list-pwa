@@ -270,7 +270,7 @@ The configured fields and values are:
 
 | Field | Configured values or use |
 |---|---|
-| **Status** | Backlog, Ready, In Progress, In Review, Blocked, Done |
+| **Status** | Backlog, Todo, In Progress, In Review, Done, Not planned, Duplicate |
 | **Issue Type** | Bug, Enhancement, Feature, Technical Debt, Documentation |
 | **Priority** | Critical, High, Medium, Low |
 | **Severity** | Critical, High, Medium, Low; use only for Bug Issues |
@@ -308,20 +308,21 @@ The EM owns overall status coordination and is responsible for keeping Issue and
 
 Use the established Project statuses:
 
-- **Backlog:** Recorded work that is not currently ready for implementation. This includes future considerations and work awaiting refinement or prioritization.
-- **Ready:** Work is sufficiently defined and has explicit user implementation authorization recorded in the Issue.
-- **In Progress:** Authorized work is actively being performed.
-- **In Review:** Implementation is awaiting required review, verification, or completion of an open PR.
-- **Blocked:** Work cannot safely or meaningfully proceed because of an unresolved dependency, decision, permission, or other blocker.
-- **Done:** Delivery and required verification are complete under the applicable completion criteria.
+- **Backlog:** Work that is recorded but is not yet authorized and ready to begin. This includes future considerations and work awaiting refinement, prioritization, or a required decision.
+- **Todo:** Work is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded in the Issue. Implementation has not yet begun.
+- **In Progress:** Authorized implementation, correction, required verification, or pre-PR delivery preparation is actively being performed. This status may remain while the work is PR-ready but awaiting separate Product Owner authorization to create a PR.
+- **In Review:** Implementation and required pre-PR quality gates are complete, and an open pull request is awaiting review or merge.
+- **Done:** The agreed outcome has been delivered, required verification is complete, and the Issue's completion evidence is current.
+- **Not planned:** The Product Owner has decided that the proposed work will not be pursued.
+- **Duplicate:** The Issue duplicates another tracked Issue and links to the canonical Issue.
 
 Status alone never grants authorization.
 
-An Issue must not be moved to **Ready** merely because its scope and acceptance criteria are defined. The user's explicit implementation authorization must first be obtained and recorded.
+An Issue must not be moved to **Todo** merely because its scope and acceptance criteria are defined. The Product Owner's explicit implementation authorization must first be obtained and recorded, and dependencies must be satisfied.
 
 An Issue must not be marked **Done** merely because implementation is complete or a PR has been created. Applicable completion criteria must be satisfied.
 
-The EM may move work to **Blocked** when circumstances warrant it, recording the reason and what is needed to resume.
+The Project has no **Blocked** status. When work is blocked, record the reason, impact, attempted actions, and required decision or dependency in the Issue and retain the status that accurately reflects the last valid lifecycle stage. Do not invent or substitute a Project status.
 
 Do not use Project status to imply that deferred or canceled work was delivered. Record its actual disposition and close it when appropriate without inventing additional statuses.
 
@@ -374,7 +375,7 @@ Future considerations normally remain in **Backlog** and are not implementation-
 
 A future consideration must not be treated as approved scope, scheduled implementation, or a commitment.
 
-When it becomes actionable, refine it into an appropriately scoped Issue, establish acceptance criteria and applicable checks, and obtain explicit implementation authorization before moving it to **Ready**.
+When it becomes actionable, refine it into an appropriately scoped Issue, establish acceptance criteria and applicable checks, and obtain explicit implementation authorization before moving it to **Todo**.
 
 ### 4.9 Deferred and canceled work
 
@@ -510,6 +511,7 @@ Unless the user explicitly authorizes additional actions, implementation authori
 
 Implementation authorization does not permit:
 
+- Creating or switching to a branch.
 - Staging changes.
 - Committing changes.
 - Pushing branches or tags.
@@ -520,7 +522,7 @@ Implementation authorization does not permit:
 - Changes to permissions, credentials, or security-sensitive configuration.
 - Other consequential external actions.
 
-Each of these actions requires separate explicit user authorization unless a future, explicitly approved autonomy policy establishes a different boundary.
+Each of these actions requires separate explicit user authorization. The narrowly scoped optional authorization in Section 6.6 is the only exception for branch creation, staging, committing, pushing, and creating one pull request; it never authorizes merging, deployment, release, or other excluded actions.
 
 ### 6.4 Consequential actions requiring explicit authorization
 
@@ -528,6 +530,7 @@ Certain actions require explicit user authorization before execution, even when 
 
 These include:
 
+- Creating or switching to a branch for the work.
 - Committing or pushing changes to a repository.
 - Creating or updating a pull request.
 - Merging pull requests or branches.
@@ -553,6 +556,39 @@ When it is unclear whether an action or decision is authorized:
 - Continue unrelated work only when it remains safe and within approved scope.
 
 The availability of an execution tool or permission does not establish workflow authorization.
+
+### 6.6 Optional branch, commit, push, and pull-request authorization
+
+The Product Owner may optionally authorize Copilot to perform a defined source-control delivery sequence for an individual managed Issue. This is an opt-in convenience, not a change to the default authority model.
+
+The authorization must be recorded in that Issue's **Optional Git and Pull Request Authorization** section and must explicitly identify the Product Owner, date, authorized Issue scope, and base branch. The default is **Not authorized**. A blank or defaulted field, implementation authorization, plan approval, Project status, Copilot permission setting, or prior authorization for another Issue does not grant this authority.
+
+When the Issue records **Granted**, the authorization may permit only these actions for that Issue's approved change set:
+
+1. Create one new, Issue-specific branch from the specified, current base branch. Prefer creating it before implementation begins.
+2. Stage only the exact files changed within the approved Issue scope.
+3. Review the staged diff and create a commit.
+4. Push that branch to the configured repository remote.
+5. Create one pull request targeting the authorized base branch, using the repository's `.github/pull_request_template.md` and the established title convention.
+
+This authorization is independent of implementation authorization. It may be granted before implementation so the branch can be created at the start, or later if the repository state can be verified safely. If it is granted after local changes exist, the Lead Developer must confirm that every relevant change belongs to the authorized Issue before creating a branch or staging anything.
+
+**Required safeguards:**
+
+- Branch creation is permitted at the start of implementation once the authorization, base branch, and clean-working-tree safeguards are verified. Staging, committing, pushing, and PR creation are permitted only after the required QA and ICR gates have passed, blocking findings have been resolved, and the EM preflight is complete.
+- Before branch creation, verify the repository, current base branch, base freshness, and working-tree state. If unrelated, untracked, or ambiguous changes are present, stop and report them. Do not stash, reset, clean, discard, or silently include them.
+- Do not overwrite or force-update an existing branch. If the intended branch already exists or the base branch cannot be safely verified, stop and ask the EM for direction.
+- Use the repository's branch convention: `<type>/<short-kebab-case-description>` (for example, `fix/...`, `feat/...`, or `docs/...`).
+- Stage explicit authorized paths only. Never use `git add .` or `git add -A` for this workflow. Inspect the complete staged diff before committing; unapproved paths or changes block the operation.
+- Use a conventional commit title. By default, the commit title and PR title must be identical.
+- Push only the authorized Issue branch. Do not force-push.
+- Use the repository PR template and include the appropriate Issue reference. Report the actual PR URL, branch, base, commit, changed paths, and observed checks.
+- If the required Git or GitHub tooling is unavailable or unauthenticated, stop and report the limitation. Do not install tools, change permissions, request credentials, or use an alternate identity to work around it.
+- If any step fails or its result is uncertain, stop before attempting a potentially duplicative action and report the exact state.
+
+This authorization does **not** permit updating an existing PR, merging, deleting branches, force-pushing, deploying, releasing, changing repository settings or permissions, or performing any other consequential action not listed above. Those actions require their own explicit authorization. In particular, creating a PR never authorizes merging it.
+
+If this optional authorization is not granted, the existing workflow remains unchanged: prepare and report a PR-ready package, but do not create a branch, stage, commit, push, or create a PR.
 
 ## 7. Agent Selection and Delegation
 
@@ -1035,7 +1071,7 @@ For tracked work, the Issue must reflect the actual outcome and evidence.
 
 If a PR is part of the delivery process, the Issue remains **In Review** while the PR is open and awaiting merge. After the PR is merged, the EM verifies the final acceptance criteria, applicable checks, documentation, and delivery evidence before moving the Issue to **Done**.
 
-Creating or updating a PR is not authorized by implementation approval. PR creation, updates, commits, pushes, and merges remain separate consequential actions requiring explicit user authorization.
+Creating or updating a PR is not authorized by implementation approval. The optional, Issue-specific authorization in Section 6.6 may authorize branch creation, staging, committing, pushing, and creation of one PR. Updating an existing PR and merging remain separately unauthorized unless the Product Owner explicitly authorizes those actions.
 
 For work that does not require a PR, the Issue may move to **Done** when acceptance criteria and applicable checks pass and all required deliverables are verified.
 
@@ -1057,7 +1093,7 @@ The preflight includes verifying, as applicable:
 
 The EM's preflight is a coordination and delivery check, not a replacement for QA or ICR and not an additional independent quality gate. The EM must not characterize work as PR-ready when required checks remain incomplete or blocking findings remain unresolved.
 
-The preflight does not authorize PR creation or any other consequential Git operation.
+The preflight does not itself authorize PR creation or any other consequential Git operation. The EM may proceed with the narrowly listed delivery actions only when the Issue's optional authorization is explicitly **Granted** and every condition in Section 6.6 is satisfied.
 
 ### 13.3 Accepted exceptions
 
@@ -1125,6 +1161,33 @@ A separate user approval checkpoint is not required merely to declare an evidenc
 
 Milestone completion does not automatically authorize a commit, push, PR creation or update, merge, deployment, publication, or other consequential action.
 
+### 13.6 Issue body maintenance and lifecycle comments
+
+For managed work, the GitHub Issue body is the current operational summary; Issue comments are the chronological record of meaningful workflow milestones. The EM maintains both.
+
+**Issue body maintenance**
+
+- Keep the Issue body current as scope, implementation, verification, PR, review, and completion evidence become known.
+- Update acceptance-criteria and verification checkboxes only when supported by actual evidence.
+- Keep authorization, current next action, blockers, PR references, and completion evidence accurate.
+- After merge, complete the applicable completion-evidence fields and verify the Issue's final disposition before marking the Project item Done.
+- Do not leave the Issue body describing work as pending when it has been completed, or describe work as complete while required evidence is missing.
+
+**Consolidated milestone comments**
+
+The EM posts one concise, consolidated comment for each applicable milestone. Specialists provide findings and handoffs to the EM; they do not each post routine status comments.
+
+1. **Implementation started:** Post when substantive implementation actually begins. Record the Issue scope, implementation authorization reference, accountable human owner, responsible AI-SDT role(s), and start date. If the optional authorization was granted, include the new branch and base branch.
+2. **Implementation and quality complete:** Post only after implementation is complete, all required QA/ICR gates have passed, and blocking findings are resolved. Summarize the change and files, development verification, QA and ICR outcomes, correction-cycle count, material observations and their dispositions, unresolved limitations, and whether optional PR authorization was granted. Do not call a blocked or unperformed gate a pass.
+3. **Review findings and correction plan:** When formal QA/ICR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
+4. **Pull request opened:** After the PR is actually created, record its title and URL, branch, base, commit SHA, changed paths, and the observed status of CI/checks and requested or submitted reviews. Do not claim checks passed when they are pending or absent.
+5. **PR delivery inspection complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the inspection disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
+6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, required QA/ICR outcomes, verification evidence, documentation updates, remaining follow-up, and final Issue/Project disposition.
+
+Do not post comments for every command, routine file edit, or minor status movement. Avoid duplicate milestone comments; inspect existing comments before creating one. Correct factual errors without erasing meaningful history. Material blockers may be reported promptly rather than waiting for the next milestone.
+
+Comments created through a connected GitHub account are attributed by GitHub to that account. Do not imply that the platform has posted them under a separate AI identity. The comment body may identify the responsible AI-SDT role and milestone.
+
 ## 14. Blockers, Conflicts, and Escalation
 
 Agents should resolve routine issues independently when they fall within their assigned authority and approved scope.
@@ -1160,7 +1223,7 @@ When work is blocked, record in the Issue when one exists:
 - What decision, action, or dependency is needed.
 - Who is responsible for the next step.
 
-The EM may set the Project status to **Blocked** and communicate the issue to the user.
+The Project has no **Blocked** status. Retain the current lifecycle status that accurately reflects the work's last valid stage, record the blocker and required next action in the Issue, and communicate it to the user. For example, work awaiting refinement or authorization remains **Backlog**; authorized work not yet started remains **Todo**; active implementation remains **In Progress**; and an open PR remains **In Review**.
 
 Do not change approved scope or bypass an authorization requirement merely to remove a blocker.
 

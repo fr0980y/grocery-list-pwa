@@ -45,7 +45,26 @@ Record the Product Owner's explicit authorization before implementation begins.
 
 Authorization applies only to this Issue and its recorded scope. Parent Issue authorization does not authorize child Issues, and authorization of one child does not authorize its siblings.
 
-Implementation authorization permits in-scope implementation, local file modifications, testing, verification, and related Issue/Project coordination. It does not authorize staging, committing, pushing, creating or updating pull requests, merging, deploying, releasing, or other consequential external actions. Those actions require separate explicit authorization.
+Implementation authorization permits in-scope implementation, local file modifications, testing, verification, and related Issue/Project coordination. It does not by itself authorize branch creation, staging, committing, pushing, creating or updating pull requests, merging, deploying, releasing, or other consequential external actions. The optional authorization below may separately authorize only the listed branch, staging, commit, push, and one-PR actions for this Issue. All other consequential actions remain separately unauthorized.
+
+## Optional Git and Pull Request Authorization
+
+This section is optional and defaults to **Not authorized**. Complete it only when the Product Owner wants Copilot to create an Issue-specific branch and, after implementation and required quality gates, stage, commit, push, and open one pull request using the repository's standard PR format.
+
+- **Authorization:** Not authorized
+- **Authorized by:**
+- **Date:**
+- **Authorized Issue scope:** This Issue's approved implementation scope only.
+- **Base branch:** `main`
+- **Branch name:** AI-SDT may generate `<type>/<short-kebab-case-description>` unless specified here.
+
+Change **Authorization** to **Granted** and complete the authorization details to opt in. This authorization is separate from implementation authorization and does not authorize scope expansion.
+
+When granted, the permitted sequence is: create one new branch before implementation when possible; after implementation, required QA and ICR, and EM preflight pass, stage only approved files, inspect the staged diff, commit, push that branch, and create one PR using `.github/pull_request_template.md`. The commit title and PR title should match.
+
+It does **not** authorize updating an existing PR, merging, deleting branches, force-pushing, deploying, releasing, or changing repository settings. If the working tree contains unrelated or ambiguous changes, or any step cannot be verified safely, Copilot must stop and report rather than stash, reset, clean, discard, or include unrelated work.
+
+If left as **Not authorized**, the existing user-controlled branch and PR process remains in effect.
 
 ## Verification Expectations
 
@@ -82,7 +101,10 @@ Add work-specific verification details:
 
 Record evidence demonstrating that the acceptance criteria and applicable quality gates have been satisfied.
 
+- **Branch / commit:**
 - **Pull request:**
+- **PR inspection outcome and evidence:**
+- **Merge commit:**
 - **QA outcome and evidence:**
 - **Independent Code Review outcome and evidence:**
 - **Relevant test, lint, type-check, and build results:**
@@ -96,8 +118,8 @@ If a required gate is not applicable, record its rationale. If an approved excep
 
 - Native GitHub Project fields are maintained in the Project, not as labels: Status, Issue Type, Priority, Severity (Bug Issues only), Size, and Start Date. There is no separate Work Type field.
 - Use the appropriate milestone/phase labels when applicable.
-- **Backlog** means identified but not approved for execution. **Ready** means the work is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded in this Issue.
-- Creating this Issue, completing its plan, assigning an owner, or receiving a recommendation does not authorize implementation. Do not move it to **Ready** without explicit Product Owner authorization.
+- **Backlog** means identified but not yet authorized and ready to begin. **Todo** means the work is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded in this Issue; implementation has not yet begun.
+- Creating this Issue, completing its plan, assigning an owner, or receiving a recommendation does not authorize implementation. Do not move it to **Todo** without explicit Product Owner authorization.
 - Leave the Issue unassigned while implementation authorization is pending. Once implementation is explicitly authorized, assign one accountable human owner. Record the responsible AI-SDT specialist/agent role separately in the Issue. The Engineering Manager coordinates the work throughout, regardless of the human assignee.
 - Do not expand scope based on an assumption. Record proposed additions and obtain the required decision before proceeding.
 - Record material findings, their evidence, and their dispositions. Do not silently discard unresolved findings.
