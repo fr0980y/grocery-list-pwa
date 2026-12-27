@@ -27,7 +27,10 @@ import {
   AssociationOperationError,
   GroceryCatalogRetrievalError,
 } from "./index";
-import { type GroceryItemRecord } from "../../../shared/persistence";
+import {
+  type GroceryItemRecord,
+  type StoreRecord,
+} from "../../../shared/persistence";
 import type { StoreItemAssociation } from "../../../shared/domain";
 
 describe("store-item association operations", () => {
@@ -150,7 +153,15 @@ describe("store-item association operations", () => {
         database,
       ),
     ).rejects.toMatchObject({ code: "STORE_BRANCH_NOT_FOUND" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
 
+    await database.stores.add({
+      id: "store-1",
+      name: "Fresh Market",
+      normalizedName: "fresh market",
+      createdAt: 1,
+      updatedAt: 1,
+    });
     await database.storeBranches.add({
       id: "branch-1",
       storeId: "store-1",
@@ -166,6 +177,281 @@ describe("store-item association operations", () => {
         database,
       ),
     ).rejects.toMatchObject({ code: "GROCERY_ITEM_NOT_FOUND" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+  });
+
+  it("rejects malformed StoreBranch parents before writing", async () => {
+    const database = makeDatabase("association-create-malformed-branch-test");
+    await seedBranchAndItem(database);
+    await database.storeBranches.put({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "  Downtown  ",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      createStoreItemAssociation(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STORE_BRANCH" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+  });
+
+  it("rejects a persisted StoreBranch identity mismatch before writing", async () => {
+    const database = makeDatabase(
+      "association-create-store-branch-identity-mismatch-test",
+    );
+    await seedBranchAndItem(database);
+    vi.spyOn(database.storeBranches, "get").mockResolvedValueOnce({
+      id: "Different-Branch",
+      storeId: "store-1",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      createStoreItemAssociation(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STORE_BRANCH" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+  });
+
+  it("rejects a missing owning Store before writing", async () => {
+    const database = makeDatabase("association-create-missing-store-test");
+    await seedBranchAndItem(database);
+    await database.stores.delete("store-1");
+
+    await expect(
+      createStoreItemAssociation(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "STORE_NOT_FOUND" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+  });
+
+  it.each([
+    ["id", " store-1 "],
+    ["name", "  Fresh Market  "],
+    ["normalizedName", "wrong-normalized-name"],
+    ["createdAt", -1],
+    ["updatedAt", -1],
+  ])(
+    "rejects a Store with malformed %s before writing",
+    async (field, value) => {
+      const database = makeDatabase(
+        `association-create-malformed-store-${field}-test`,
+      );
+      await seedBranchAndItem(database);
+      const store: StoreRecord = {
+        id: "store-1",
+        name: "Fresh Market",
+        normalizedName: "fresh market",
+        createdAt: 1,
+        updatedAt: 1,
+      };
+      if (field === "id") store.id = value as string;
+      if (field === "name") store.name = value as string;
+      if (field === "normalizedName") {
+        store.normalizedName = value as string;
+      }
+      if (field === "createdAt") store.createdAt = value as number;
+      if (field === "updatedAt") store.updatedAt = value as number;
+      if (field === "id") {
+        vi.spyOn(database.stores, "get").mockResolvedValueOnce(store);
+      } else {
+        await database.stores.put(store, "store-1");
+      }
+
+      await expect(
+        createStoreItemAssociation(
+          { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+          database,
+        ),
+      ).rejects.toMatchObject({ code: "INVALID_STORE" });
+      await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    },
+  );
+
+  it("rejects a StoreBranch and Store mismatch before writing", async () => {
+    const database = makeDatabase("association-create-store-mismatch-test");
+    await seedBranchAndItem(database);
+    vi.spyOn(database.stores, "get").mockResolvedValueOnce({
+      id: "different-store",
+      name: "Fresh Market",
+      normalizedName: "fresh market",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      createStoreItemAssociation(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STORE" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+  });
+
+  it("rejects malformed GroceryItems with the exact catalog error and no write", async () => {
+    const database = makeDatabase(
+      "association-create-malformed-grocery-item-test",
+    );
+    await seedBranchAndItem(database);
+    await database.groceryItems.put({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: "not-approved",
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const error = await createStoreItemAssociation(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(GroceryCatalogRetrievalError);
+    expect(error).toMatchObject({ code: "INVALID_GROCERY_ITEM" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+  });
+
+  it("rejects a persisted GroceryItem identity mismatch before writing", async () => {
+    const database = makeDatabase(
+      "association-create-grocery-item-identity-mismatch-test",
+    );
+    await seedBranchAndItem(database);
+    vi.spyOn(database.groceryItems, "get").mockResolvedValueOnce({
+      id: "Different-Item",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const error = await createStoreItemAssociation(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(GroceryCatalogRetrievalError);
+    expect(error).toMatchObject({ code: "INVALID_GROCERY_ITEM" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+  });
+
+  it("validates a malformed branch before duplicate detection", async () => {
+    const database = makeDatabase(
+      "association-create-branch-before-duplicate-test",
+    );
+    await seedBranchAndItem(database);
+    await database.storeBranches.put({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "  Downtown  ",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-Existing",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      createStoreItemAssociation(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STORE_BRANCH" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(1);
+  });
+
+  it("validates a malformed Store before duplicate detection", async () => {
+    const database = makeDatabase(
+      "association-create-store-before-duplicate-test",
+    );
+    await seedBranchAndItem(database);
+    await database.stores.put({
+      id: "store-1",
+      name: "  Fresh Market  ",
+      normalizedName: "fresh market",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-Existing",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      createStoreItemAssociation(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STORE" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(1);
+  });
+
+  it("validates a malformed GroceryItem before duplicate detection", async () => {
+    const database = makeDatabase(
+      "association-create-item-before-duplicate-test",
+    );
+    await seedBranchAndItem(database);
+    await database.groceryItems.put({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: "not-approved",
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-Existing",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const error = await createStoreItemAssociation(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(GroceryCatalogRetrievalError);
+    expect(error).toMatchObject({ code: "INVALID_GROCERY_ITEM" });
+    await expect(database.storeItemAssociations.count()).resolves.toBe(1);
   });
 
   it("rejects duplicate associations by compound key", async () => {
