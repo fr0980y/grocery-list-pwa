@@ -3,17 +3,23 @@ import {
   createTimestamp,
   generateId,
   isValidLocation,
+  isValidName,
   isValidTimestamp,
+  normalizeName,
   type StoreItemAssociation,
 } from "../../../shared/domain";
 import {
   db,
   getDatabaseReadiness,
   type GroceryListDatabase,
+  type StoreRecord,
 } from "../../../shared/persistence";
 import { isConstraintError, isValidId } from "./shared";
 import { isValidStoreBranchRecord } from "./branches";
-import { toGroceryItem } from "./grocery-items";
+import {
+  GroceryCatalogRetrievalError,
+  toGroceryItem,
+} from "./grocery-items";
 
 export interface CreateStoreItemAssociationInput {
   /** Existing store branch identifier. */
@@ -29,6 +35,7 @@ export type AssociationOperationErrorCode =
   | "INVALID_STORE_BRANCH_ID"
   | "INVALID_GROCERY_ITEM_ID"
   | "STORE_BRANCH_NOT_FOUND"
+  | "INVALID_STORE"
   | "STORE_NOT_FOUND"
   | "GROCERY_ITEM_NOT_FOUND"
   | "ASSOCIATION_ALREADY_EXISTS"
@@ -123,6 +130,28 @@ const toStoreItemAssociation = (
     updatedAt: record.updatedAt,
   };
 };
+
+/**
+ * Validates a persisted Store record and its relationship to an owning branch.
+ *
+ * @param record Persisted Store candidate.
+ * @param expectedId Owning Store identifier referenced by the branch.
+ * @returns True only when the Store identity, name, normalized name, and
+ * timestamps satisfy the persisted Store contract.
+ */
+const isValidStoreRecord = (
+  record: StoreRecord,
+  expectedId: string,
+): boolean =>
+  isValidId(record.id) &&
+  record.id === record.id.trim() &&
+  record.id === expectedId &&
+  isValidName(record.name) &&
+  record.name === record.name.trim() &&
+  typeof record.normalizedName === "string" &&
+  normalizeName(record.name) === record.normalizedName &&
+  isValidTimestamp(record.createdAt) &&
+  isValidTimestamp(record.updatedAt);
 
 /**
  * Lists all persisted grocery-item associations for an existing store branch.
@@ -304,8 +333,9 @@ export async function getStoreItemAssociation(
  * @param database Optional database instance; defaults to the singleton.
  * @returns The newly created public StoreItemAssociation value.
  * @throws Throws AssociationOperationError for invalid or missing references,
- * and for confirmed duplicate associations. Passes through other persistence
- * failures unchanged.
+ * including malformed Store or StoreBranch records, and for confirmed duplicate
+ * associations. A malformed GroceryItem throws GroceryCatalogRetrievalError
+ * with INVALID_GROCERY_ITEM. Passes through other persistence failures unchanged.
  */
 export async function createStoreItemAssociation(
   input: CreateStoreItemAssociationInput,
@@ -346,6 +376,7 @@ export async function createStoreItemAssociation(
     await database.transaction(
       "rw",
       [
+        database.stores,
         database.storeBranches,
         database.groceryItems,
         database.storeItemAssociations,
@@ -358,12 +389,42 @@ export async function createStoreItemAssociation(
             "The store branch could not be found.",
           );
         }
+        if (
+          !isValidStoreBranchRecord(branch) ||
+          branch.id !== storeBranchId
+        ) {
+          throw new AssociationOperationError(
+            "INVALID_STORE_BRANCH",
+            "The persisted store branch record is invalid.",
+          );
+        }
+
+        const store = await database.stores.get(branch.storeId);
+        if (!store) {
+          throw new AssociationOperationError(
+            "STORE_NOT_FOUND",
+            "The store owning the store branch could not be found.",
+          );
+        }
+        if (!isValidStoreRecord(store, branch.storeId)) {
+          throw new AssociationOperationError(
+            "INVALID_STORE",
+            "The persisted store record is invalid.",
+          );
+        }
 
         const item = await database.groceryItems.get(groceryItemId);
         if (!item) {
           throw new AssociationOperationError(
             "GROCERY_ITEM_NOT_FOUND",
             "The grocery item could not be found.",
+          );
+        }
+        toGroceryItem(item);
+        if (item.id !== groceryItemId) {
+          throw new GroceryCatalogRetrievalError(
+            "INVALID_GROCERY_ITEM",
+            "The persisted grocery item record is invalid.",
           );
         }
 
