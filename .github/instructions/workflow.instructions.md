@@ -963,7 +963,7 @@ The EM evaluates meaningful observations for:
 
 Do not create a persistent observation log, Markdown observation record, database, or duplicate tracking mechanism.
 
-An observation that warrants independently actionable follow-up should become a GitHub Issue with an appropriate description, evidence, priority, and label or work type.
+An observation that warrants independently actionable follow-up should become a GitHub Issue with an appropriate description, evidence, Issue Type, priority, and relevant labels.
 
 Use `future-consideration` when the opportunity is worth retaining but is not yet ready for implementation.
 
