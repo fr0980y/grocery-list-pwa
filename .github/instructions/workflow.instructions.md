@@ -763,7 +763,7 @@ QA and ICR are separate quality responsibilities. They are applied according to 
 
 The following baseline requirements apply:
 
-| Work type | QA | Independent Code Review |
+| Change category | QA | Independent Code Review |
 |---|---|---|
 | Application code changes | Required | Required |
 | Test code or test-infrastructure changes | Required | Required |
