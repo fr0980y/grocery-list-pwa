@@ -59,7 +59,7 @@ Respect the established division of responsibility between project records:
 
 - **Repository documentation:** Authoritative product requirements, architecture, technical decisions, standards, roadmap, and high-level milestone objectives and scope.
 - **GitHub Issues:** Authoritative operational records for individually tracked work, including objective, scope, acceptance criteria, ownership, dependencies, implementation authorization, findings, dispositions, progress, and verification evidence.
-- **GitHub Project:** Operational organization and visibility of Issues through status, work type, priority, size, hierarchy, and configured views.
+- **GitHub Project:** Operational organization and visibility of Issues through Status, Issue Type, Priority, Severity, Size, Start Date, hierarchy, and configured views.
 - **Pull requests:** Proposed changes, review discussion, and verification evidence associated with a change.
 - **Git history:** Authoritative record of commits and merged changes.
 
