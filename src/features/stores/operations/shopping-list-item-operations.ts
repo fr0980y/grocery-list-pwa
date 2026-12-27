@@ -25,6 +25,10 @@ import {
   isValidId,
   isValidNextAddSequence,
 } from "./shared";
+import {
+  GroceryCatalogRetrievalError,
+  toGroceryItem as toValidatedGroceryItem,
+} from "./grocery-items";
 
 /**
  * Input for adding a grocery item that already exists to a branch shopping
@@ -186,6 +190,8 @@ async function findShoppingList(
  * @returns The grocery item, branch/item association, and newly created entry.
  * @throws Throws ShoppingListItemOperationError for invalid identifiers,
  * missing branch/list/item records, or an existing shopping-list entry.
+ * Throws GroceryCatalogRetrievalError for malformed persisted grocery-item
+ * records or an ID mismatch.
  * Passes through other persistence failures unchanged.
  * Malformed persisted association locations or regular designations are
  * rejected before entry creation.
@@ -249,6 +255,13 @@ export async function addExistingGroceryItemToShoppingList(
         throw new ShoppingListItemOperationError(
           "GROCERY_ITEM_NOT_FOUND",
           "The grocery item could not be found.",
+        );
+      }
+      const validatedItem = toValidatedGroceryItem(itemRecord);
+      if (validatedItem.id !== groceryItemId) {
+        throw new GroceryCatalogRetrievalError(
+          "INVALID_GROCERY_ITEM",
+          "The persisted grocery item record is invalid.",
         );
       }
 
@@ -320,8 +333,8 @@ export async function addExistingGroceryItemToShoppingList(
         id: generateId(),
         shoppingListId: shoppingList.id,
         groceryItemId,
-        quantity: itemRecord.defaultQuantity,
-        unit: itemRecord.defaultUnit,
+        quantity: validatedItem.defaultQuantity,
+        unit: validatedItem.defaultUnit,
         addSequence,
         isPurchased: false,
         purchaseSequence: null,
@@ -358,7 +371,7 @@ export async function addExistingGroceryItemToShoppingList(
       });
 
       return {
-        groceryItem: toGroceryItem(itemRecord),
+        groceryItem: validatedItem,
         storeItemAssociation: association,
         shoppingListEntry: entry,
       };
