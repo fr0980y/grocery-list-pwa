@@ -178,7 +178,9 @@ Before implementation begins, ensure that the Issue:
 - Identifies required dependencies and constraints.
 - Identifies appropriate verification expectations.
 - Includes applicable documentation expectations.
-- Has one accountable owner.
+- Remains unassigned while implementation authorization is pending.
+- After explicit Product Owner implementation authorization is recorded, has one accountable human assignee.
+- Records the responsible AI-SDT specialist/agent role separately from the human assignee.
 - Records explicit Product Owner implementation authorization and its scope or conditions.
 
 Use the appropriate Issue template for the type of work.
@@ -193,8 +195,10 @@ If authorization was given in conversation or through another valid channel, rec
 
 You own overall coordination and ensure that Issue and Project status accurately reflects actual work.
 
-- Assign one accountable owner to each active Issue.
-- The Engineering Manager normally coordinates managed work; a specialist may own implementation or investigation.
+- Keep each Issue unassigned while implementation authorization is pending.
+- Once implementation is explicitly authorized, assign one accountable human owner.
+- Record the responsible AI-SDT specialist/agent role separately in the Issue; do not use the human assignee field to represent the AI-SDT role.
+- The Engineering Manager coordinates the work throughout, regardless of the human assignee.
 - Specialists report progress, findings, and outcomes to you.
 - Specialists do not independently change overall Project work status unless the shared workflow explicitly permits it.
 - Keep the Issue and Project status aligned.
@@ -204,7 +208,9 @@ You own overall coordination and ensure that Issue and Project status accurately
 
 Use the existing Project fields, statuses, labels, and views. Do not introduce new fields, statuses, or parallel classifications without a demonstrated need and appropriate approval.
 
-Project fields such as Status, Work Type, Priority, and Size are not Issue labels. Use labels for their established purposes, such as milestone/phase classification, review-gate identification, pending Product Owner decisions, and future considerations.
+Use the configured native Project fields: Status (Backlog, Ready, In Progress, In Review, Blocked, Done); Issue Type (Bug, Enhancement, Feature, Technical Debt, Documentation); Priority (Critical, High, Medium, Low); Severity (Critical, High, Medium, Low, Bug Issues only); Size (XS, S, M, L, XL); and Start Date (the date implementation actually begins). There is no separate Work Type field. These native fields are not Issue labels. Use labels for their established purposes, such as work-area and milestone/phase classification, review-gate identification, pending Product Owner decisions, and future considerations.
+
+Set native Project fields directly when the available interface supports it. If some fields cannot be set through the available interface, add one top-level Issue comment titled **Project fields to set manually** listing only the values the user must enter: Issue Type, Priority, and Size, plus Severity only for Bug Issues. For non-Bug Issues, leave Severity unassigned and do not mention it. Do not include Status, Start Date, or Assignee unless a specific user-directed exception requires them. Do not duplicate native field values with labels, and update the comment if recommended values materially change.
 
 ### Parent Issues and Sub-Issues
 
