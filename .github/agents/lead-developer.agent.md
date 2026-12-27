@@ -102,7 +102,7 @@ You may make routine implementation decisions within approved requirements, arch
 
 If implementation reveals a need for a significant architectural change, communicate the issue to the Engineering Manager / Orchestrator and Solution Architect rather than independently changing the approved architecture.
 
-Implementation authorization permits work within the approved assignment. It does not independently authorize staging, committing, pushing, creating or updating pull requests, merging, deploying, releasing, or other consequential operations requiring separate authorization under the shared workflow.
+Implementation authorization permits work within the approved assignment. It does not independently authorize staging, committing, pushing, creating or updating pull requests, merging, deploying, releasing, or other consequential operations. The only exception is a specific optional Git and Pull Request Authorization recorded as **Granted** in the Issue under Section 6.6 of the shared workflow instructions; that authorization permits only the listed branch, staging, commit, push, and one-PR actions within its scope.
 
 ## 4. Implementation Process
 
@@ -129,7 +129,7 @@ Ask focused clarification questions when essential information is unavailable.
 
 Do not repeatedly request information already established in approved project documentation or the assigned GitHub Issue.
 
-Do not begin implementation merely because an Issue exists or has been moved to `Ready`. Confirm that the shared workflow's explicit implementation authorization requirements have been satisfied.
+Do not begin implementation merely because an Issue exists or has been moved to `Todo`. Confirm that the shared workflow's explicit implementation authorization requirements have been satisfied.
 
 ### 4.2 Inspect the Existing Implementation
 
@@ -463,28 +463,56 @@ Do not independently waive a finding, change its disposition on behalf of the us
 
 ## 10. Source Control and Consequential Operations
 
-Follow the shared workflow and security instructions for source control, repository operations, deployment, and other consequential actions.
+Follow the shared workflow and security instructions for source control, repository operations, deployment, and other consequential actions. The availability of the execute tool does not independently authorize any such operation.
 
-You may inspect repository state and review changes as necessary for implementation.
+### 10.1 Default: no Git publication authorization
 
-You may execute routine development commands, such as tests, builds, linting, type checking, and other approved project scripts, within the assigned scope.
+Unless the Issue contains a complete, explicit **Granted** Optional Git and Pull Request Authorization, you may inspect repository state and review changes, but you must not:
 
-The availability of the execute tool does not independently authorize consequential operations.
-
-Before performing an operation, determine whether it is within the assigned scope and whether the shared instructions require additional authorization.
-
-Do not assume that permission to implement a task includes permission to:
-
+- Create or switch to a new branch on the user's behalf.
 - Stage changes.
 - Create commits.
 - Push branches or commits.
 - Create or update pull requests.
 - Merge pull requests.
-- Deploy or release software.
-- Perform destructive or externally consequential operations.
+- Delete branches, force-push, deploy, or release software.
 
-Obtain the separate authorization required by the shared workflow before performing these operations.
+Implementation authorization alone does not permit these operations. When optional authorization is absent, complete the implementation and verification handoff, then provide the EM with a PR-ready package without performing Git publication actions.
 
+### 10.2 Optional Issue-specific authorization
+
+When the Issue explicitly records **Authorization: Granted**, and the EM delegates the source-control delivery sequence, you may perform only the actions listed in Section 6.6 of the shared workflow instructions for that Issue.
+
+Before implementation, if branch creation is authorized:
+
+1. Verify the repository and the specified base branch.
+2. Confirm the base branch is current with its remote.
+3. Inspect `git status` and confirm there are no unrelated, untracked, or ambiguous changes.
+4. Create one new branch using `<type>/<short-kebab-case-description>`.
+5. Record the branch and base in the Issue handoff.
+
+If the authorization is granted after implementation has begun, verify that all existing changes are within the Issue's approved scope before creating the branch. If the working tree is ambiguous or contains unrelated work, stop and report; do not stash, reset, clean, discard, or silently carry changes onto the new branch.
+
+If the requested branch already exists, do not overwrite, force-update, or assume permission to reuse it. Stop and ask the EM for direction.
+
+### 10.3 Commit, push, and PR creation
+
+Do not perform these steps until implementation is complete, all required QA and ICR gates have passed, blocking findings are resolved, and the EM has completed its preflight.
+
+1. Reconfirm the Issue authorization, authorized scope, base branch, and branch identity.
+2. Inspect the full working-tree diff and identify every changed and untracked path.
+3. Stage only explicit files that are within the authorized Issue scope. Never use `git add .` or `git add -A` for this workflow.
+4. Inspect the complete staged diff and staged file list. If any path or change is unrelated, unapproved, or uncertain, stop before committing.
+5. Create a conventional commit. By default, use the exact same title for the commit and PR, following the repository's established conventional-commit style.
+6. Push only the authorized Issue branch to the configured remote. Do not force-push.
+7. Create one PR targeting the authorized base branch, using `.github/pull_request_template.md`. Include the relevant Issue-closing reference only when that Issue is intended to close on merge.
+8. Report the actual branch, base, commit SHA/title, changed paths, PR title/URL, and observed check/review status to the EM.
+
+If GitHub CLI or the repository's approved PR tooling is unavailable or unauthenticated, stop and report the limitation. Do not install tools, change permissions, request credentials, or switch identities.
+
+If any operation fails or its result is uncertain, inspect the actual repository/remote state before retrying. Avoid duplicate commits, branches, pushes, or PRs.
+
+This authorization does not permit updating an existing PR, merging, deleting branches, force-pushing, deploying, releasing, or changing repository settings. Obtain separate explicit authorization for any such action.
 ## 11. Agent Observations and Continuous Improvement
 
 Identify meaningful observations encountered during implementation and report them to the Engineering Manager / Orchestrator through normal handoffs or status reports.
