@@ -135,7 +135,7 @@ Managed work normally includes:
 - Multi-specialist work requiring coordinated planning and independent assessment.
 - Work explicitly designated for managed tracking by the user or EM.
 
-A GitHub Issue is the authoritative operational record for each independently manageable unit of tracked work. The associated GitHub Project provides the operational view of status, work type, priority, size, and related work.
+A GitHub Issue is the authoritative operational record for each independently manageable unit of tracked work. The associated GitHub Project provides the operational view of status, Issue Type, priority, severity (for Bugs), size, start date, and related work.
 
 Do not create a Markdown work-item record in `docs/work-items/` or another repository directory as a parallel operational tracker.
 
@@ -200,7 +200,7 @@ Use the following boundaries:
 | Roadmap and high-level sequencing | Roadmap documentation |
 | Milestone objectives and approved scope | Milestone documentation |
 | Individual tracked work, scope, acceptance criteria, ownership, findings, and progress | GitHub Issue |
-| Operational status, work type, priority, size, and work organization | GitHub Project |
+| Operational status, Issue Type, priority, severity (for Bugs), size, start date, and work organization | GitHub Project |
 | Proposed code and documentation changes, review discussion, and verification evidence | Pull Request |
 | Commit and merge history | Git history |
 
@@ -212,14 +212,15 @@ When sources conflict, do not silently choose the interpretation that permits wo
 
 ### 4.2 Issue ownership and responsibility
 
-Every active Issue must have one accountable owner.
+An Issue remains unassigned while implementation authorization is pending. Once the Product Owner explicitly authorizes implementation, assign one accountable human owner to the Issue.
 
-The EM normally owns overall coordination and status. A specialist may be assigned as the accountable owner of implementation or investigation when appropriate.
+Record the responsible AI-SDT specialist/agent role separately in the Issue; the GitHub assignee identifies the accountable human, not the AI-SDT role. The EM coordinates the work throughout, regardless of who is assigned.
 
 The EM:
 
 - Creates or coordinates creation of Issues when tracking is warranted.
-- Ensures each Issue has a clear objective and accountable owner.
+- Ensures each Issue has a clear objective, remains unassigned while authorization is pending, and has one accountable human assignee once implementation is authorized.
+- Ensures the responsible AI-SDT specialist/agent role is recorded separately in the Issue.
 - Maintains Issue scope, acceptance criteria, dependencies, and relevant coordination details.
 - Determines applicable quality checks.
 - Records or ensures recording of implementation authorization.
@@ -241,8 +242,9 @@ An active implementation or investigation Issue should contain, as applicable:
 - Acceptance criteria that can be evaluated objectively.
 - Assumptions and constraints.
 - Dependencies and relevant links.
-- Accountable owner.
-- Recommended work type, priority, and size.
+- Accountable human assignee once implementation is authorized; leave the Issue unassigned while authorization is pending.
+- Responsible AI-SDT specialist/agent role, recorded separately from the human assignee.
+- Recommended Issue Type, priority, and size; recommend severity only for Bug Issues.
 - Applicable QA and ICR requirements.
 - Relevant approval and implementation authorization records.
 - Findings, dispositions, and correction history.
@@ -262,23 +264,43 @@ Issue content should distinguish clearly between:
 
 ### 4.4 Project fields and organization
 
-Use the existing Project fields and views rather than creating duplicate tracking mechanisms.
+Use the existing native GitHub Project and Issue fields. Do not create duplicate custom fields or use labels as substitutes for native Project fields.
 
-The custom **Work Type** field classifies the project nature of the work, such as:
+The configured fields and values are:
 
-- Feature
-- Enhancement
-- Bug
-- Technical Debt
-- Documentation
+| Field | Configured values or use |
+|---|---|
+| **Status** | Backlog, Ready, In Progress, In Review, Blocked, Done |
+| **Issue Type** | Bug, Enhancement, Feature, Technical Debt, Documentation |
+| **Priority** | Critical, High, Medium, Low |
+| **Severity** | Critical, High, Medium, Low; use only for Bug Issues |
+| **Size** | XS, S, M, L, XL |
+| **Start Date** | Date implementation actually begins |
 
-GitHub's built-in **Issue Type**, when available and configured, serves GitHub's own issue classification. Do not duplicate the custom Work Type field in Issue Type or assume built-in option names that have not been verified.
+Field meanings and usage:
 
-Use the existing Status, Priority, and Size fields consistently. Do not create additional fields or statuses without an identified operational need and appropriate approval.
+- **Issue Type** classifies the nature of the Issue. Use the configured native Issue Type values; there is no separate Work Type field.
+- **Priority** expresses relative urgency or importance.
+- **Severity** expresses the impact of a defect on functionality, data integrity, security, or usability. Set it only for Bug Issues; leave it unassigned for every non-Bug Issue.
+- **Size** estimates implementation effort. Use the ascending scale XS, S, M, L, XL.
+- **Start Date** is the date implementation actually begins, not the Issue creation or authorization date.
+- **Status** follows the lifecycle definitions in Section 4.5.
+
+Labels remain useful for work-area, phase/milestone, review, and other repository-specific classification. Do not create labels that duplicate Issue Type, Priority, Severity, or Size.
+
+When creating an Issue, apply its appropriate existing labels and milestone. Set native Project field values directly when the available interface supports doing so. If a field cannot be set through the available interface, add one top-level Issue comment titled **Project fields to set manually** that lists only the values the user must enter manually:
+
+- Always include **Issue Type**, **Priority**, and **Size**.
+- Include **Severity** only when the Issue Type is **Bug**. For every non-Bug Issue, leave Severity unassigned and do not mention it in the comment.
+- Do not include **Status**, **Start Date**, or **Assignee** in this comment unless a specific user-directed exception requires them.
+- Do not repeat values that were successfully set directly.
+- Update the comment if the recommended manual values materially change.
+
+Keep Issues unassigned while implementation authorization is pending. After explicit implementation authorization is recorded, assign one accountable human owner. Record the responsible AI-SDT specialist/agent role separately in the Issue. The EM coordinates throughout, regardless of the human assignee.
 
 The Project's Work Board and other views are views of Issue data, not separate sources of truth.
 
-The EM recommends priority and size based on impact, urgency, dependencies, and effort. The user retains authority over meaningful priority decisions and may override recommendations.
+The EM recommends Issue Type, priority, size, and (for Bugs only) severity based on the work's nature, impact, urgency, dependencies, and effort. The user retains authority over meaningful Project-field decisions and may override recommendations.
 
 ### 4.5 Status ownership and meaning
 
