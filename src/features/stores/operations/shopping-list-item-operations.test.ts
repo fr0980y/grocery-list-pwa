@@ -2,10 +2,14 @@
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Dexie from "dexie";
-import { GroceryListDatabase } from "../../../shared/persistence";
+import {
+  GroceryListDatabase,
+  type GroceryItemRecord,
+} from "../../../shared/persistence";
 import {
   addExistingGroceryItemToShoppingList,
   createAndAddGroceryItemToShoppingList,
+  GroceryCatalogRetrievalError,
   ShoppingListItemOperationError,
   GroceryItemOperationError,
   CombinedShoppingListItemOperationError,
@@ -59,6 +63,245 @@ describe("combined shopping-list item operations", () => {
     const legacyCode: GroceryItemOperationErrorCode =
       "INVALID_CATEGORY_ID";
     expect(legacyCode).toBe("INVALID_CATEGORY_ID");
+  });
+
+  it.each([
+    ["blank id", { id: "" }],
+    ["whitespace-padded id", { id: "  Item-A  " }],
+    ["blank name", { name: "" }],
+    ["whitespace-padded name", { name: "  Milk  " }],
+    ["non-string name", { name: 123 }],
+    ["malformed normalized name", { normalizedName: "wrong" }],
+    ["missing normalized name", { normalizedName: undefined }],
+    ["non-string normalized name", { normalizedName: 123 }],
+    ["invalid category", { categoryId: "not-approved" }],
+    ["non-string category", { categoryId: 123 }],
+    ["non-number default quantity", { defaultQuantity: "2" }],
+    ["zero default quantity", { defaultQuantity: 0 }],
+    ["negative default quantity", { defaultQuantity: -1 }],
+    ["NaN default quantity", { defaultQuantity: NaN }],
+    ["positive-infinity default quantity", { defaultQuantity: Infinity }],
+    ["negative-infinity default quantity", { defaultQuantity: -Infinity }],
+    ["excess cent precision default quantity", { defaultQuantity: 1.001 }],
+    ["invalid default unit", { defaultUnit: "" }],
+    ["untrimmed default unit", { defaultUnit: " carton " }],
+    ["non-string default unit", { defaultUnit: 123 }],
+    ["invalid created timestamp", { createdAt: -1 }],
+    ["unsafe created timestamp", { createdAt: Number.MAX_SAFE_INTEGER + 1 }],
+    ["non-integral created timestamp", { createdAt: 1.5 }],
+    ["NaN created timestamp", { createdAt: NaN }],
+    ["infinite created timestamp", { createdAt: Infinity }],
+    ["invalid updated timestamp", { updatedAt: -1 }],
+    ["unsafe updated timestamp", { updatedAt: Number.MAX_SAFE_INTEGER + 1 }],
+    ["non-integral updated timestamp", { updatedAt: 1.5 }],
+    ["NaN updated timestamp", { updatedAt: NaN }],
+    ["infinite updated timestamp", { updatedAt: -Infinity }],
+  ])(
+    "existing-item addition rejects malformed persisted grocery items: %s",
+    async (_description, patch) => {
+      const database = makeDatabase(
+        `combined-existing-invalid-item-${String(_description).replaceAll(" ", "-")}`,
+      );
+      await seedBranchAndList(database);
+      const malformedRecord = {
+        id: "Item-A",
+        name: "Milk",
+        normalizedName: "milk",
+        categoryId: null,
+        defaultQuantity: 2,
+        defaultUnit: "carton",
+        createdAt: 1,
+        updatedAt: 1,
+        ...patch,
+      } as GroceryItemRecord;
+      await database.groceryItems.add(malformedRecord);
+      if (malformedRecord.id !== "Item-A") {
+        vi.spyOn(database.groceryItems, "get").mockResolvedValueOnce(
+          malformedRecord,
+        );
+      }
+      const listBefore = await database.shoppingLists.get("List-A");
+      const entryLookup = vi.spyOn(database.shoppingListEntries, "where");
+      const associationLookup = vi.spyOn(
+        database.storeItemAssociations,
+        "where",
+      );
+
+      const error = await addExistingGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ).catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(GroceryCatalogRetrievalError);
+      expect(error).toMatchObject({
+        code: "INVALID_GROCERY_ITEM",
+        message: "The persisted grocery item record is invalid.",
+      });
+      expect(entryLookup).not.toHaveBeenCalled();
+      expect(associationLookup).not.toHaveBeenCalled();
+      await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+      await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+      await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+        listBefore,
+      );
+    },
+  );
+
+  it("existing-item addition rejects a persisted grocery-item ID mismatch before writes", async () => {
+    const database = makeDatabase("combined-existing-item-id-mismatch");
+    await seedBranchAndList(database);
+    vi.spyOn(database.groceryItems, "get").mockResolvedValueOnce({
+      id: "Item-B",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: 2,
+      defaultUnit: "carton",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const listBefore = await database.shoppingLists.get("List-A");
+    const entryLookup = vi.spyOn(database.shoppingListEntries, "where");
+    const associationLookup = vi.spyOn(
+      database.storeItemAssociations,
+      "where",
+    );
+
+    const error = await addExistingGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(GroceryCatalogRetrievalError);
+    expect(error).toMatchObject({
+      code: "INVALID_GROCERY_ITEM",
+      message: "The persisted grocery item record is invalid.",
+    });
+    expect(entryLookup).not.toHaveBeenCalled();
+    expect(associationLookup).not.toHaveBeenCalled();
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
+  });
+
+  it("existing-item addition normalizes the requested ID and uses normalized public and entry IDs", async () => {
+    const database = makeDatabase("combined-existing-normalized-requested-id");
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: 2,
+      defaultUnit: "carton",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const result = await addExistingGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", groceryItemId: "  Item-A  " },
+      database,
+    );
+
+    expect(result.groceryItem.id).toBe("Item-A");
+    expect(result.shoppingListEntry.groceryItemId).toBe("Item-A");
+    expect(result.storeItemAssociation.groceryItemId).toBe("Item-A");
+  });
+
+  it.each([
+    ["null", null],
+    ["positive", 2],
+    ["cent precision", 1.23],
+    ["harmless FP noise", 1.2300000000000002],
+    ["very large", 1e100],
+  ])(
+    "existing-item addition accepts a valid persisted default quantity: %s",
+    async (_description, defaultQuantity) => {
+      const database = makeDatabase(
+        `combined-existing-valid-quantity-${String(_description).replaceAll(" ", "-")}`,
+      );
+      await seedBranchAndList(database);
+      await database.groceryItems.add({
+        id: "Item-A",
+        name: "Milk",
+        normalizedName: "milk",
+        categoryId: null,
+        defaultQuantity,
+        defaultUnit: "carton",
+        createdAt: 1,
+        updatedAt: 1,
+      } as GroceryItemRecord);
+
+      const result = await addExistingGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      );
+
+      expect(result.groceryItem.defaultQuantity).toBe(defaultQuantity);
+      expect(result.shoppingListEntry.quantity).toBe(defaultQuantity);
+    },
+  );
+
+  it("malformed persisted item takes precedence over an existing duplicate entry", async () => {
+    const database = makeDatabase(
+      "combined-malformed-item-existing-entry-precedence",
+    );
+    await seedBranchAndList(database);
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    } as GroceryItemRecord);
+    await database.shoppingListEntries.add({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: null,
+      unit: null,
+      addSequence: 1,
+      isPurchased: false,
+      purchaseSequence: null,
+      purchasedAt: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const listBefore = await database.shoppingLists.get("List-A");
+    const entryLookup = vi.spyOn(database.shoppingListEntries, "where");
+    const associationLookup = vi.spyOn(
+      database.storeItemAssociations,
+      "where",
+    );
+    const entryWrite = vi.spyOn(database.shoppingListEntries, "add");
+    const associationWrite = vi.spyOn(database.storeItemAssociations, "add");
+    const listWrite = vi.spyOn(database.shoppingLists, "put");
+
+    const error = await addExistingGroceryItemToShoppingList(
+      { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+      database,
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(GroceryCatalogRetrievalError);
+    expect(error).toMatchObject({
+      code: "INVALID_GROCERY_ITEM",
+      message: "The persisted grocery item record is invalid.",
+    });
+    expect(entryLookup).not.toHaveBeenCalled();
+    expect(associationLookup).not.toHaveBeenCalled();
+    expect(entryWrite).not.toHaveBeenCalled();
+    expect(associationWrite).not.toHaveBeenCalled();
+    expect(listWrite).not.toHaveBeenCalled();
+    await expect(database.storeItemAssociations.count()).resolves.toBe(0);
+    await expect(database.shoppingListEntries.count()).resolves.toBe(1);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
   });
 
   it("existing-item addition throws an error caught through both legacy class names", async () => {
