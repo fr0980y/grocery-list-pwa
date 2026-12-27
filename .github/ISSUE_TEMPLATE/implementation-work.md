@@ -94,11 +94,11 @@ If a required gate is not applicable, record its rationale. If an approved excep
 
 ## Workflow Reminders
 
-- Project fields such as Status, Work Type, Priority, and Size are maintained in the GitHub Project; they are not Issue labels.
+- Native GitHub Project fields are maintained in the Project, not as labels: Status, Issue Type, Priority, Severity (Bug Issues only), Size, and Start Date. There is no separate Work Type field.
 - Use the appropriate milestone/phase labels when applicable.
 - **Backlog** means identified but not approved for execution. **Ready** means the work is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded in this Issue.
 - Creating this Issue, completing its plan, assigning an owner, or receiving a recommendation does not authorize implementation. Do not move it to **Ready** without explicit Product Owner authorization.
-- Assign one accountable owner. The Engineering Manager normally coordinates the work; a specialist may own implementation or investigation.
+- Leave the Issue unassigned while implementation authorization is pending. Once implementation is explicitly authorized, assign one accountable human owner. Record the responsible AI-SDT specialist/agent role separately in the Issue. The Engineering Manager coordinates the work throughout, regardless of the human assignee.
 - Do not expand scope based on an assumption. Record proposed additions and obtain the required decision before proceeding.
 - Record material findings, their evidence, and their dispositions. Do not silently discard unresolved findings.
 - Keep the Issue's status and completion evidence aligned with actual work and verification results. A report or checklist alone does not establish that the work is complete.
