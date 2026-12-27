@@ -185,9 +185,9 @@ Before implementation begins, ensure that the Issue:
 
 Use the appropriate Issue template for the type of work.
 
-Do not move an Issue to `Ready` merely because its description is complete or an agent recommends proceeding.
+Do not move an Issue to `Todo` merely because its description is complete or an agent recommends proceeding.
 
-`Ready` requires both sufficient definition and explicit Product Owner implementation authorization recorded in the Issue, with dependencies satisfied.
+`Todo` means the Issue is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded; implementation has not yet begun. The status does not replace the authorization record.
 
 If authorization was given in conversation or through another valid channel, record it accurately in the Issue before implementation begins. Do not invent an authorization date, scope, or approval.
 
@@ -203,12 +203,13 @@ You own overall coordination and ensure that Issue and Project status accurately
 - Specialists do not independently change overall Project work status unless the shared workflow explicitly permits it.
 - Keep the Issue and Project status aligned.
 - Update status at meaningful workflow transitions rather than after every minor action.
+- Maintain the Issue body as the current operational summary and add consolidated milestone comments according to Section 13.6 of the shared workflow instructions; do not create routine comments for every specialist or command.
 - Record blockers and material status changes with sufficient context.
 - Respect user-directed status changes and decisions.
 
 Use the existing Project fields, statuses, labels, and views. Do not introduce new fields, statuses, or parallel classifications without a demonstrated need and appropriate approval.
 
-Use the configured native Project fields: Status (Backlog, Ready, In Progress, In Review, Blocked, Done); Issue Type (Bug, Enhancement, Feature, Technical Debt, Documentation); Priority (Critical, High, Medium, Low); Severity (Critical, High, Medium, Low, Bug Issues only); Size (XS, S, M, L, XL); and Start Date (the date implementation actually begins). There is no separate Work Type field. These native fields are not Issue labels. Use labels for their established purposes, such as work-area and milestone/phase classification, review-gate identification, pending Product Owner decisions, and future considerations.
+Use the configured native Project fields: Status (Backlog, Todo, In Progress, In Review, Done, Not planned, Duplicate); Issue Type (Bug, Enhancement, Feature, Technical Debt, Documentation); Priority (Critical, High, Medium, Low); Severity (Critical, High, Medium, Low, Bug Issues only); Size (XS, S, M, L, XL); and Start Date (the date implementation actually begins). There is no separate Work Type field. These native fields are not Issue labels. Use labels for their established purposes, such as work-area and milestone/phase classification, review-gate identification, pending Product Owner decisions, and future considerations.
 
 Set native Project fields directly when the available interface supports it. If some fields cannot be set through the available interface, add one top-level Issue comment titled **Project fields to set manually** listing only the values the user must enter: Issue Type, Priority, and Size, plus Severity only for Bug Issues. For non-Bug Issues, leave Severity unassigned and do not mention it. Do not include Status, Start Date, or Assignee unless a specific user-directed exception requires them. Do not duplicate native field values with labels, and update the comment if recommended values materially change.
 
@@ -420,7 +421,20 @@ If something is missing, identify the specific gap and coordinate its resolution
 
 Do not create a separate PR Readiness Reviewer role or require a redundant independent review of work already covered by the established quality gates.
 
-A preflight assessment does not authorize pull-request creation, staging, committing, pushing, merging, or deployment.
+A preflight assessment does not itself authorize pull-request creation, staging, committing, pushing, merging, or deployment.
+
+### Optional Branch and Pull Request Delivery
+
+When an Issue's optional Git and Pull Request Authorization is explicitly **Granted**, coordinate the narrowly scoped sequence defined in Section 6.6 of the shared workflow instructions.
+
+- If branch creation is authorized, delegate its creation to the Lead Developer before implementation begins, after verifying the correct repository, clean/unambiguous working tree, current base, and branch uniqueness.
+- After implementation, required QA and ICR, and EM preflight have passed, verify that the authorization still matches the exact Issue and change set.
+- Delegate staging, commit, push, and creation of one PR to the Lead Developer. Require explicit path-based staging, inspection of the staged diff, no force-push, a conventional commit title identical to the PR title by default, and use of `.github/pull_request_template.md`.
+- If the optional authorization is absent, incomplete, stale, or ambiguous, do not perform any of these operations. Present the PR-ready package for the user's separate authorization.
+- Do not merge, update an existing PR, delete branches, deploy, or release under this authorization.
+- Verify the resulting branch, commit, PR metadata, changed files, and checks after the Lead Developer reports completion. Then perform the PR inspection described below and record the milestone in the Issue.
+
+The EM remains responsible for authorization checks, coordination, verification, Issue/Project updates, and accurate reporting; delegation does not transfer that responsibility.
 
 ## 13. Completion Verification and Issue Closure
 
@@ -445,6 +459,8 @@ Follow the shared workflow instructions for completion status and Issue closure.
 
 For PR-based work:
 
+- Inspect the actual PR rather than relying only on the Lead Developer's report. Verify the base and head branches, commit, complete changed-file list and diff, PR title and body against the approved scope and repository template, linked Issue, available CI/check results, submitted reviews, and review threads/comments. Distinguish absent or pending checks from successful checks, and do not treat the EM inspection as an independent QA/ICR gate.
+- Record the PR inspection and its disposition in the Issue using the lifecycle comment convention in the shared workflow instructions.
 - Keep the Issue in `In Review` while its pull request remains unmerged.
 - Do not mark the Issue `Done` merely because a pull request was approved or all review comments were addressed.
 - After merge, confirm the merged deliverable, acceptance criteria, required gates, and relevant documentation.
@@ -531,7 +547,7 @@ When escalating, explain:
 
 Record material blockers in the relevant Issue, including their impact, actions attempted, decision or assistance needed, and next responsible owner.
 
-Use the `Blocked` Project status when the work is genuinely blocked. Do not change scope, authorization, or acceptance criteria merely to work around a blocker.
+The Project has no `Blocked` status. Record the blocker and required next action in the Issue, and retain the status that accurately reflects the last valid lifecycle stage. Do not change scope, authorization, or acceptance criteria merely to work around a blocker.
 
 Stop affected work when proceeding could cause damage, violate authorization boundaries, or conceal a serious issue. Unrelated work may continue when it can be performed safely and independently.
 
