@@ -1,3 +1,5 @@
+<!-- Use the conventional-commit title format. By default, the PR title should match its commit title. -->
+
 ## Summary
 
 Describe the outcome and the material changes included in this pull request. Keep the summary aligned with the approved Issue scope.
