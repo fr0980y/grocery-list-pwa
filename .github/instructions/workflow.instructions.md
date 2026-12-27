@@ -310,7 +310,7 @@ Use the established Project statuses:
 
 - **Backlog:** Work that is recorded but is not yet authorized and ready to begin. This includes future considerations and work awaiting refinement, prioritization, or a required decision.
 - **Todo:** Work is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded in the Issue. Implementation has not yet begun.
-- **In Progress:** Authorized implementation or correction work is actively being performed.
+- **In Progress:** Authorized implementation, correction, required verification, or pre-PR delivery preparation is actively being performed. This status may remain while the work is PR-ready but awaiting separate Product Owner authorization to create a PR.
 - **In Review:** Implementation and required pre-PR quality gates are complete, and an open pull request is awaiting review or merge.
 - **Done:** The agreed outcome has been delivered, required verification is complete, and the Issue's completion evidence is current.
 - **Not planned:** The Product Owner has decided that the proposed work will not be pursued.
@@ -511,6 +511,7 @@ Unless the user explicitly authorizes additional actions, implementation authori
 
 Implementation authorization does not permit:
 
+- Creating or switching to a branch.
 - Staging changes.
 - Committing changes.
 - Pushing branches or tags.
@@ -529,6 +530,7 @@ Certain actions require explicit user authorization before execution, even when 
 
 These include:
 
+- Creating or switching to a branch for the work.
 - Committing or pushing changes to a repository.
 - Creating or updating a pull request.
 - Merging pull requests or branches.
@@ -559,7 +561,7 @@ The availability of an execution tool or permission does not establish workflow 
 
 The Product Owner may optionally authorize Copilot to perform a defined source-control delivery sequence for an individual managed Issue. This is an opt-in convenience, not a change to the default authority model.
 
-The authorization must be recorded in that Issue's **Optional Git and Pull Request Authorization** section and must explicitly identify the Product Owner, date, authorized Issue scope, and base branch. The default is **Not authorized**. A blank field, unchecked control, implementation authorization, plan approval, Project status, Copilot permission setting, or prior authorization for another Issue does not grant this authority.
+The authorization must be recorded in that Issue's **Optional Git and Pull Request Authorization** section and must explicitly identify the Product Owner, date, authorized Issue scope, and base branch. The default is **Not authorized**. A blank or defaulted field, implementation authorization, plan approval, Project status, Copilot permission setting, or prior authorization for another Issue does not grant this authority.
 
 When the Issue records **Granted**, the authorization may permit only these actions for that Issue's approved change set:
 
@@ -573,7 +575,7 @@ This authorization is independent of implementation authorization. It may be gra
 
 **Required safeguards:**
 
-- The sequence may proceed only within the exact authorized Issue scope and only after the required QA and ICR gates have passed, blocking findings have been resolved, and the EM preflight is complete. Branch creation may occur before implementation; commit, push, and PR creation occur only after those completion conditions.
+- Branch creation is permitted at the start of implementation once the authorization, base branch, and clean-working-tree safeguards are verified. Staging, committing, pushing, and PR creation are permitted only after the required QA and ICR gates have passed, blocking findings have been resolved, and the EM preflight is complete.
 - Before branch creation, verify the repository, current base branch, base freshness, and working-tree state. If unrelated, untracked, or ambiguous changes are present, stop and report them. Do not stash, reset, clean, discard, or silently include them.
 - Do not overwrite or force-update an existing branch. If the intended branch already exists or the base branch cannot be safely verified, stop and ask the EM for direction.
 - Use the repository's branch convention: `<type>/<short-kebab-case-description>` (for example, `fix/...`, `feat/...`, or `docs/...`).
@@ -1179,7 +1181,7 @@ The EM posts one concise, consolidated comment for each applicable milestone. Sp
 2. **Implementation and quality complete:** Post only after implementation is complete, all required QA/ICR gates have passed, and blocking findings are resolved. Summarize the change and files, development verification, QA and ICR outcomes, correction-cycle count, material observations and their dispositions, unresolved limitations, and whether optional PR authorization was granted. Do not call a blocked or unperformed gate a pass.
 3. **Review findings and correction plan:** When formal QA/ICR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
 4. **Pull request opened:** After the PR is actually created, record its title and URL, branch, base, commit SHA, changed paths, and the observed status of CI/checks and requested or submitted reviews. Do not claim checks passed when they are pending or absent.
-5. **PR review complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the review disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
+5. **PR delivery inspection complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the inspection disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
 6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, required QA/ICR outcomes, verification evidence, documentation updates, remaining follow-up, and final Issue/Project disposition.
 
 Do not post comments for every command, routine file edit, or minor status movement. Avoid duplicate milestone comments; inspect existing comments before creating one. Correct factual errors without erasing meaningful history. Material blockers may be reported promptly rather than waiting for the next milestone.
