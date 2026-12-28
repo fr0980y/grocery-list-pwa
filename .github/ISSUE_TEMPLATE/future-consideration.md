@@ -60,8 +60,8 @@ Additional context or conditions:
 ## Workflow Reminders
 
 - This Issue records a proposal for future evaluation. It is not an implementation commitment, approved scope, or authorization.
-- Keep its Status in **Backlog** unless the Product Owner explicitly authorizes the work through an appropriately scoped implementation Issue.
-- Do not move it to **Ready**, begin implementation, or expand an active milestone based solely on the existence of this Issue or a recommendation to pursue it.
+- Keep its Status in **To Do**. Promotion requires an appropriately scoped implementation Issue with a current published plan, Plan Approval = Approved, and Implementation Auth = Authorized.
+- Do not begin implementation or expand an active milestone based solely on the existence of this Issue or a recommendation to pursue it. Status never grants authorization.
 - If promoted, create or identify an implementation Issue with its own purpose, scope, acceptance criteria, dependencies, verification expectations, and explicit Product Owner authorization.
 - Minor observations that do not warrant independent tracking should remain in the originating Issue instead.
 - The `future-consideration` label keeps this work out of the active Work Board while preserving it in the All Work view.
