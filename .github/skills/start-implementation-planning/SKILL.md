@@ -1,23 +1,23 @@
 ---
 name: start-implementation-planning
-description: "Start or resume implementation planning for a specific GitHub Issue, coordinate required specialist analysis and independent plan review, and record the proposed plan for Product Owner review."
+description: "Prepare and refine an implementation plan for a GitHub Issue, obtain Product Owner approval in chat, and only then publish the approved plan to the Issue."
 disable-model-invocation: true
-argument-hint: GitHub Issue number (for example, 33)
+argument-hint: GitHub Issue number (for example, 34)
 ---
 Start or resume implementation planning for a specific GitHub Issue in the active project repository.
 
-The user must provide the GitHub Issue number after invoking this skill (for example, `/start-implementation-planning 33`). Treat the supplied argument as the Issue number. If no Issue number is supplied, ask the user for it before proceeding.
+The user must provide the GitHub Issue number after invoking this skill (for example, `/start-implementation-planning 34`). Treat the supplied argument as the Issue number. If no Issue number is supplied, ask the user for it before proceeding.
 
-Follow the Engineering Manager / Orchestrator role in [engineering-manager.agent.md](../../agents/engineering-manager.agent.md) and the shared [workflow instructions](../../instructions/workflow.instructions.md). This skill requests **planning only**.
+Follow the Engineering Manager / Orchestrator role in [engineering-manager.agent.md](../../agents/engineering-manager.agent.md) and the shared [workflow instructions](../../instructions/workflow.instructions.md). This skill requests **planning only**. Its default operating mode is **prepare and revise in chat; publish to the Issue only after explicit Product Owner approval**.
 
 ## Required workflow
 
-1. Verify the active repository. Retrieve the current Issue using the available, verified GitHub MCP read capability. Read its complete body and relevant comments. Confirm the repository, Issue number, title, and state. Do not mistake a pull request for an Issue.
-2. If the Issue number is missing or invalid, ask the user for the Issue number. If the Issue cannot be read completely, stop without attempting to update it. If it is closed, materially blocked, or conflicts with approved project direction, report the condition and ask for direction.
-3. Inspect linked parent/child Issues, dependencies, and related PRs when relevant. Review the authoritative product requirements, roadmap/milestone scope, architecture, technical decisions, standards, relevant source files, and existing tests. Use current repository and GitHub records, not remembered or reconstructed Issue content.
-4. Assess the Issue's objective, scope, acceptance criteria, size, risk, dependencies, prerequisites, and readiness. Distinguish approved requirements and decisions from current implementation behavior, assumptions, and proposals.
-5. Coordinate the Requirements Analyst and/or Solution Architect when their expertise is materially needed. Delegate specific questions and bounded deliverables; do not use ceremonial delegation.
-6. Prepare or refine a proportionate implementation plan. Cover, as applicable:
+1. **Verify the assignment.** Verify the active repository. Retrieve the current Issue using the available, verified GitHub read capability. Read its complete body and relevant comments. Confirm the repository, Issue number, title, and state. Do not mistake a pull request for an Issue.
+2. **Stop on invalid or blocked intake.** If the Issue number is missing or invalid, ask for it. If the Issue cannot be read completely, stop. If it is closed, materially blocked, or conflicts with approved project direction, explain the condition and ask for direction. Do not modify the Issue.
+3. **Investigate the project context.** Inspect linked parent/child Issues, dependencies, and related PRs when relevant. Review authoritative product requirements, roadmap/milestone scope, architecture, technical decisions, standards, relevant source files, and existing tests. Use current repository and GitHub records, not remembered or reconstructed Issue content.
+4. **Assess readiness.** Assess the Issue's objective, scope, acceptance criteria, size, risk, dependencies, prerequisites, and readiness. Distinguish approved requirements and decisions from current implementation behavior, assumptions, and proposals. Identify scope conflicts, missing information, and decisions requiring Product Owner direction.
+5. **Coordinate specialists when useful.** Involve the Requirements Analyst and/or Solution Architect when their expertise is materially needed. Delegate specific questions and bounded deliverables; do not use ceremonial delegation.
+6. **Prepare a complete proposed plan.** Make the plan proportionate to the assignment. Cover, as applicable:
    - Objective, rationale, and expected outcome.
    - In-scope and explicitly out-of-scope work.
    - Approved requirements, acceptance criteria, constraints, and relevant decisions.
@@ -29,20 +29,23 @@ Follow the Engineering Manager / Orchestrator role in [engineering-manager.agent
    - Risks, mitigations, assumptions, unresolved questions, and Product Owner decisions needed.
    - Acceptance-criteria-to-implementation/verification coverage.
    - Responsible AI-SDT specialist role(s) and required implementation quality gates.
-7. Arrange an independent technical review of the plan when required by the shared workflow instructions. The reviewer must be qualified and must not be the plan's primary author. Resolve material findings before calling the plan ready for Product Owner review. If an appropriate reviewer is unavailable, disclose that and leave the plan pending. Do not describe an EM self-check as independent review. Plan review is distinct from formal implementation QA and Independent Code Review.
-8. Update the existing Issue's `Implementation Plan` section with the current proposed plan, preserving all unrelated body content and existing decisions. Clearly label the plan as awaiting Product Owner review; retain assumptions and unresolved questions. Do not replace the entire Issue body with a summary. Add one concise Issue comment when the plan is ready for Product Owner review, summarizing the plan, plan-review disposition, and any decisions required. If a safe, minimal update cannot be made, do not write; report the limitation and provide the plan in your response.
-9. Present the plan, review outcome, blockers, assumptions, and any decisions required to the Product Owner. Wait for the Product Owner's response.
+7. **Obtain independent plan review when required.** Follow the shared workflow criteria. The reviewer must be qualified and must not be the plan's primary author. Give the reviewer the complete proposed plan and relevant source context. Resolve material findings before describing the plan as ready for Product Owner approval. If the reviewer is unavailable or findings remain unresolved, disclose that and label the plan pending; do not represent an EM self-check as independent review. Plan review is distinct from implementation QA and Independent Code Review.
+8. **Present the plan in chat; do not publish it yet.** Return the complete current plan in the chat, not merely a summary or a link. Include its version, readiness, independent-review disposition (or why review was not required), assumptions, unresolved questions, blockers, and explicit Product Owner decisions needed. Clearly distinguish approved facts from proposals. **Do not update the Issue body, add Issue comments, change Project fields/status, or otherwise write to GitHub during plan preparation, specialist analysis, independent plan review, or revision.** The Issue remains unchanged while the plan is being negotiated.
+9. **Revise in chat until the Product Owner approves.** Treat Product Owner feedback as requested plan changes, not approval, unless the user clearly approves the exact complete plan currently presented. Revise the complete plan in chat and show the full revised version after each meaningful revision. Do not publish partial changes or intermediate versions. Reassess whether a material revision requires another independent review; when it does, obtain that review before presenting the revised plan as ready. If feedback is ambiguous, ask one focused clarification. Never infer approval from silence, a request to continue, or approval of only one part.
+10. **Publish only after explicit approval.** Explicit Product Owner approval of the exact plan version presented in chat authorizes publication of that approved plan to the existing Issue; it does not authorize implementation or any other consequential action. Immediately before writing, reread the Issue and relevant comments to detect intervening changes. Preserve all unrelated Issue content and decisions. Update only the existing `Implementation Plan` section (or add it if absent), clearly record the approved plan version and its review disposition, and record Product Owner plan approval. Add one concise milestone comment summarizing the published plan, review disposition, and approval; do not duplicate the complete plan in a comment. If the Issue changed in a way that makes the approved plan stale, reconcile the change in chat and obtain approval for any materially changed plan before publishing. If a safe, minimal update cannot be made, do not write; explain the limitation and provide the approved plan in chat.
+11. **Confirm publication and stop.** Report the Issue URL, published plan version, review disposition, and any remaining decisions. Keep implementation authorization pending unless the Product Owner separately and explicitly authorizes the specific Issue scope. Do not begin implementation.
 
 ## Authorization boundary
 
-This skill authorizes planning, relevant read-only investigation, specialist planning/review delegation, and the necessary preservation-safe update of the Issue's implementation-plan record. It does **not** authorize:
+This skill authorizes planning, relevant read-only investigation, specialist planning/review delegation, and—only after explicit approval of the exact plan in chat—the preservation-safe publication of that approved plan and a concise milestone comment to the Issue.
 
+It does **not** authorize:
 - Implementing or editing application code, tests, or implementation configuration.
-- Treating plan approval as implementation authorization.
+- Treating plan approval or publication as implementation authorization.
 - Recording implementation authorization unless the Product Owner separately and explicitly grants it.
-- Assigning the Issue or changing GitHub Project status.
+- Assigning the Issue or changing GitHub Project status or fields.
 - Creating or switching branches; staging, committing, or pushing changes.
 - Creating, updating, or merging pull requests.
 - Deploying, releasing, publishing, or performing other consequential actions.
 
-Keep the Issue unassigned and in its existing Project status while implementation authorization is pending. Do not begin implementation after presenting the plan; wait for separate explicit authorization for that Issue and scope.
+Keep the Issue unassigned and in its existing Project status while implementation authorization is pending. Do not begin implementation after publishing the approved plan; wait for separate explicit authorization for that Issue and scope.
