@@ -218,7 +218,7 @@ Ensure that:
 
 - Parent and child scopes are clearly related.
 - Dependencies and sequencing are identified.
-- Each independently manageable implementation Issue has its own explicit authorization.
+- Each independently manageable implementation Issue has its own current published plan, Plan Approval = Approved, and Implementation Auth = Authorized before implementation begins.
 - Parent authorization does not authorize child implementation.
 - Child authorization does not authorize sibling implementation.
 - Optional or deferred child work is explicitly identified.
