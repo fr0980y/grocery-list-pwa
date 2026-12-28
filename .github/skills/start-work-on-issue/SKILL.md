@@ -1,0 +1,195 @@
+---
+name: start-work-on-issue
+description: "Inspect and coordinate the next valid workflow stage for an existing GitHub Issue, starting or resuming work without bypassing approvals, quality gates, or delivery authorization."
+disable-model-invocation: true
+argument-hint: GitHub Issue number (for example, 34)
+---
+
+Start or resume work for one existing GitHub Issue in the active project repository. This Skill is the Engineering Manager / Orchestrator's workflow entry point; it is not a new agent role and does not replace the shared workflow instructions or specialist procedures.
+
+Invoke it with one Issue number (for example, `/start-work-on-issue 34`). If no number is supplied, ask for it. Do not guess an Issue from conversation history.
+
+The user must select the **Engineering Manager / Orchestrator** agent before invoking this Skill. Follow that agent's responsibilities and the authoritative instructions:
+
+- [Engineering Manager / Orchestrator](../../agents/engineering-manager.agent.md)
+- [Common agent instructions](../../instructions/common.instructions.md)
+- [Workflow instructions](../../instructions/workflow.instructions.md)
+- [Security instructions](../../instructions/security.instructions.md)
+
+Use the existing specialist agents for their assigned responsibilities. If implementation planning is the next step, direct the user to invoke [Start Implementation Planning](../start-implementation-planning/SKILL.md) with the same Issue number. Do not recreate or bypass its chat-first approval and publication process.
+
+## Operating rules
+
+- Inspect current GitHub records and repository evidence before acting. Do not rely on remembered Issue content, prior conversations, Project status, or agent completion claims when current evidence is available.
+- Resume from the earliest incomplete prerequisite or workflow stage. Preserve valid decisions, completed work, evidence, review results, and correction-cycle history.
+- The shared workflow instructions remain authoritative for lifecycle, approvals, authorization, delegation, quality gates, Git operations, Issue/Project updates, and escalation. Apply them; do not redefine them here.
+- Stay within the approved Issue scope. Do not silently expand scope, create extra Issues/sub-issues, or reopen settled decisions.
+- Skill invocation, a request to start work, plan approval, assignment, Project status, Copilot permissions, and tool availability do not independently grant implementation or Git/PR authorization.
+- Execute or coordinate the **next incomplete workflow stage** only. Do not automatically carry the Issue through every later stage in one invocation.
+- Report actual outcomes. Never claim an action, update, review, test, or delivery step succeeded without verifying its result.
+
+## Required workflow
+
+### 1. Verify the Issue
+
+1. Verify the active repository using current repository information. Verify the default/base branch when branch or PR actions are relevant; do not let unavailable branch metadata block an otherwise read-only intake.
+2. Retrieve the specified Issue through a GitHub read capability verified in the current session.
+3. Confirm repository, Issue number, title, and state. Confirm the target is an Issue, not a pull request.
+4. Read the complete Issue body and relevant comments. Inspect linked parent/child Issues, dependencies, related PRs, milestone, labels, assignee, and Project fields when relevant and accessible.
+5. If the Issue, repository, or required records cannot be identified or read reliably, stop the affected operation and report the limitation. Do not write using partial or remembered content.
+6. If the Issue is closed, completed, canceled, superseded, or otherwise inactive, verify its disposition and report it. Do not reopen or restart it without explicit Product Owner direction.
+7. If a blocker affects only part of the work, stop that affected work; continue unrelated work only when it remains safe, authorized, and within scope.
+
+Do not assume that an open Issue is authorized or ready for implementation.
+
+### 2. Reconstruct the actual state
+
+Treat the Issue body as the current operational summary and comments as the chronological milestone record. Compare them with current repository and PR evidence.
+
+Inspect, as applicable:
+
+- Objective, rationale, scope, exclusions, acceptance criteria, and approved requirements.
+- Approved architecture, technical decisions, implementation plan, and dependencies.
+- Parent/child relationships and prerequisite outcomes.
+- Implementation authorization, including Product Owner, date, exact authorized scope, and conditions.
+- Accountable human assignee and separately recorded AI-SDT role.
+- Optional Git and Pull Request Authorization, including disposition, Product Owner, date, authorized scope, and base branch.
+- Project status and relevant native fields.
+- Actual implementation progress, branch, changed files, working-tree state, verification, and handoffs.
+- Applicable QA/ICR outcomes, findings, dispositions, and correction-cycle history.
+- Existing PR state, changed files, checks, reviews, review threads, and merge/post-merge evidence.
+
+Metadata is not a substitute for evidence. For example, `Todo`, an assignee, a published plan, or an open PR does not independently authorize implementation or consequential Git operations.
+
+If Issue, Project, repository, or PR evidence conflicts, identify the discrepancy. Do not silently choose the most permissive interpretation; resolve it from authoritative evidence or ask the Product Owner.
+
+### 3. Inspect relevant project context
+
+Review authoritative requirements, roadmap/milestone scope, architecture, technical decisions, standards, relevant source files, tests, and documentation as appropriate to the Issue's size and risk.
+
+Distinguish approved decisions from current implementation behavior, assumptions, and proposals. Do not reopen settled decisions without evidence of a material conflict or change.
+
+For parent/child work, verify the target Issue is independently manageable and that its own prerequisites and authorization are satisfied. Parent authorization does not authorize a child; authorization of one child does not authorize another.
+
+### 4. Select the next valid stage
+
+Select the earliest incomplete stage supported by current evidence. Use the shared workflow's proportionality, delegation, approval, and gate-selection criteria. Do not force every Issue through every specialist.
+
+| Verified state | Next action |
+|---|---|
+| Issue identity or required evidence cannot be verified | Stop and report what is missing. |
+| Issue is closed or its disposition is complete | Report the verified disposition; do not restart without direction. |
+| Issue is a future consideration or proposal-only backlog item | Do not treat it as approved work. Obtain the Product Owner's decision to promote it through the established workflow and identify an implementation Issue with its own authorization. |
+| Material blocker or conflicting decision | Report the blocker and the decision/dependency needed. Continue only unrelated work that is safe and authorized. |
+| Requirements or acceptance criteria are materially incomplete | Coordinate bounded Requirements Analyst work; obtain Product Owner approval for decisions reserved to the Product Owner. |
+| Required architecture or technical direction is missing | Coordinate the Solution Architect; obtain Product Owner approval for significant architecture or technology decisions. |
+| Implementation plan is absent, stale, or materially incomplete | Ask the user to invoke Start Implementation Planning for this Issue. Do not improvise a parallel planning/publication process. |
+| Plan is approved in chat but not published | Use the planning Skill's publication procedure only when the exact approval is available in the current conversation; otherwise return to the planning Skill to re-establish approval. |
+| Implementation authorization is absent, pending, ambiguous, or does not cover this Issue's scope | Stop before implementation and request the specific authorization. |
+| Implementation is authorized but required ownership or workspace prerequisites are missing | Resolve only what is within EM authority; otherwise ask the Product Owner. Do not invent an owner, AI-SDT role, authorization, or start date. |
+| Implementation is authorized and prerequisites are satisfied | Coordinate the Lead Developer for the approved scope. |
+| Implementation is underway | Resume from the latest verified state and handoff; avoid duplicating work. |
+| Implementation is complete and required independent assessments are outstanding | Coordinate the applicable QA and ICR assessments independently. |
+| Required assessment identifies findings | Coordinate correction and reassessment under the shared workflow's finding and correction-cycle rules. |
+| Required gates pass and findings are dispositioned | Perform the EM preflight; check Git/PR authorization before delivery actions. |
+| An authorized PR is open | Inspect its actual state and coordinate only the next permitted step. Do not update or merge it without separate explicit authorization. |
+| PR is merged, or no PR is required | Perform post-delivery verification and determine whether completion criteria are satisfied. |
+| Issue is Done with complete evidence | Report the verified completion state; do not repeat completed work. |
+
+This table routes work; the shared workflow and specialist definitions contain the detailed procedures.
+
+### 5. Verify authorization and readiness before implementation
+
+Before assigning or beginning implementation, verify explicit Product Owner implementation authorization for the exact Issue scope.
+
+- Check the Issue's **Implementation Authorization** record and the current conversation for an explicit Product Owner decision.
+- The authorization record must identify the authorizing Product Owner, date, and authorized scope or conditions, with a clear granted disposition.
+- If explicit authorization was given in the current conversation or another valid channel but is not yet recorded in the Issue, record it accurately in the Issue before implementation, following the shared workflow. Do not invent the authorizer, date, scope, or conditions.
+- If authorization is absent, ambiguous, stale, or does not cover the current scope, do not implement. Plan approval, requirements/architecture approval, Issue creation, assignment, Project status, or invoking this Skill is not implementation authorization.
+- Verify one accountable human assignee and a separately identified AI-SDT specialist role. Do not infer or silently change either. Ask for direction if required ownership is missing or ambiguous.
+- Verify that dependencies and prerequisite decisions are satisfied.
+
+### 6. Verify a safe implementation workspace
+
+Implementation authorization does not authorize branch creation or switching. Follow the separate optional Git and Pull Request Authorization in the shared workflow instructions and the Issue template.
+
+Before implementation, inspect the actual repository, current branch, base freshness, and working-tree state when the environment permits.
+
+- A suitable existing Issue-specific branch may be used only when it is the current, verified workspace and its changes can be attributed to this Issue.
+- Create a branch only when the Issue's optional Git/PR authorization explicitly grants branch creation and its base branch and safeguards are satisfied.
+- If no suitable branch exists and branch creation is not authorized, stop before editing files. Ask the Product Owner to grant the optional branch authorization, or have the Product Owner prepare and make a suitable Issue-specific branch the current workspace. Do not switch branches yourself without explicit authorization.
+- Do not edit on the default/base branch as a workaround.
+- If unrelated, untracked, ambiguous, or unexpected changes exist, stop and report them. Do not stash, reset, clean, discard, overwrite, or silently include them.
+- Do not overwrite or force-update an existing branch.
+- If repository state cannot be inspected reliably, report the limitation rather than claiming the workspace is safe.
+
+The optional Git authorization is independent of implementation authorization and permits only the listed actions under its stated conditions. It does not authorize updating an existing PR, merging, deploying, releasing, or other excluded actions.
+
+### 7. Coordinate or resume the authorized stage
+
+Once its prerequisites are satisfied:
+
+1. Define the immediate assignment from the approved Issue scope.
+2. Select only the specialist agent(s) required by the nature, size, and risk of the work.
+3. Provide the Issue reference, objective, approved scope, requirements, decisions, dependencies, constraints, deliverables, verification expectations, and applicable authority.
+4. Keep dependent work sequential; use parallel execution only when tasks are genuinely independent and coordination risks are acceptable.
+5. Require a useful handoff covering actual work, changes, verification and results, findings, limitations, decisions needed, and next steps.
+6. Inspect resulting artifacts and evidence before recording completion or advancing to another stage.
+
+Use existing specialist definitions for detailed procedures. Do not copy their procedures into this Skill, create additional agent roles, or delegate ceremonially.
+
+When resuming implementation, inspect the actual branch, changed files/diffs, tests, relevant artifacts, and latest Issue handoff. Compare them with the approved scope and plan; determine which acceptance criteria are complete, partial, unverified, or outstanding. Reconcile reported progress with actual evidence. Stop if the state cannot be attributed to this Issue or safely understood.
+
+### 8. Apply independent quality gates
+
+Use the gate-selection criteria and correction-cycle procedure in the shared workflow instructions. Preserve QA and ICR independence and separate assessments.
+
+Do not automatically require every gate, and do not omit a required gate. A blocked, incomplete, unavailable, or not-applicable gate is not a pass; record the required rationale for a gate that is not applicable. The implementer cannot substitute its own assessment for an independent gate.
+
+Coordinate findings, corrections, and reassessments through the EM. Do not declare normally completed work or PR-ready status while required gates remain incomplete or blocking findings remain unresolved. If the shared correction-cycle limit is reached with blockers remaining, stop automatic revision and escalate to the Product Owner.
+
+### 9. Coordinate delivery and maintain records
+
+After implementation and applicable quality gates are complete, perform the EM preflight defined in the shared workflow.
+
+- If optional Git/PR authorization is explicitly **Granted**, verify its Product Owner, date, exact scope, base branch, and safeguards before coordinating only the permitted delivery sequence. Branch creation may occur at the authorized start of implementation; staging, committing, pushing, and creating one PR require required quality gates and EM preflight to be complete.
+- If optional authorization is absent, incomplete, stale, or ambiguous, do not create/switch branches, stage, commit, push, or create a PR. Prepare a PR-ready package for the Product Owner's decision when appropriate.
+- Never infer Git/PR authorization from implementation authorization. Creating a PR does not authorize updating it or merging it. Merging, deployment, release, and other consequential actions require separate explicit authorization.
+- When a PR exists, inspect its actual title/body, base/head, changed files/diff, linked Issue, checks, submitted reviews, and review threads when available. Distinguish absent or pending checks from passing checks; distinguish closed from merged.
+
+Maintain the Issue and Project according to the shared workflow and EM instructions. Preserve existing content and history, make only the smallest justified updates, and record meaningful milestones only after they actually occur. Verify every Issue body, comment, or Project update after attempting it. A displayed confirmation form or attempted tool call is not proof of a successful write. If the required capability is unavailable, report the limitation rather than reconstructing or overwriting records.
+
+### 10. Stop conditions and escalation
+
+Stop the affected work and report the issue when:
+
+- The Issue/repository identity or required evidence cannot be verified.
+- The Issue is inactive and no direction to restart it exists.
+- Requirements, architecture, scope, or dependencies materially conflict.
+- Implementation authorization is absent, ambiguous, or does not cover the work.
+- Required ownership or a safe implementation workspace is missing.
+- A consequential Git action is needed but not authorized.
+- Unrelated or ambiguous working-tree changes exist.
+- A required specialist, tool, permission, or independent gate is unavailable.
+- A serious security, data-integrity, or other high-impact risk is discovered.
+- Work would exceed approved scope or requires a Product Owner decision.
+- A write or external action fails or its result is uncertain.
+
+Explain what is known, why work is blocked, what has been verified, and the specific decision or action needed. Continue unrelated work only when it remains safe and within approved scope. Never use a workaround to bypass authorization or technical safeguards.
+
+## Completion report
+
+Provide a concise, evidence-based report:
+
+1. **Issue:** Number, title, repository, URL, and current state.
+2. **Lifecycle position:** Verified current stage and supporting evidence.
+3. **Work performed:** Actions actually completed, delegated assignments, and verified results.
+4. **Issue/Project changes:** Exact updates made and verified, or explicitly state that none were made.
+5. **Authorization:** Implementation and optional Git/PR authorization states and any pending decision.
+6. **Quality/delivery:** Applicable QA/ICR outcomes, correction status, PR/check state, or why these stages have not been reached.
+7. **Blockers/risks:** Outstanding issues and limitations.
+8. **Next action:** The single next valid workflow step and who must perform or authorize it.
+
+Use accurate outcome language: **Complete**, **Partially complete**, **Blocked**, **Pending Product Owner decision**, or **Unverified**. Do not describe a proposed next step as completed work.
+
+This Skill coordinates the next incomplete stage only. It does not grant blanket authorization to complete every later stage or perform consequential actions.
