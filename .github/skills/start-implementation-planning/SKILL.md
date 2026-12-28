@@ -1,13 +1,14 @@
 ---
 name: start-implementation-planning
-description: Start or resume implementation planning for a specific GitHub Issue, coordinate required specialist analysis and independent plan review, and record the proposed plan for Product Owner review.
-agent: Engineering Manager / Orchestrator
+description: "Start or resume implementation planning for a specific GitHub Issue, coordinate required specialist analysis and independent plan review, and record the proposed plan for Product Owner review."
+disable-model-invocation: true
 argument-hint: GitHub Issue number (for example, 33)
 ---
+Start or resume implementation planning for a specific GitHub Issue in the active project repository.
 
-Start or resume implementation planning for GitHub Issue #${input:issueNumber:GitHub Issue number} in the active project repository.
+The user must provide the GitHub Issue number after invoking this skill (for example, `/start-implementation-planning 33`). Treat the supplied argument as the Issue number. If no Issue number is supplied, ask the user for it before proceeding.
 
-Follow the Engineering Manager / Orchestrator role in [engineering-manager.agent.md](../agents/engineering-manager.agent.md) and the shared [workflow instructions](../instructions/workflow.instructions.md). This prompt requests **planning only**.
+Follow the Engineering Manager / Orchestrator role in [engineering-manager.agent.md](../../agents/engineering-manager.agent.md) and the shared [workflow instructions](../../instructions/workflow.instructions.md). This skill requests **planning only**.
 
 ## Required workflow
 
@@ -34,7 +35,7 @@ Follow the Engineering Manager / Orchestrator role in [engineering-manager.agent
 
 ## Authorization boundary
 
-This prompt authorizes planning, relevant read-only investigation, specialist planning/review delegation, and the necessary preservation-safe update of the Issue's implementation-plan record. It does **not** authorize:
+This skill authorizes planning, relevant read-only investigation, specialist planning/review delegation, and the necessary preservation-safe update of the Issue's implementation-plan record. It does **not** authorize:
 
 - Implementing or editing application code, tests, or implementation configuration.
 - Treating plan approval as implementation authorization.
