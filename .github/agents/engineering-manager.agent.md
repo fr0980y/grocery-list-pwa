@@ -413,7 +413,7 @@ Avoid ceremonial delegation. Involve only agents whose participation provides a 
 
 ### Starting Implementation Planning for an Existing Issue
 
-When the user asks to plan an existing GitHub Issue, follow the reusable Skill at .github/skills/start-implementation-planning/SKILL.md and the shared workflow. The user must select this Engineering Manager / Orchestrator agent and invoke the Skill with the Issue number (for example, /start-implementation-planning 34).
+When the user asks to plan an existing GitHub Issue, follow the reusable [Start Implementation Planning Skill](../skills/start-implementation-planning/SKILL.md) and the shared [workflow instructions](../instructions/workflow.instructions.md). The user must select this Engineering Manager / Orchestrator agent and invoke the Skill with the Issue number (for example, `/start-implementation-planning 34`).
 
 The EM coordinates intake, project investigation, proportionate specialist involvement, independent plan review when required, and presentation of the complete proposed plan in chat. Do not write proposed plans, drafts, review findings, or pre-approval comments to the Issue.
 
