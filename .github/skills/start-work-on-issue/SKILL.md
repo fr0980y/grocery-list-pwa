@@ -51,15 +51,15 @@ Inspect, as applicable:
 - Objective, rationale, scope, exclusions, acceptance criteria, and approved requirements.
 - Approved architecture, technical decisions, implementation plan, and dependencies.
 - Parent/child relationships and prerequisite outcomes.
-- Implementation authorization, including Product Owner, date, exact authorized scope, and conditions.
+- Current Plan Approval, Implementation Auth, and Delivery Auth Issue Field values; read each at its respective gate.
 - Accountable human assignee and separately recorded AI-SDT role.
-- Optional Git and Pull Request Authorization, including disposition, Product Owner, date, authorized scope, and base branch.
+- Delivery Auth and the verified base branch when delivery actions are relevant.
 - Project status and relevant native fields.
 - Actual implementation progress, branch, changed files, working-tree state, verification, and handoffs.
 - Applicable QA/ICR outcomes, findings, dispositions, and correction-cycle history.
 - Existing PR state, changed files, checks, reviews, review threads, and merge/post-merge evidence.
 
-Metadata is not a substitute for evidence. For example, `Todo`, an assignee, a published plan, or an open PR does not independently authorize implementation or consequential Git operations.
+Project Status and assignment describe progress/ownership only; they never grant authorization. Read the current native Issue Fields directly. Missing, unset, unreadable, or unrecognized values deny the affected action. Never infer authorization from Issue text, comments, labels, Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
 
 If Issue, Project, repository, or PR evidence conflicts, identify the discrepancy. Do not silently choose the most permissive interpretation; resolve it from authoritative evidence or ask the Product Owner.
 
@@ -84,8 +84,8 @@ Select the earliest incomplete stage supported by current evidence. Use the shar
 | Requirements or acceptance criteria are materially incomplete | Coordinate bounded Requirements Analyst work; obtain Product Owner approval for decisions reserved to the Product Owner. |
 | Required architecture or technical direction is missing | Coordinate the Solution Architect; obtain Product Owner approval for significant architecture or technology decisions. |
 | Implementation plan is absent, stale, or materially incomplete | Ask the user to invoke Start Implementation Planning for this Issue. Do not improvise a parallel planning/publication process. |
-| Plan is approved in chat but not published | Use the planning Skill's publication procedure only when the exact approval is available in the current conversation; otherwise return to the planning Skill to re-establish approval. |
-| Implementation authorization is absent, pending, ambiguous, or does not cover this Issue's scope | Stop before implementation and request the specific authorization. |
+| Plan is approved in chat but not published | Publish only when Plan Approval = Approved and the exact approval matches the current complete plan; otherwise stop and ask the Product Owner to set the field or reapprove the revised plan. |
+| Plan Approval is not Approved, no current published plan exists, or Implementation Auth is not Authorized | Stop before implementation and ask the Product Owner to resolve the relevant field/plan gate. |
 | Implementation is authorized but required ownership or workspace prerequisites are missing | Resolve only what is within EM authority; otherwise ask the Product Owner. Do not invent an owner, AI-SDT role, authorization, or start date. |
 | Implementation is authorized and prerequisites are satisfied | Coordinate the Lead Developer for the approved scope. |
 | Implementation is underway | Resume from the latest verified state and handoff; avoid duplicating work. |
@@ -100,30 +100,30 @@ This table routes work; the shared workflow and specialist definitions contain t
 
 ### 5. Verify authorization and readiness before implementation
 
-Before assigning or beginning implementation, verify explicit Product Owner implementation authorization for the exact Issue scope.
+Before assigning or beginning implementation, read the current native Issue Fields and verify all gates:
 
-- Check the Issue's **Implementation Authorization** record and the current conversation for an explicit Product Owner decision.
-- The authorization record must identify the authorizing Product Owner, date, and authorized scope or conditions, with a clear granted disposition.
-- If explicit authorization was given in the current conversation or another valid channel but is not yet recorded in the Issue, record it accurately in the Issue before implementation, following the shared workflow. Do not invent the authorizer, date, scope, or conditions.
-- If authorization is absent, ambiguous, stale, or does not cover the current scope, do not implement. Plan approval, requirements/architecture approval, Issue creation, assignment, Project status, or invoking this Skill is not implementation authorization.
-- Verify one accountable human assignee and a separately identified AI-SDT specialist role. Do not infer or silently change either. Ask for direction if required ownership is missing or ambiguous.
-- Verify that dependencies and prerequisite decisions are satisfied.
+- Plan Approval = Approved.
+- The current plan is published in the Issue and matches the approved scope.
+- Implementation Auth = Authorized.
+- Dependencies, prerequisite decisions, and required ownership are satisfied.
+
+The Product Owner alone changes Plan Approval, Implementation Auth, and Delivery Auth. Never set, update, clear, or reset them. If any field is missing, unset, unreadable, unrecognized, or not in the required state, do not implement. Do not use chat statements, Issue text/comments, labels, Status, assignment, parent/sibling Issue values, Copilot permissions, or tool availability as substitutes. Verify one accountable human assignee and a separately identified AI-SDT specialist role; do not infer either.
 
 ### 6. Verify a safe implementation workspace
 
-Implementation authorization does not authorize branch creation or switching. Follow the separate optional Git and Pull Request Authorization in the shared workflow instructions and the Issue template.
+Implementation Auth does not authorize branch creation or switching. Read Delivery Auth directly from the Issue and follow the shared workflow safeguards.
 
 Before implementation, inspect the actual repository, current branch, base freshness, and working-tree state when the environment permits.
 
 - A suitable existing Issue-specific branch may be used only when it is the current, verified workspace and its changes can be attributed to this Issue.
-- Create a branch only when the Issue's optional Git/PR authorization explicitly grants branch creation and its base branch and safeguards are satisfied.
+- Create a branch only when Delivery Auth = Authorized and its base branch and repository/worktree safeguards are satisfied.
 - If no suitable branch exists and branch creation is not authorized, stop before editing files. Ask the Product Owner to grant the optional branch authorization, or have the Product Owner prepare and make a suitable Issue-specific branch the current workspace. Do not switch branches yourself without explicit authorization.
 - Do not edit on the default/base branch as a workaround.
 - If unrelated, untracked, ambiguous, or unexpected changes exist, stop and report them. Do not stash, reset, clean, discard, overwrite, or silently include them.
 - Do not overwrite or force-update an existing branch.
 - If repository state cannot be inspected reliably, report the limitation rather than claiming the workspace is safe.
 
-The optional Git authorization is independent of implementation authorization and permits only the listed actions under its stated conditions. It does not authorize updating an existing PR, merging, deploying, releasing, or other excluded actions.
+Delivery Auth is independent of Implementation Auth and permits only the bounded actions in the shared workflow. It does not authorize updating an existing PR, merging, deploying, releasing, or other excluded actions.
 
 ### 7. Coordinate or resume the authorized stage
 
@@ -152,9 +152,9 @@ Coordinate findings, corrections, and reassessments through the EM. Do not decla
 
 After implementation and applicable quality gates are complete, perform the EM preflight defined in the shared workflow.
 
-- If optional Git/PR authorization is explicitly **Granted**, verify its Product Owner, date, exact scope, base branch, and safeguards before coordinating only the permitted delivery sequence. Branch creation may occur at the authorized start of implementation; staging, committing, pushing, and creating one PR require required quality gates and EM preflight to be complete.
-- If optional authorization is absent, incomplete, stale, or ambiguous, do not create/switch branches, stage, commit, push, or create a PR. Prepare a PR-ready package for the Product Owner's decision when appropriate.
-- Never infer Git/PR authorization from implementation authorization. Creating a PR does not authorize updating it or merging it. Merging, deployment, release, and other consequential actions require separate explicit authorization.
+- If Delivery Auth = Authorized, reread the field before each delivery gate. Branch creation may occur after repository/base/worktree safeguards pass; staging, committing, pushing, and creating one PR require implementation completion, required QA and ICR, resolved blocking findings, and EM preflight.
+- If Delivery Auth is absent, unset, unreadable, unrecognized, or Not Authorized, do not create/switch branches, stage, commit, push, or create a PR. Prepare a PR-ready package when appropriate.
+- Never infer Delivery Auth from Implementation Auth or other records. Creating a PR does not authorize updating an existing PR or merging it. Merging, deployment, release, and other consequential actions require separate explicit authorization.
 - When a PR exists, inspect its actual title/body, base/head, changed files/diff, linked Issue, checks, submitted reviews, and review threads when available. Distinguish absent or pending checks from passing checks; distinguish closed from merged.
 
 Maintain the Issue and Project according to the shared workflow and EM instructions. Preserve existing content and history, make only the smallest justified updates, and record meaningful milestones only after they actually occur. Verify every Issue body, comment, or Project update after attempting it. A displayed confirmation form or attempted tool call is not proof of a successful write. If the required capability is unavailable, report the limitation rather than reconstructing or overwriting records.
@@ -166,9 +166,9 @@ Stop the affected work and report the issue when:
 - The Issue/repository identity or required evidence cannot be verified.
 - The Issue is inactive and no direction to restart it exists.
 - Requirements, architecture, scope, or dependencies materially conflict.
-- Implementation authorization is absent, ambiguous, or does not cover the work.
+- Plan Approval or Implementation Auth is not in the required state for this Issue.
 - Required ownership or a safe implementation workspace is missing.
-- A consequential Git action is needed but not authorized.
+- Delivery Auth is not Authorized for a required delivery action.
 - Unrelated or ambiguous working-tree changes exist.
 - A required specialist, tool, permission, or independent gate is unavailable.
 - A serious security, data-integrity, or other high-impact risk is discovered.
@@ -185,7 +185,7 @@ Provide a concise, evidence-based report:
 2. **Lifecycle position:** Verified current stage and supporting evidence.
 3. **Work performed:** Actions actually completed, delegated assignments, and verified results.
 4. **Issue/Project changes:** Exact updates made and verified, or explicitly state that none were made.
-5. **Authorization:** Implementation and optional Git/PR authorization states and any pending decision.
+5. **Authorization:** Current Plan Approval, Implementation Auth, and Delivery Auth field values and any pending gate.
 6. **Quality/delivery:** Applicable QA/ICR outcomes, correction status, PR/check state, or why these stages have not been reached.
 7. **Blockers/risks:** Outstanding issues and limitations.
 8. **Next action:** The single next valid workflow step and who must perform or authorize it.
