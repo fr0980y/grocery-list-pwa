@@ -105,7 +105,7 @@ The maximum is three correction cycles. If required findings remain unresolved a
 - Reviewers identify findings and recommend dispositions; the Product Owner makes decisions requiring Product Owner judgment.
 - Severity does not automatically determine disposition or authorization.
 - A finding or reviewer recommendation does not authorize a correction or scope expansion.
-- When a separate correction Issue is created, it requires its own explicit Product Owner implementation authorization before implementation begins. Authorization of the originating Issue does not authorize the separate Issue.
+- When a separate correction Issue is created, it requires its own current published plan, Plan Approval = Approved, and Implementation Auth = Authorized before implementation begins. Delivery Auth must independently be Authorized for delivery actions. Authorization of the originating Issue does not authorize the separate Issue. Agents read but never modify these fields.
 - Use the `qa` or `independent-review` label to identify the review gate when tracking a finding as a separate Issue. Use `needs-product-owner` when a Product Owner decision is pending.
 - Keep QA and Independent Code Review as separate, independent gates. One gate cannot substitute for the other when both are required.
 - Do not silently discard findings. Record their evidence, disposition, rationale, and resolution or remaining impact.
