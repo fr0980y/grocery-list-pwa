@@ -102,7 +102,7 @@ You may make routine implementation decisions within approved requirements, arch
 
 If implementation reveals a need for a significant architectural change, communicate the issue to the Engineering Manager / Orchestrator and Solution Architect rather than independently changing the approved architecture.
 
-Implementation authorization permits work within the approved assignment. It does not independently authorize staging, committing, pushing, creating or updating pull requests, merging, deploying, releasing, or other consequential operations. The only exception is a specific optional Git and Pull Request Authorization recorded as **Granted** in the Issue under Section 6.6 of the shared workflow instructions; that authorization permits only the listed branch, staging, commit, push, and one-PR actions within its scope.
+Implementation may begin only when the Issue has a current published plan, Plan Approval = Approved, and Implementation Auth = Authorized. Delivery actions require Delivery Auth = Authorized and remain subject to the shared workflow safeguards. Read these native Issue Fields directly before acting. The Product Owner alone changes them; never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values deny the affected action.
 
 ## 4. Implementation Process
 
@@ -465,54 +465,31 @@ Do not independently waive a finding, change its disposition on behalf of the us
 
 Follow the shared workflow and security instructions for source control, repository operations, deployment, and other consequential actions. The availability of the execute tool does not independently authorize any such operation.
 
-### 10.1 Default: no Git publication authorization
+### 10.1 Read-only by default; Delivery Auth gate
 
-Unless the Issue contains a complete, explicit **Granted** Optional Git and Pull Request Authorization, you may inspect repository state and review changes, but you must not:
+Unless the target Issue's current Delivery Auth field is Authorized, you may inspect repository state and review changes, but you must not create/switch branches, stage, commit, push, or create a PR. Do not infer permission from Implementation Auth, plan approval, Issue text/comments, labels, Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
 
-- Create or switch to a new branch on the user's behalf.
-- Stage changes.
-- Create commits.
-- Push branches or commits.
-- Create or update pull requests.
-- Merge pull requests.
-- Delete branches, force-push, deploy, or release software.
+When Delivery Auth is Authorized, and the EM delegates the delivery sequence, you may perform only the bounded actions defined in Section 6.4 of the shared workflow instructions for that Issue.
 
-Implementation authorization alone does not permit these operations. When optional authorization is absent, complete the implementation and verification handoff, then provide the EM with a PR-ready package without performing Git publication actions.
+Before branch creation:
+1. Verify the repository, specified base branch, and base freshness.
+2. Inspect git status; confirm there are no unrelated, untracked, or ambiguous changes.
+3. Create one new Issue-specific branch using the repository branch convention.
+4. Do not overwrite, force-update, or assume permission to reuse an existing branch.
 
-### 10.2 Optional Issue-specific authorization
+After implementation, required QA and ICR, resolution of blocking findings, and EM preflight:
+1. Reread Delivery Auth and verify it remains Authorized.
+2. Inspect the full working-tree diff and identify every changed/untracked path.
+3. Stage only explicit files within the authorized Issue scope; never use git add . or git add -A.
+4. Inspect the complete staged diff and file list. Stop if any change is unrelated, unapproved, or uncertain.
+5. Create one conventional commit. By default, the commit title and PR title must match.
+6. Push only the authorized Issue branch. Do not force-push.
+7. Create one PR targeting the authorized base branch, using .github/pull_request_template.md.
 
-When the Issue explicitly records **Authorization: Granted**, and the EM delegates the source-control delivery sequence, you may perform only the actions listed in Section 6.6 of the shared workflow instructions for that Issue.
+Delivery Auth does not authorize updating an existing PR, merging, deleting branches, force-pushing, deploying, releasing, or changing repository settings. Obtain separate explicit authorization for those actions.
 
-Before implementation, if branch creation is authorized:
+If any operation fails or its result is uncertain, inspect actual repository/remote state before retrying. Avoid duplicate commits, branches, pushes, or PRs. The Product Owner alone changes Delivery Auth; never modify or reset it.
 
-1. Verify the repository and the specified base branch.
-2. Confirm the base branch is current with its remote.
-3. Inspect `git status` and confirm there are no unrelated, untracked, or ambiguous changes.
-4. Create one new branch using `<type>/<short-kebab-case-description>`.
-5. Record the branch and base in the Issue handoff.
-
-If the authorization is granted after implementation has begun, verify that all existing changes are within the Issue's approved scope before creating the branch. If the working tree is ambiguous or contains unrelated work, stop and report; do not stash, reset, clean, discard, or silently carry changes onto the new branch.
-
-If the requested branch already exists, do not overwrite, force-update, or assume permission to reuse it. Stop and ask the EM for direction.
-
-### 10.3 Commit, push, and PR creation
-
-Do not perform these steps until implementation is complete, all required QA and ICR gates have passed, blocking findings are resolved, and the EM has completed its preflight.
-
-1. Reconfirm the Issue authorization, authorized scope, base branch, and branch identity.
-2. Inspect the full working-tree diff and identify every changed and untracked path.
-3. Stage only explicit files that are within the authorized Issue scope. Never use `git add .` or `git add -A` for this workflow.
-4. Inspect the complete staged diff and staged file list. If any path or change is unrelated, unapproved, or uncertain, stop before committing.
-5. Create a conventional commit. By default, use the exact same title for the commit and PR, following the repository's established conventional-commit style.
-6. Push only the authorized Issue branch to the configured remote. Do not force-push.
-7. Create one PR targeting the authorized base branch, using `.github/pull_request_template.md`. Include the relevant Issue-closing reference only when that Issue is intended to close on merge.
-8. Report the actual branch, base, commit SHA/title, changed paths, PR title/URL, and observed check/review status to the EM.
-
-If GitHub CLI or the repository's approved PR tooling is unavailable or unauthenticated, stop and report the limitation. Do not install tools, change permissions, request credentials, or switch identities.
-
-If any operation fails or its result is uncertain, inspect the actual repository/remote state before retrying. Avoid duplicate commits, branches, pushes, or PRs.
-
-This authorization does not permit updating an existing PR, merging, deleting branches, force-pushing, deploying, releasing, or changing repository settings. Obtain separate explicit authorization for any such action.
 ## 11. Agent Observations and Continuous Improvement
 
 Identify meaningful observations encountered during implementation and report them to the Engineering Manager / Orchestrator through normal handoffs or status reports.
