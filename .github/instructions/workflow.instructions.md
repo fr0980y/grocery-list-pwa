@@ -287,7 +287,7 @@ An active implementation or investigation Issue should contain, as applicable:
 - Responsible AI-SDT specialist/agent role, recorded separately from the human assignee.
 - Recommended Issue Type, priority, and size; recommend severity only for Bug Issues.
 - Applicable QA and ICR requirements.
-- Current authorization Issue Field values; retain only plan-specific metadata in the Issue body.
+- Plan-specific metadata only. Authorization is controlled by native Issue Fields and must not be duplicated in prose.
 - Findings, dispositions, and correction history.
 - Verification evidence and delivery outcome.
 
@@ -300,7 +300,7 @@ Issue content should distinguish clearly between:
 - Approved requirements and decisions.
 - Proposed approaches and recommendations.
 - Assumptions that have not been confirmed.
-- The current authorization Issue Field values; do not duplicate them as prose.
+- Authorization is controlled by native Issue Fields; do not duplicate their values as prose.
 - Findings, observations, and unresolved questions.
 
 ### 4.4 Project fields and organization
@@ -1111,7 +1111,7 @@ For managed work, the GitHub Issue body is the current operational summary; Issu
 
 - Keep the Issue body current as scope, implementation, verification, PR, review, and completion evidence become known.
 - Update acceptance-criteria and verification checkboxes only when supported by actual evidence.
-- Keep authorization, current next action, blockers, PR references, and completion evidence accurate.
+- Keep the current next action, blockers, PR references, and completion evidence accurate. Authorization state remains in native Issue Fields and must not be copied into prose.
 - After merge, complete the applicable completion-evidence fields and verify the Issue's final disposition before marking the Project item Done.
 - Do not leave the Issue body describing work as pending when it has been completed, or describe work as complete while required evidence is missing.
 
