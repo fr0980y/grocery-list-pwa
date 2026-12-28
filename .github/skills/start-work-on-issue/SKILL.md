@@ -32,7 +32,7 @@ Use the existing specialist agents for their assigned responsibilities. If imple
 
 ### 1. Verify the Issue
 
-1. Verify the active repository and default/base branch using current repository information.
+1. Verify the active repository using current repository information. Verify the default/base branch when branch or PR actions are relevant; do not let unavailable branch metadata block an otherwise read-only intake.
 2. Retrieve the specified Issue through a GitHub read capability verified in the current session.
 3. Confirm repository, Issue number, title, and state. Confirm the target is an Issue, not a pull request.
 4. Read the complete Issue body and relevant comments. Inspect linked parent/child Issues, dependencies, related PRs, milestone, labels, assignee, and Project fields when relevant and accessible.
