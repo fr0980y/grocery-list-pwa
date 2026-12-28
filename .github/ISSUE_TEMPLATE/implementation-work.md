@@ -98,9 +98,9 @@ If a required gate is not applicable, record its rationale. If an approved excep
 
 - Native GitHub Project fields are maintained in the Project, not as labels: Status, Issue Type, Priority, Severity (Bug Issues only), Size, and Start Date. There is no separate Work Type field.
 - Use the appropriate milestone/phase labels when applicable.
-- **To Do** means identified but not yet authorized and ready to begin. **To Do** means the work is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded in this Issue; implementation has not yet begun.
-- Creating this Issue, completing its plan, assigning an owner, or receiving a recommendation does not authorize implementation. Do not move it to **To Do** without explicit Product Owner authorization.
-- Leave the Issue unassigned while implementation authorization is pending. Once implementation is explicitly authorized, assign one accountable human owner. Record the responsible AI-SDT specialist/agent role separately in the Issue. The Engineering Manager coordinates the work throughout, regardless of the human assignee.
+- **To Do** means work has not started, including work awaiting planning, approval, authorization, or prerequisites. **In Progress** means implementation has begun or an authorized PR is open. **Done** means the agreed outcome and required verification are complete.
+- Creating this Issue, completing its plan, assigning an owner, or receiving a recommendation does not authorize implementation. Status never grants authorization; implementation requires Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized.
+- Leave the Issue unassigned while Implementation Auth is not Authorized. Once Implementation Auth = Authorized and prerequisites are satisfied, assign one accountable human owner. Record the responsible AI-SDT specialist/agent role separately in the Issue. The Engineering Manager coordinates the work throughout, regardless of the human assignee.
 - Do not expand scope based on an assumption. Record proposed additions and obtain the required decision before proceeding.
 - Record material findings, their evidence, and their dispositions. Do not silently discard unresolved findings.
 - Keep the Issue's status and completion evidence aligned with actual work and verification results. A report or checklist alone does not establish that the work is complete.
