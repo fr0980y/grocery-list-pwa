@@ -166,8 +166,8 @@ A typical managed workflow follows this sequence, adjusted to the assignment:
 1. Intake, classification, and Issue assessment by the EM.
 2. Requirements analysis and acceptance criteria development when applicable.
 3. Architecture and technical design when applicable.
-4. Planning, dependencies, ownership, and applicable quality checks recorded in the Issue.
-5. User approval of requirements, architecture, or proposed direction when required.
+4. Prepare and refine the implementation plan, dependencies, ownership, and applicable quality checks. Present the complete proposed plan in chat and obtain explicit Product Owner approval before recording the approved plan in the Issue.
+5. Obtain any additional user approval required for requirements, architecture, or proposed direction.
 6. Explicit implementation authorization recorded in the Issue.
 7. Implementation by the Lead Developer or another appropriately authorized specialist.
 8. Applicable independent QA and ICR.
