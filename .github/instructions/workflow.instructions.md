@@ -168,7 +168,7 @@ A typical managed workflow follows this sequence, adjusted to the assignment:
 3. Architecture and technical design when applicable.
 4. Prepare and refine the implementation plan, dependencies, ownership, and applicable quality checks. Present the complete proposed plan in chat and obtain explicit Product Owner approval before recording the approved plan in the Issue.
 5. Obtain any additional user approval required for requirements, architecture, or proposed direction.
-6. Explicit implementation authorization recorded in the Issue.
+6. Verify Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized in the target Issue Fields.
 7. Implementation by the Lead Developer or another appropriately authorized specialist.
 8. Applicable independent QA and ICR.
 9. Consolidation and disposition of findings by the EM.
@@ -176,7 +176,7 @@ A typical managed workflow follows this sequence, adjusted to the assignment:
 11. Final verification of acceptance criteria and deliverables.
 12. Appropriate Issue and Project status updates.
 13. Delivery report and, when applicable, presentation of a PR-ready package to the user.
-14. Separate user authorization for consequential Git operations.
+14. Verify Delivery Auth = Authorized before the bounded delivery sequence; all excluded consequential actions remain separately unauthorized.
 
 The EM may simplify or combine activities when they are unnecessary, but must not omit required approval, authorization, independent review, or security safeguards.
 
@@ -200,36 +200,28 @@ The EM owns planning coordination and must:
 7. Address material review findings before presenting the plan as ready for Product Owner approval. If an appropriate independent reviewer is unavailable or material findings remain unresolved, disclose the limitation and leave the plan pending; an EM self-check must not be described as independent review.
 8. Present the **complete proposed plan in chat** with its version, readiness, review disposition (or why review was not required), assumptions, unresolved questions, blockers, and decisions needed. Clearly distinguish approved facts from proposals. Do not present only a summary or require the Product Owner to inspect an Issue to find the proposed plan.
 9. Revise and return the **complete revised plan in chat** in response to Product Owner feedback. Do not write drafts, intermediate versions, review findings, or revision comments to the Issue. Reassess whether a material revision requires another independent plan review; obtain it before presenting the revised plan as ready. Treat only clear approval of the exact complete plan currently presented as approval. Do not infer approval from silence, a request to continue, or approval of only part of the plan.
-10. After the Product Owner explicitly approves the exact plan version presented in chat, reread the Issue and relevant comments to detect intervening changes. That explicit approval authorizes publication of that plan version only. Update only the existing Issue's `Implementation Plan` section (or add it if absent), preserving all unrelated content and decisions. Set the final metadata values defined in **Plan metadata lifecycle** below: Plan Status `Published`, the exact approved Plan Version, Product Owner Review `Approved`, Plan Approval with approver and date, the actual final Independent Plan Review disposition, and Implementation Authorization `Pending` unless separately authorized. Do not leave the published Issue marked merely `Approved for publication`. Add one concise milestone comment summarizing the published plan version, independent-review disposition, and Product Owner approval; do not duplicate the complete plan. If intervening Issue changes make the approved plan stale, reconcile them in chat and obtain approval for any materially changed plan before writing. If a safe, minimal update cannot be made, do not write; report the limitation.
-11. Read the Issue body and comments again after the write. Publication is complete only when the exact approved plan version, final metadata, and milestone comment are present. A tool invocation, displayed confirmation form, or unsubmitted form is not evidence of a successful write. If either write fails or cannot be verified, report the incomplete part and do not claim publication. Confirm the publication result to the Product Owner, including the Issue URL, plan version, review disposition, and remaining decisions. Keep implementation authorization pending unless separately and explicitly granted for the specific Issue scope.
+10. After the Product Owner explicitly approves the exact plan version presented in chat, reread the Issue and relevant comments to detect intervening changes. That explicit approval authorizes publication of that plan version only. Update only the existing Issue's `Implementation Plan` section (or add it if absent), preserving all unrelated content and decisions. Verify that the Plan Approval Issue Field is Approved before publishing. The Product Owner's explicit approval in chat and this field value must both correspond to the exact complete plan version being published. Record only Plan Version and Independent Plan Review as plan-specific metadata in the Issue body. Do not add textual copies of the three authorization fields or obsolete lifecycle status fields. The AI must never change an authorization field. Add one concise milestone comment summarizing the published plan version, independent-review disposition, and Product Owner approval; do not duplicate the complete plan. If intervening Issue changes make the approved plan stale, reconcile them in chat and obtain approval for any materially changed plan before writing. If a safe, minimal update cannot be made, do not write; report the limitation.
+11. Read the Issue body and comments again after the write. Publication is complete only when the exact approved plan version, plan-specific metadata, and milestone comment are present, and the Plan Approval Issue Field remains Approved. A tool invocation, displayed confirmation form, or unsubmitted form is not evidence of a successful write. If either write fails or cannot be verified, report the incomplete part and do not claim publication. Confirm the publication result to the Product Owner, including the Issue URL, plan version, review disposition, and remaining decisions. Do not begin implementation during plan publication. The implementation gate is evaluated separately from the current Issue Field values.
 
-### Plan metadata lifecycle
+### Plan publication and Issue Field authorization
 
-Use these exact field labels and meanings in the Issue's `Implementation Plan` section:
+The three native GitHub Issue Fields are the sole authorization controls:
 
-| Field | While planning in chat | After explicit Product Owner approval, before publication | After successful publication |
-|---|---|---|---|
-| **Plan Status** | Proposed — awaiting Product Owner review (chat only; do not write this draft to the Issue) | Approved for publication | Published |
-| **Plan Version** | Current proposed version | Exact approved version | Same published version |
-| **Product Owner Review** | Pending | Approved | Approved |
-| **Plan Approval** | Not yet approved | Product Owner approval and date | Preserve approver and date |
-| **Independent Plan Review** | Actual current disposition, or Not required with rationale | Final disposition for the approved version | Preserve final disposition |
-| **Implementation Authorization** | Pending unless separately authorized | Pending unless separately authorized | Pending unless separately authorized |
+| Issue Field | Values | Gate |
+|---|---|---|
+| **Plan Approval** | Not Approved / Approved | Publication of the exact complete plan version approved in chat. |
+| **Implementation Auth** | Not Authorized / Authorized | Implementation of the currently published plan for this Issue. |
+| **Delivery Auth** | Not Authorized / Authorized | Branch creation, staging, committing, pushing, and creation of one PR for this Issue, subject to safeguards. |
 
-Both intermediate states—Proposed and Approved for publication—are maintained in chat only; neither is written to the Issue. The first Issue body update after approval must contain the final `Published` value together with the other approved metadata. Do not require a second Issue update merely to change Approved for publication to Published. If the publication write fails or cannot be verified, the Issue remains unchanged and publication must be reported as incomplete. Never mark a plan Published based only on invoking a tool or displaying a confirmation form.
+The Product Owner alone sets and changes these fields. Agents may read them but must never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values are equivalent to Not Approved or Not Authorized. Never infer authorization from Issue body text, comments, labels, Project Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
 
-Plan approval and publication do not modify implementation authorization. Leave Implementation Authorization as `Pending` and leave its authorized-by, date, and scope fields blank unless the Product Owner separately and explicitly authorizes implementation for that Issue. Record that separate authorization under Section 6.3; do not infer it from plan approval.
+Plan publication requires both explicit Product Owner approval of the exact complete plan in chat and Plan Approval = Approved. If either is absent or does not match the plan version, do not publish. Plan Version and Independent Plan Review are plan-specific metadata and may remain in the Issue body; do not recreate authorization fields as prose metadata.
 
-The single milestone comment records the published Issue and plan version, Product Owner approval, and independent-review disposition. It is a concise chronological record, not a duplicate plan.
+Implementation requires Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized for the same Issue. Plan approval authorizes publication only. Implementation authorization is separate and does not authorize delivery actions.
 
-The Issue body remains the authoritative operational record of the **approved current plan**; comments provide a concise chronological record of meaningful workflow milestones. Do not post routine comments for every planning action, specialist handoff, draft, or revision.
+Delivery authorization is independent of implementation authorization. Delivery Auth = Authorized permits only the bounded actions in Section 6.4: create an Issue-specific branch, and—after implementation, required QA and ICR, resolution of blocking findings, and EM preflight—stage approved files, commit, push that branch, and create one PR. It does not authorize updating an existing PR, merging, deleting branches, force-pushing, deployment, release, or repository settings changes.
 
-Plan approval and implementation authorization are separate decisions. Approval of a plan authorizes publication of that approved plan only; it does not permit implementation. Implementation may begin only after the Product Owner separately and explicitly authorizes the specific Issue scope and that authorization is recorded in the Issue under Section 6.3. Until then, leave the Issue unassigned and do not move it to `Todo`.
-
-A request to start implementation planning authorizes planning activities and relevant read-only investigation. It does not authorize Issue writes before explicit plan approval, application or test implementation, Project status/field changes, assignment, branch creation, staging, committing, pushing, PR creation or modification, merging, deployment, release, or other consequential actions. After explicit approval of the exact plan in chat, the EM may publish that approved plan and the concise milestone comment as described above. All other actions remain governed by the separate approval and authorization requirements in Section 6.
-
-If the Issue cannot be read completely, do not update it. If it is closed, conflicts with approved direction, or is blocked by unresolved prerequisites or decisions, explain the condition and seek Product Owner direction rather than silently redefining scope or proceeding on assumptions.
-
+All authorization is Issue-specific; parent and sibling Issues do not inherit it. If scope or the approved plan materially changes, stop affected work. The Product Owner must reset Plan Approval to Not Approved and both authorization fields to Not Authorized before approving the revised plan and reauthorizing subsequent stages. Agents must never perform these resets.
 
 ## 4. GitHub Issues and Project as the Operational Record
 
@@ -272,7 +264,7 @@ The EM:
 - Ensures the responsible AI-SDT specialist/agent role is recorded separately in the Issue.
 - Maintains Issue scope, acceptance criteria, dependencies, and relevant coordination details.
 - Determines applicable quality checks.
-- Records or ensures recording of implementation authorization.
+- Reads and verifies the three authorization Issue Fields at their respective gates; never modifies them.
 - Owns overall lifecycle coordination and Project status.
 - Consolidates findings and tracks their disposition.
 - Verifies completion before closing the Issue.
@@ -295,7 +287,7 @@ An active implementation or investigation Issue should contain, as applicable:
 - Responsible AI-SDT specialist/agent role, recorded separately from the human assignee.
 - Recommended Issue Type, priority, and size; recommend severity only for Bug Issues.
 - Applicable QA and ICR requirements.
-- Relevant approval and implementation authorization records.
+- Plan-specific metadata only. Authorization is controlled by native Issue Fields and must not be duplicated in prose.
 - Findings, dispositions, and correction history.
 - Verification evidence and delivery outcome.
 
@@ -308,131 +300,83 @@ Issue content should distinguish clearly between:
 - Approved requirements and decisions.
 - Proposed approaches and recommendations.
 - Assumptions that have not been confirmed.
-- Implementation authorization and its scope.
+- Authorization is controlled by native Issue Fields; do not duplicate their values as prose.
 - Findings, observations, and unresolved questions.
 
 ### 4.4 Project fields and organization
 
-Use the existing native GitHub Project and Issue fields. Do not create duplicate custom fields or use labels as substitutes for native Project fields.
-
-The configured fields and values are:
+Use the existing native GitHub Project and Issue fields. Do not create duplicate custom fields or use labels as substitutes for native fields.
 
 | Field | Configured values or use |
 |---|---|
-| **Status** | Backlog, Todo, In Progress, In Review, Done, Not planned, Duplicate |
+| **Status** | To Do, In Progress, Done |
 | **Issue Type** | Bug, Enhancement, Feature, Technical Debt, Documentation |
 | **Priority** | Critical, High, Medium, Low |
 | **Severity** | Critical, High, Medium, Low; use only for Bug Issues |
 | **Size** | XS, S, M, L, XL |
 | **Start Date** | Date implementation actually begins |
 
-Field meanings and usage:
+The three authorization fields are separate from operational Status. The Product Owner controls them; agents may read but must never modify them.
 
-- **Issue Type** classifies the nature of the Issue. Use the configured native Issue Type values; there is no separate Work Type field.
+Field meanings:
+- **Issue Type** classifies the nature of the Issue; there is no separate Work Type field.
 - **Priority** expresses relative urgency or importance.
-- **Severity** expresses the impact of a defect on functionality, data integrity, security, or usability. Set it only for Bug Issues; leave it unassigned for every non-Bug Issue.
-- **Size** estimates implementation effort. Use the ascending scale XS, S, M, L, XL.
-- **Start Date** is the date implementation actually begins, not the Issue creation or authorization date.
-- **Status** follows the lifecycle definitions in Section 4.5.
+- **Severity** expresses defect impact and is used only for Bug Issues.
+- **Size** estimates implementation effort.
+- **Start Date** is the date implementation actually begins.
+- **Status** describes progress only and never grants approval or authorization.
 
-Labels remain useful for work-area, phase/milestone, review, and other repository-specific classification. Do not create labels that duplicate Issue Type, Priority, Severity, or Size.
+When creating an Issue, apply appropriate existing labels and milestone. Set other native Project fields directly when supported. If a field cannot be set, add one top-level comment titled **Project fields to set manually** listing only Issue Type, Priority, Size, and Severity for Bug Issues. Do not include Status, Start Date, Assignee, or authorization fields. Do not duplicate values already set.
 
-When creating an Issue, apply its appropriate existing labels and milestone. Set native Project field values directly when the available interface supports doing so. If a field cannot be set through the available interface, add one top-level Issue comment titled **Project fields to set manually** that lists only the values the user must enter manually:
-
-- Always include **Issue Type**, **Priority**, and **Size**.
-- Include **Severity** only when the Issue Type is **Bug**. For every non-Bug Issue, leave Severity unassigned and do not mention it in the comment.
-- Do not include **Status**, **Start Date**, or **Assignee** in this comment unless a specific user-directed exception requires them.
-- Do not repeat values that were successfully set directly.
-- Update the comment if the recommended manual values materially change.
-
-Keep Issues unassigned while implementation authorization is pending. After explicit implementation authorization is recorded, assign one accountable human owner. Record the responsible AI-SDT specialist/agent role separately in the Issue. The EM coordinates throughout, regardless of the human assignee.
-
-The Project's Work Board and other views are views of Issue data, not separate sources of truth.
-
-The EM recommends Issue Type, priority, size, and (for Bugs only) severity based on the work's nature, impact, urgency, dependencies, and effort. The user retains authority over meaningful Project-field decisions and may override recommendations.
+Keep Issues unassigned while Implementation Auth is not Authorized. After that field is Authorized and prerequisites are satisfied, assign one accountable human owner. Record the AI-SDT specialist/agent role separately. The EM coordinates throughout.
 
 ### 4.5 Status ownership and meaning
 
-The EM owns overall status coordination and is responsible for keeping Issue and Project status accurate.
+The EM owns overall Status coordination. The configured values are:
 
-Use the established Project statuses:
+- **To Do:** Work not yet started, including work awaiting planning, approval, authorization, prerequisites, or a decision. Keep the Issue To Do while awaiting Implementation Auth. A blocked Issue remains at its last accurate progress Status.
+- **In Progress:** Implementation has begun, or an authorized PR is open and awaiting review/merge. Keep it In Progress through correction and required verification.
+- **Done:** The agreed outcome has been delivered and required verification and completion evidence are complete.
 
-- **Backlog:** Work that is recorded but is not yet authorized and ready to begin. This includes future considerations and work awaiting refinement, prioritization, or a required decision.
-- **Todo:** Work is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded in the Issue. Implementation has not yet begun.
-- **In Progress:** Authorized implementation, correction, required verification, or pre-PR delivery preparation is actively being performed. This status may remain while the work is PR-ready but awaiting separate Product Owner authorization to create a PR.
-- **In Review:** Implementation and required pre-PR quality gates are complete, and an open pull request is awaiting review or merge.
-- **Done:** The agreed outcome has been delivered, required verification is complete, and the Issue's completion evidence is current.
-- **Not planned:** The Product Owner has decided that the proposed work will not be pursued.
-- **Duplicate:** The Issue duplicates another tracked Issue and links to the canonical Issue.
+Status describes progress only. It never grants plan approval, implementation authorization, delivery authorization, or permission to advance a workflow gate. Do not invent additional statuses. Record blockers, deferrals, cancellation, or duplicate relationships in the Issue and close it when appropriate without inventing Status values.
 
-Status alone never grants authorization.
+Do not mark an Issue Done merely because implementation is complete or a PR has been created. Applicable completion criteria must be satisfied.
 
-An Issue must not be moved to **Todo** merely because its scope and acceptance criteria are defined. The Product Owner's explicit implementation authorization must first be obtained and recorded, and dependencies must be satisfied.
+### 4.6 Issue Field authorization checks
 
-An Issue must not be marked **Done** merely because implementation is complete or a PR has been created. Applicable completion criteria must be satisfied.
+Before each gated action, reread the target Issue's three authorization fields using current GitHub evidence. Confirm repository and Issue identity. Do not rely on cached values or earlier conversation alone when current field data is available.
 
-The Project has no **Blocked** status. When work is blocked, record the reason, impact, attempted actions, and required decision or dependency in the Issue and retain the status that accurately reflects the last valid lifecycle stage. Do not invent or substitute a Project status.
+- Plan publication: explicit approval of the exact complete plan in chat and Plan Approval = Approved.
+- Implementation: Plan Approval = Approved, current plan published in the Issue, and Implementation Auth = Authorized.
+- Delivery: Delivery Auth = Authorized. Branch creation may occur before implementation when branch/base/worktree safeguards are satisfied. Staging, committing, pushing, and creating one PR require completed implementation, required independent gates, resolved blocking findings, and EM preflight.
 
-Do not use Project status to imply that deferred or canceled work was delivered. Record its actual disposition and close it when appropriate without inventing additional statuses.
+If a required field cannot be read, is missing, unset, or has an unrecognized value, deny the affected action and ask the Product Owner to review it. Never write authorization values into the Issue body or comments as a substitute.
 
-### 4.6 Implementation authorization record
+Only the Product Owner may change these fields. Agents must not change or reset them, even to reflect an authorization decision made in chat. The Product Owner must update the fields directly.
 
-Implementation authorization may be given explicitly by the user in conversation or on GitHub.
-
-When authorization is given in conversation, the EM records the authorization in the Issue before implementation begins.
-
-The record must identify:
-
-- That the user authorized implementation.
-- The authorized scope or referenced approved plan.
-- Any material limitations or conditions.
-- The date or relevant conversation/Issue reference when available.
-
-Do not infer authorization from silence, a status value, a plan approval, a previous unrelated authorization, or the existence of a GitHub Issue.
-
-Authorization applies only to the defined work unit. Parent Issue authorization does not automatically authorize its sub-issues, and authorization of one sub-issue does not authorize its siblings.
-
-If scope, acceptance criteria, architecture, dependencies, or material risk changes after authorization, the EM determines whether the existing authorization remains valid. If the agreed outcome or risk materially changes, stop affected work and obtain renewed user approval before proceeding.
+A material change to the approved plan or Issue scope invalidates affected downstream authorization until the Product Owner has reset the relevant fields and approved/authorized the revised work. The AI must stop affected work and request the Product Owner's action; it must not perform the reset.
 
 ### 4.7 Findings and correction tracking
 
-Findings are initially recorded in the Issue where the work originated.
+Findings are initially recorded in the Issue where the work originated. Record their description, affected requirement or behavior, supporting evidence, disposition, resolution, and follow-up evidence.
 
-For each meaningful finding, record:
+Create a separate correction Issue only when the correction is substantial enough to warrant independent ownership, scheduling, prioritization, or follow-up. Link it to the originating Issue and preserve the original finding and disposition there.
 
-- Description and affected requirement, behavior, artifact, or code.
-- Severity or priority as appropriate.
-- Supporting evidence.
-- Current disposition.
-- Resolution or follow-up evidence when addressed.
+A separate correction Issue requires its own current published plan and its own Plan Approval and Implementation Auth field values. Authorization of the originating Issue does not authorize the separate Issue. Delivery Auth is also Issue-specific.
 
-Create a separate correction Issue only when the correction is substantial enough to warrant independent ownership, scheduling, prioritization, or follow-up.
-
-A separate correction Issue must link to the originating Issue and relevant PR or artifacts. The originating Issue retains the finding and its disposition or resolution reference.
-
-Required unresolved findings prevent normal completion.
-
-Non-blocking findings may be accepted or deferred only with a documented rationale, impact, and appropriate decision owner. Obtain explicit user approval when accepting or deferring a finding changes the agreed outcome, accepts a known defect or material risk, or otherwise requires a user decision.
-
-Do not silently remove findings or erase their history.
+Required unresolved findings prevent normal completion. Non-blocking findings may be accepted or deferred only with documented rationale, impact, and the appropriate decision. Obtain explicit Product Owner approval when accepting or deferring a finding changes the agreed outcome or accepts material risk.
 
 ### 4.8 Future considerations
 
-Use the `future-consideration` label for ideas or improvement opportunities retained for later evaluation.
+Use the future-consideration label for ideas retained for later evaluation. They normally remain To Do and are not approved implementation work.
 
-Future considerations normally remain in **Backlog** and are not implementation-authorized.
-
-A future consideration must not be treated as approved scope, scheduled implementation, or a commitment.
-
-When it becomes actionable, refine it into an appropriately scoped Issue, establish acceptance criteria and applicable checks, and obtain explicit implementation authorization before moving it to **Todo**.
+A future consideration is not approved scope or a commitment. When actionable, promote it through an appropriately scoped implementation Issue with its own plan approval and implementation authorization fields. Do not infer authorization from the proposal Issue or its parent.
 
 ### 4.9 Deferred and canceled work
 
-Preserve Issues and their history when work is deferred, superseded, or canceled.
+Preserve Issues and their history when work is deferred, superseded, or canceled. Record the reason, decision, and follow-up reference. Close an Issue when its disposition is clear; do not invent Project Status values to represent non-delivery.
 
-Record the reason, relevant decision, and any follow-up reference. Close an Issue when it is no longer active and its disposition is clear; do not invent additional Project statuses solely for deferred or canceled work.
-
-A closed Issue is not necessarily completed work. Its closing reason and final disposition must accurately communicate whether it was delivered, superseded, deferred, or canceled.
+A closed Issue is not necessarily completed work. Its closing reason and final disposition must accurately communicate whether it was delivered, superseded, deferred, canceled, or duplicated.
 
 ## 5. Parent Issues and Sub-Issues
 
@@ -462,7 +406,7 @@ Each implementation sub-issue must have its own:
 - Acceptance criteria.
 - Accountable owner.
 - Applicable verification and review requirements.
-- Implementation authorization record.
+- Its own Plan Approval and Implementation Auth Issue Field values.
 - Status and completion evidence.
 
 Do not create sub-issues for trivial steps that do not need independent management.
@@ -487,7 +431,7 @@ An alternative disposition must not be used to conceal an unmet requirement. If 
 
 Parent authorization does not automatically authorize child implementation.
 
-Each independently managed implementation unit requires explicit user implementation authorization recorded in its own Issue.
+Each independently managed implementation unit requires its own current published plan, Plan Approval = Approved, and Implementation Auth = Authorized in its Issue Fields.
 
 Authorization of one child does not authorize sibling work.
 
@@ -547,97 +491,46 @@ Work dependent on an unapproved decision must not proceed. Unrelated work that r
 
 ### 6.3 Implementation authorization
 
-Implementation authorization permits the assigned agents to perform work within the authorized Issue scope.
+Implementation may begin only when all of the following are true:
 
-Unless the user explicitly authorizes additional actions, implementation authorization permits:
+- The target Issue is verified and has a current published implementation plan.
+- Plan Approval = Approved.
+- Implementation Auth = Authorized.
+- Dependencies, prerequisites, ownership, and required decisions are satisfied.
+- The implementation scope remains covered by the approved plan and authorization.
 
-- Modifying files within the approved assignment.
-- Creating or updating tests and relevant documentation.
-- Running local tests, builds, linting, type checks, and other appropriate verification.
-- Inspecting implementation and project artifacts.
-- Recording results, evidence, findings, and recommendations in the Issue.
-- Updating relevant Project status through the EM.
+The EM and agents must read current Issue Field values before assigning or beginning implementation. The Product Owner alone changes the fields. Chat statements, Issue body text, comments, Project Status, assignee, parent Issue, or previous authorization are not substitutes.
 
-Implementation authorization does not permit:
+Implementation authorization permits in-scope file modifications, tests, documentation, local verification, and normal coordination. It does not authorize branch creation, staging, committing, pushing, PR creation or modification, merging, deployment, release, or other consequential external actions unless separately authorized by Delivery Auth.
 
-- Creating or switching to a branch.
-- Staging changes.
-- Committing changes.
-- Pushing branches or tags.
-- Creating or updating pull requests.
-- Merging branches.
-- Deploying or publishing.
-- Destructive or potentially irreversible repository or data operations.
-- Changes to permissions, credentials, or security-sensitive configuration.
-- Other consequential external actions.
+If Plan Approval or Implementation Auth is missing, unset, unreadable, unrecognized, or not in the required state, do not implement. If the approved plan or scope materially changes, stop affected work and request that the Product Owner reset the affected fields and approve/authorize the revised scope. Never change the fields yourself.
 
-Each of these actions requires separate explicit user authorization. The narrowly scoped optional authorization in Section 6.6 is the only exception for branch creation, staging, committing, pushing, and creating one pull request; it never authorizes merging, deployment, release, or other excluded actions.
+### 6.4 Delivery authorization and consequential actions
 
-### 6.4 Consequential actions requiring explicit authorization
+Delivery Auth = Authorized is the Product Owner's explicit, Issue-specific authorization for this bounded delivery sequence:
 
-Certain actions require explicit user authorization before execution, even when associated work has otherwise been approved.
+1. Create one new Issue-specific branch from the verified base branch. This may occur before implementation when the base and working-tree safeguards are satisfied.
+2. After implementation is complete, all required QA and ICR gates have passed, blocking findings are resolved, and EM preflight is complete, stage only approved paths.
+3. Inspect the staged file list and complete staged diff.
+4. Create one conventional commit.
+5. Push only the authorized branch; do not force-push.
+6. Create one PR targeting the authorized base branch, using the repository PR template. The commit title and PR title should match by default.
 
-These include:
+Before each delivery action, reread Delivery Auth and verify it remains Authorized for this Issue. If missing, unset, unreadable, unrecognized, or Not Authorized, stop. Do not infer permission from Implementation Auth, plan approval, chat, Issue text/comments, Status, assignment, parent/sibling Issues, Copilot permissions, or tool availability.
 
-- Creating or switching to a branch for the work.
-- Committing or pushing changes to a repository.
-- Creating or updating a pull request.
-- Merging pull requests or branches.
-- Deploying or publishing software.
-- Destructive or potentially irreversible repository or data operations.
-- Changes to permissions, credentials, or security-sensitive configuration.
-- External actions with meaningful consequences.
-- Other actions whose impact warrants explicit authorization.
+Delivery Auth does not authorize updating an existing PR, merging, deleting branches, force-pushing, deployment, release, changing repository settings/permissions, or other actions not listed above. Each requires separate explicit Product Owner authorization. Creating a PR never authorizes merging it.
 
-Authorization must apply to the actual action and its relevant scope. General approval of a task, plan, milestone, Issue, or workflow stage must not be interpreted as blanket authorization for consequential operations.
+If the working tree or change set is unrelated, untracked, ambiguous, or cannot be safely attributed to the Issue, stop rather than stash, reset, clean, discard, overwrite, or include unrelated work.
 
-Platform permissions and security safeguards remain independently applicable.
+### 6.5 Authorization uncertainty and field ownership
 
-An authorization to perform one consequential action does not automatically authorize subsequent actions. For example, authorization to create a PR does not authorize merging it.
+The Product Owner alone may set, change, or reset Plan Approval, Implementation Auth, and Delivery Auth. AI-SDT agents may read these fields but must never modify them, including when recording a decision made in chat.
 
-### 6.5 Authorization uncertainty
+Treat missing, unset, unreadable, or unrecognized field values as Not Approved or Not Authorized. Do not fall back to Issue body metadata, comments, labels, Project Status, assignment, chat history, parent/sibling Issue values, or Copilot permission settings.
 
-When it is unclear whether an action or decision is authorized:
+If a field cannot be read or its value is ambiguous, deny the affected action, explain the blocker, and ask the Product Owner to inspect or change the field. Do not use another channel or tool to bypass the gate.
 
-- Do not assume permission.
-- Identify the uncertainty and explain its consequence.
-- Seek clarification through the EM or directly from the user as appropriate.
-- Continue unrelated work only when it remains safe and within approved scope.
-
-The availability of an execution tool or permission does not establish workflow authorization.
-
-### 6.6 Optional branch, commit, push, and pull-request authorization
-
-The Product Owner may optionally authorize Copilot to perform a defined source-control delivery sequence for an individual managed Issue. This is an opt-in convenience, not a change to the default authority model.
-
-The authorization must be recorded in that Issue's **Optional Git and Pull Request Authorization** section and must explicitly identify the Product Owner, date, authorized Issue scope, and base branch. The default is **Not authorized**. A blank or defaulted field, implementation authorization, plan approval, Project status, Copilot permission setting, or prior authorization for another Issue does not grant this authority.
-
-When the Issue records **Granted**, the authorization may permit only these actions for that Issue's approved change set:
-
-1. Create one new, Issue-specific branch from the specified, current base branch. Prefer creating it before implementation begins.
-2. Stage only the exact files changed within the approved Issue scope.
-3. Review the staged diff and create a commit.
-4. Push that branch to the configured repository remote.
-5. Create one pull request targeting the authorized base branch, using the repository's `.github/pull_request_template.md` and the established title convention.
-
-This authorization is independent of implementation authorization. It may be granted before implementation so the branch can be created at the start, or later if the repository state can be verified safely. If it is granted after local changes exist, the Lead Developer must confirm that every relevant change belongs to the authorized Issue before creating a branch or staging anything.
-
-**Required safeguards:**
-
-- Branch creation is permitted at the start of implementation once the authorization, base branch, and clean-working-tree safeguards are verified. Staging, committing, pushing, and PR creation are permitted only after the required QA and ICR gates have passed, blocking findings have been resolved, and the EM preflight is complete.
-- Before branch creation, verify the repository, current base branch, base freshness, and working-tree state. If unrelated, untracked, or ambiguous changes are present, stop and report them. Do not stash, reset, clean, discard, or silently include them.
-- Do not overwrite or force-update an existing branch. If the intended branch already exists or the base branch cannot be safely verified, stop and ask the EM for direction.
-- Use the repository's branch convention: `<type>/<short-kebab-case-description>` (for example, `fix/...`, `feat/...`, or `docs/...`).
-- Stage explicit authorized paths only. Never use `git add .` or `git add -A` for this workflow. Inspect the complete staged diff before committing; unapproved paths or changes block the operation.
-- Use a conventional commit title. By default, the commit title and PR title must be identical.
-- Push only the authorized Issue branch. Do not force-push.
-- Use the repository PR template and include the appropriate Issue reference. Report the actual PR URL, branch, base, commit, changed paths, and observed checks.
-- If the required Git or GitHub tooling is unavailable or unauthenticated, stop and report the limitation. Do not install tools, change permissions, request credentials, or use an alternate identity to work around it.
-- If any step fails or its result is uncertain, stop before attempting a potentially duplicative action and report the exact state.
-
-This authorization does **not** permit updating an existing PR, merging, deleting branches, force-pushing, deploying, releasing, changing repository settings or permissions, or performing any other consequential action not listed above. Those actions require their own explicit authorization. In particular, creating a PR never authorizes merging it.
-
-If this optional authorization is not granted, the existing workflow remains unchanged: prepare and report a PR-ready package, but do not create a branch, stage, commit, push, or create a PR.
+When the approved plan or scope materially changes, stop affected work. The Product Owner must reset Plan Approval to Not Approved and both authorization fields to Not Authorized before approving the revised plan and reauthorizing implementation or delivery as needed. Agents must never perform these resets.
 
 ## 7. Agent Selection and Delegation
 
@@ -1118,9 +1011,9 @@ Report work accurately using an appropriate outcome:
 
 For tracked work, the Issue must reflect the actual outcome and evidence.
 
-If a PR is part of the delivery process, the Issue remains **In Review** while the PR is open and awaiting merge. After the PR is merged, the EM verifies the final acceptance criteria, applicable checks, documentation, and delivery evidence before moving the Issue to **Done**.
+If a PR is part of the delivery process, the Issue remains **In Progress** while the PR is open and awaiting merge. After the PR is merged, the EM verifies the final acceptance criteria, applicable checks, documentation, and delivery evidence before moving the Issue to **Done**.
 
-Creating or updating a PR is not authorized by implementation approval. The optional, Issue-specific authorization in Section 6.6 may authorize branch creation, staging, committing, pushing, and creation of one PR. Updating an existing PR and merging remain separately unauthorized unless the Product Owner explicitly authorizes those actions.
+Creating or updating a PR is not authorized by implementation approval. Delivery Auth = Authorized may permit branch creation, staging, committing, pushing, and creation of one PR under Section 6.4. Updating an existing PR and merging remain separately unauthorized unless the Product Owner explicitly authorizes those actions.
 
 For work that does not require a PR, the Issue may move to **Done** when acceptance criteria and applicable checks pass and all required deliverables are verified.
 
@@ -1142,7 +1035,7 @@ The preflight includes verifying, as applicable:
 
 The EM's preflight is a coordination and delivery check, not a replacement for QA or ICR and not an additional independent quality gate. The EM must not characterize work as PR-ready when required checks remain incomplete or blocking findings remain unresolved.
 
-The preflight does not itself authorize PR creation or any other consequential Git operation. The EM may proceed with the narrowly listed delivery actions only when the Issue's optional authorization is explicitly **Granted** and every condition in Section 6.6 is satisfied.
+The preflight does not itself authorize PR creation or any other consequential Git operation. The EM may proceed with the narrowly listed delivery actions only when Delivery Auth = Authorized and every condition in Section 6.4 is satisfied.
 
 ### 13.3 Accepted exceptions
 
@@ -1218,7 +1111,7 @@ For managed work, the GitHub Issue body is the current operational summary; Issu
 
 - Keep the Issue body current as scope, implementation, verification, PR, review, and completion evidence become known.
 - Update acceptance-criteria and verification checkboxes only when supported by actual evidence.
-- Keep authorization, current next action, blockers, PR references, and completion evidence accurate.
+- Keep the current next action, blockers, PR references, and completion evidence accurate. Authorization state remains in native Issue Fields and must not be copied into prose.
 - After merge, complete the applicable completion-evidence fields and verify the Issue's final disposition before marking the Project item Done.
 - Do not leave the Issue body describing work as pending when it has been completed, or describe work as complete while required evidence is missing.
 
@@ -1226,8 +1119,8 @@ For managed work, the GitHub Issue body is the current operational summary; Issu
 
 The EM posts one concise, consolidated comment for each applicable milestone. Specialists provide findings and handoffs to the EM; they do not each post routine status comments.
 
-1. **Implementation started:** Post when substantive implementation actually begins. Record the Issue scope, implementation authorization reference, accountable human owner, responsible AI-SDT role(s), and start date. If the optional authorization was granted, include the new branch and base branch.
-2. **Implementation and quality complete:** Post only after implementation is complete, all required QA/ICR gates have passed, and blocking findings are resolved. Summarize the change and files, development verification, QA and ICR outcomes, correction-cycle count, material observations and their dispositions, unresolved limitations, and whether optional PR authorization was granted. Do not call a blocked or unperformed gate a pass.
+1. **Implementation started:** Post when substantive implementation actually begins. Record the Issue scope, accountable human owner, responsible AI-SDT role(s), and start date. Include the new branch and base branch when one was created under Delivery Auth.
+2. **Implementation and quality complete:** Post only after implementation is complete, all required QA/ICR gates have passed, and blocking findings are resolved. Summarize the change and files, development verification, QA and ICR outcomes, correction-cycle count, material observations and their dispositions, and unresolved limitations. Do not duplicate authorization field values or call a blocked or unperformed gate a pass.
 3. **Review findings and correction plan:** When formal QA/ICR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
 4. **Pull request opened:** After the PR is actually created, record its title and URL, branch, base, commit SHA, changed paths, and the observed status of CI/checks and requested or submitted reviews. Do not claim checks passed when they are pending or absent.
 5. **PR delivery inspection complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the inspection disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
@@ -1272,7 +1165,7 @@ When work is blocked, record in the Issue when one exists:
 - What decision, action, or dependency is needed.
 - Who is responsible for the next step.
 
-The Project has no **Blocked** status. Retain the current lifecycle status that accurately reflects the work's last valid stage, record the blocker and required next action in the Issue, and communicate it to the user. For example, work awaiting refinement or authorization remains **Backlog**; authorized work not yet started remains **Todo**; active implementation remains **In Progress**; and an open PR remains **In Review**.
+The Project has no **Blocked** status. Retain the current lifecycle status that accurately reflects the work's last valid stage, record the blocker and required next action in the Issue, and communicate it to the user. For example, work awaiting refinement or authorization remains **To Do**; authorized work not yet started remains **To Do**; active implementation remains **In Progress**; and an open PR remains **In Progress**.
 
 Do not change approved scope or bypass an authorization requirement merely to remove a blocker.
 

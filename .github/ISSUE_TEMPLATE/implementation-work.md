@@ -34,37 +34,17 @@ List required prior work, decisions, or external dependencies. If there are none
 
 -
 
-## Implementation Authorization
+## Authorization Issue Fields
 
-Record the Product Owner's explicit authorization before implementation begins.
+The following native GitHub Issue Fields are controlled directly by the Product Owner:
 
-- **Authorization:** Pending
-- **Authorized by:**
-- **Date:**
-- **Authorized scope or conditions:**
+- **Plan Approval:** Not Approved / Approved.
+- **Implementation Auth:** Not Authorized / Authorized.
+- **Delivery Auth:** Not Authorized / Authorized.
 
-Authorization applies only to this Issue and its recorded scope. Parent Issue authorization does not authorize child Issues, and authorization of one child does not authorize its siblings.
+AI-SDT agents must read these fields at their respective workflow gates but must never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values deny the affected action. Do not record substitute authorization statuses in this Issue body or comments.
 
-Implementation authorization permits in-scope implementation, local file modifications, testing, verification, and related Issue/Project coordination. It does not by itself authorize branch creation, staging, committing, pushing, creating or updating pull requests, merging, deploying, releasing, or other consequential external actions. The optional authorization below may separately authorize only the listed branch, staging, commit, push, and one-PR actions for this Issue. All other consequential actions remain separately unauthorized.
-
-## Optional Git and Pull Request Authorization
-
-This section is optional and defaults to **Not authorized**. Complete it only when the Product Owner wants Copilot to create an Issue-specific branch and, after implementation and required quality gates, stage, commit, push, and open one pull request using the repository's standard PR format.
-
-- **Authorization:** Not authorized
-- **Authorized by:**
-- **Date:**
-- **Authorized Issue scope:** This Issue's approved implementation scope only.
-- **Base branch:** `main`
-- **Branch name:** AI-SDT may generate `<type>/<short-kebab-case-description>` unless specified here.
-
-Change **Authorization** to **Granted** and complete the authorization details to opt in. This authorization is separate from implementation authorization and does not authorize scope expansion.
-
-When granted, the permitted sequence is: create one new branch before implementation when possible; after implementation, required QA and ICR, and EM preflight pass, stage only approved files, inspect the staged diff, commit, push that branch, and create one PR using `.github/pull_request_template.md`. The commit title and PR title should match.
-
-It does **not** authorize updating an existing PR, merging, deleting branches, force-pushing, deploying, releasing, or changing repository settings. If the working tree contains unrelated or ambiguous changes, or any step cannot be verified safely, Copilot must stop and report rather than stash, reset, clean, discard, or include unrelated work.
-
-If left as **Not authorized**, the existing user-controlled branch and PR process remains in effect.
+Implementation requires Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized. Delivery Auth is separate and controls only the bounded branch, stage, commit, push, and one-PR sequence defined in the shared workflow. Parent/sibling Issues do not inherit authorization.
 
 ## Verification Expectations
 
@@ -118,9 +98,9 @@ If a required gate is not applicable, record its rationale. If an approved excep
 
 - Native GitHub Project fields are maintained in the Project, not as labels: Status, Issue Type, Priority, Severity (Bug Issues only), Size, and Start Date. There is no separate Work Type field.
 - Use the appropriate milestone/phase labels when applicable.
-- **Backlog** means identified but not yet authorized and ready to begin. **Todo** means the work is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded in this Issue; implementation has not yet begun.
-- Creating this Issue, completing its plan, assigning an owner, or receiving a recommendation does not authorize implementation. Do not move it to **Todo** without explicit Product Owner authorization.
-- Leave the Issue unassigned while implementation authorization is pending. Once implementation is explicitly authorized, assign one accountable human owner. Record the responsible AI-SDT specialist/agent role separately in the Issue. The Engineering Manager coordinates the work throughout, regardless of the human assignee.
+- **To Do** means work has not started, including work awaiting planning, approval, authorization, or prerequisites. **In Progress** means implementation has begun or an authorized PR is open. **Done** means the agreed outcome and required verification are complete.
+- Creating this Issue, completing its plan, assigning an owner, or receiving a recommendation does not authorize implementation. Status never grants authorization; implementation requires Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized.
+- Leave the Issue unassigned while Implementation Auth is not Authorized. Once Implementation Auth = Authorized and prerequisites are satisfied, assign one accountable human owner. Record the responsible AI-SDT specialist/agent role separately in the Issue. The Engineering Manager coordinates the work throughout, regardless of the human assignee.
 - Do not expand scope based on an assumption. Record proposed additions and obtain the required decision before proceeding.
 - Record material findings, their evidence, and their dispositions. Do not silently discard unresolved findings.
 - Keep the Issue's status and completion evidence aligned with actual work and verification results. A report or checklist alone does not establish that the work is complete.

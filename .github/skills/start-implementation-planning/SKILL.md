@@ -32,27 +32,26 @@ Follow the Engineering Manager / Orchestrator role in [engineering-manager.agent
 7. **Obtain independent plan review when required.** Follow the shared workflow criteria. The reviewer must be qualified and must not be the plan's primary author. Give the reviewer the complete proposed plan and relevant source context. Resolve material findings before describing the plan as ready for Product Owner approval. If the reviewer is unavailable or findings remain unresolved, disclose that and label the plan pending; do not represent an EM self-check as independent review. Plan review is distinct from implementation QA and Independent Code Review.
 8. **Present the plan in chat; do not publish it yet.** Return the complete current plan in the chat, not merely a summary or a link. Include its version, readiness, independent-review disposition (or why review was not required), assumptions, unresolved questions, blockers, and explicit Product Owner decisions needed. Clearly distinguish approved facts from proposals. **Do not update the Issue body, add Issue comments, change Project fields/status, or otherwise write to GitHub during plan preparation, specialist analysis, independent plan review, or revision.** The Issue remains unchanged while the plan is being negotiated.
 9. **Revise in chat until the Product Owner approves.** Treat Product Owner feedback as requested plan changes, not approval, unless the user clearly approves the exact complete plan currently presented. Revise the complete plan in chat and show the full revised version after each meaningful revision. Do not publish partial changes or intermediate versions. Reassess whether a material revision requires another independent review; when it does, obtain that review before presenting the revised plan as ready. If feedback is ambiguous, ask one focused clarification. Never infer approval from silence, a request to continue, or approval of only one part.
-10. **Publish only after explicit approval.** Explicit Product Owner approval of the exact plan version presented in chat authorizes publication of that approved plan to the existing Issue; it does not authorize implementation or any other consequential action. Immediately before writing, reread the Issue and relevant comments to detect intervening changes. Preserve all unrelated Issue content and decisions. Update only the existing `Implementation Plan` section (or add it if absent). Use the metadata lifecycle defined below. Add one concise milestone comment summarizing the published plan, review disposition, and approval; do not duplicate the complete plan in a comment. If the Issue changed in a way that makes the approved plan stale, reconcile the change in chat and obtain approval for any materially changed plan before publishing. If a safe, minimal update cannot be made, do not write; explain the limitation and provide the approved plan in chat.
-11. **Verify publication and stop.** Read the Issue body and comments again after the write. Treat publication as complete only when the body contains the exact approved plan version with final metadata and the milestone comment is actually present. If either write fails, a confirmation form remains unsubmitted, or the resulting record cannot be verified, report the specific incomplete part and do not claim success. Report the Issue URL, published plan version, review disposition, and any remaining decisions. Keep implementation authorization pending unless the Product Owner separately and explicitly authorizes the specific Issue scope. Do not begin implementation.
+10. **Publish only after both approval gates pass.** Explicit Product Owner approval of the exact complete plan version presented in chat and the current Issue Field Plan Approval = Approved are both required. The Product Owner alone changes the field; never set or reset it. Immediately before writing, reread the Issue, relevant comments, and current field values. If the field is missing, unreadable, unset, unrecognized, or not Approved, do not publish. Preserve unrelated Issue content. Update only the Implementation Plan section, retaining Plan Version and Independent Plan Review as plan-specific metadata. Do not copy authorization or workflow-status values into prose metadata. Add one concise milestone comment summarizing the published plan, review disposition, and approval. If the Issue or plan approval changed, reconcile in chat and obtain approval for the materially revised plan before publishing.
+11. **Verify publication and stop.** Read the Issue body, comments, and Plan Approval field again after the write. Publication is complete only when the exact approved plan version and milestone comment are present and Plan Approval remains Approved. If a write fails or cannot be verified, report the incomplete part and do not claim success. Report the Issue URL, plan version, review disposition, and remaining decisions. Do not begin implementation.
 
-## Implementation Plan Metadata Lifecycle
+## Issue Field authorization gates
 
-Use these exact field labels in the Issue's `Implementation Plan` section. Keep their meanings consistent; do not conflate approval, publication, or implementation authorization.
+The three Product Owner-controlled native Issue Fields are:
 
-| Field | While the plan is being prepared in chat | After explicit approval, before publication | After successful publication |
-|---|---|---|---|
-| **Plan Status** | Proposed — awaiting Product Owner review (chat only; do not write this draft to the Issue) | Approved for publication | Published |
-| **Plan Version** | Current proposed version | Exact approved version | Same published version |
-| **Product Owner Review** | Pending | Approved | Approved |
-| **Plan Approval** | Not yet approved | Product Owner approval and approval date | Preserve approver and date |
-| **Independent Plan Review** | Actual current disposition, or Not required with rationale | Final disposition of the approved version | Preserve final disposition |
-| **Implementation Authorization** | Pending unless separately authorized | Pending unless separately authorized | Pending unless separately authorized |
+| Field | Values | Purpose |
+|---|---|---|
+| **Plan Approval** | Not Approved / Approved | Authorizes publication of the exact complete plan version approved in chat. |
+| **Implementation Auth** | Not Authorized / Authorized | Authorizes implementation of the current published plan for this Issue. |
+| **Delivery Auth** | Not Authorized / Authorized | Authorizes the bounded branch, stage, commit, push, and one-PR sequence. |
 
-Both intermediate states—Proposed and Approved for publication—are maintained in chat only; neither is written to the Issue. The first Issue body update after approval must contain the final **Plan Status: Published** value together with the other approved metadata. Do not require a second Issue update merely to change Approved for publication to Published. If the publication write fails or cannot be verified, the Issue remains unchanged and publication must be reported as incomplete.
+Agents may read these fields but must never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values are equivalent to Not Approved or Not Authorized. Do not infer authorization from Issue text, comments, labels, Project Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
 
-Preserve the exact approved plan version and its review disposition. Do not change the Implementation Authorization field, authorized-by identity, date, or scope as a side effect of plan approval or publication. Those values may change only after a separate, explicit Product Owner implementation authorization for the specific Issue scope, recorded according to the shared workflow instructions.
+Plan publication requires explicit approval of the exact plan in chat and Plan Approval = Approved. Plan Version and Independent Plan Review remain as the only plan-specific metadata in the Issue body. Plan approval authorizes publication only.
 
-The milestone comment should identify the Issue and plan version, state that the approved plan was published, and briefly record the independent-review and Product Owner approval dispositions. It must not duplicate the plan or imply implementation authorization.
+Implementation requires Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized. Delivery requires Delivery Auth = Authorized; branch creation is allowed only after repository/base/worktree safeguards pass, and stage/commit/push/one-PR actions additionally require implementation completion, required QA and ICR, resolved blocking findings, and EM preflight.
+
+All fields are Issue-specific; parent and sibling Issues do not inherit authorization. If the approved plan or scope materially changes, stop affected work and ask the Product Owner to reset Plan Approval to Not Approved and both authorization fields to Not Authorized. The AI must never perform those resets.
 
 ## Authorization boundary
 
@@ -61,8 +60,8 @@ This skill authorizes planning, relevant read-only investigation, specialist pla
 It does **not** authorize:
 - Implementing or editing application code, tests, or implementation configuration.
 - Treating plan approval or publication as implementation authorization.
-- Recording implementation authorization unless the Product Owner separately and explicitly grants it.
-- Assigning the Issue or changing GitHub Project status or fields.
+- Setting, updating, clearing, or resetting any authorization Issue Field.
+- Assigning the Issue or changing GitHub Project Status or any authorization Issue Field.
 - Creating or switching branches; staging, committing, or pushing changes.
 - Creating, updating, or merging pull requests.
 - Deploying, releasing, publishing, or performing other consequential actions.
