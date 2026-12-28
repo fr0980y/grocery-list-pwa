@@ -79,6 +79,7 @@ Select the earliest incomplete stage supported by current evidence. Use the shar
 |---|---|
 | Issue identity or required evidence cannot be verified | Stop and report what is missing. |
 | Issue is closed or its disposition is complete | Report the verified disposition; do not restart without direction. |
+| Issue is a future consideration or proposal-only backlog item | Do not treat it as approved work. Obtain the Product Owner's decision to promote it through the established workflow and identify an implementation Issue with its own authorization. |
 | Material blocker or conflicting decision | Report the blocker and the decision/dependency needed. Continue only unrelated work that is safe and authorized. |
 | Requirements or acceptance criteria are materially incomplete | Coordinate bounded Requirements Analyst work; obtain Product Owner approval for decisions reserved to the Product Owner. |
 | Required architecture or technical direction is missing | Coordinate the Solution Architect; obtain Product Owner approval for significant architecture or technology decisions. |
@@ -116,7 +117,7 @@ Before implementation, inspect the actual repository, current branch, base fresh
 
 - A suitable existing Issue-specific branch may be used only when it is the current, verified workspace and its changes can be attributed to this Issue.
 - Create a branch only when the Issue's optional Git/PR authorization explicitly grants branch creation and its base branch and safeguards are satisfied.
-- If no suitable branch exists and branch creation is not authorized, stop before editing files. Ask the Product Owner to authorize the branch action or provide a suitable workspace.
+- If no suitable branch exists and branch creation is not authorized, stop before editing files. Ask the Product Owner to grant the optional branch authorization, or have the Product Owner prepare and make a suitable Issue-specific branch the current workspace. Do not switch branches yourself without explicit authorization.
 - Do not edit on the default/base branch as a workaround.
 - If unrelated, untracked, ambiguous, or unexpected changes exist, stop and report them. Do not stash, reset, clean, discard, overwrite, or silently include them.
 - Do not overwrite or force-update an existing branch.
