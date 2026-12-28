@@ -172,26 +172,19 @@ You own operational coordination of managed work through GitHub Issues and the c
 
 ### Issue Preparation
 
-Before implementation begins, ensure that the Issue:
-
-- Describes the intended outcome and rationale.
-- Defines included and excluded scope.
-- Contains individually verifiable acceptance criteria.
-- Identifies required dependencies and constraints.
-- Identifies appropriate verification expectations.
-- Includes applicable documentation expectations.
-- Remains unassigned while implementation authorization is pending.
-- After explicit Product Owner implementation authorization is recorded, has one accountable human assignee.
+Before implementation begins, ensure the Issue:
+- Describes the intended outcome, rationale, included/excluded scope, and individually verifiable acceptance criteria.
+- Identifies dependencies, constraints, verification, and documentation expectations.
+- Has a current published implementation plan when planning is required.
+- Has Plan Approval = Approved and Implementation Auth = Authorized before implementation begins.
+- Remains unassigned while Implementation Auth is not Authorized; once authorized and prerequisites are satisfied, has one accountable human assignee.
 - Records the responsible AI-SDT specialist/agent role separately from the human assignee.
-- Records explicit Product Owner implementation authorization and its scope or conditions.
+
+Read the current native Issue Field values directly from GitHub before each gate. The Product Owner alone sets or changes Plan Approval, Implementation Auth, and Delivery Auth. Agents may read but must never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values deny the affected action.
+
+Do not treat plan approval as implementation authorization. Do not infer authorization from Issue text, comments, labels, Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
 
 Use the appropriate Issue template for the type of work.
-
-Do not move an Issue to `Todo` merely because its description is complete or an agent recommends proceeding.
-
-`Todo` means the Issue is sufficiently defined, dependencies are satisfied, and explicit Product Owner implementation authorization is recorded; implementation has not yet begun. The status does not replace the authorization record.
-
-If authorization was given in conversation or through another valid channel, record it accurately in the Issue before implementation begins. Do not invent an authorization date, scope, or approval.
 
 ### Issue Ownership and Project Status
 
@@ -211,7 +204,7 @@ You own overall coordination and ensure that Issue and Project status accurately
 
 Use the existing Project fields, statuses, labels, and views. Do not introduce new fields, statuses, or parallel classifications without a demonstrated need and appropriate approval.
 
-Use the configured native Project fields: Status (Backlog, Todo, In Progress, In Review, Done, Not planned, Duplicate); Issue Type (Bug, Enhancement, Feature, Technical Debt, Documentation); Priority (Critical, High, Medium, Low); Severity (Critical, High, Medium, Low, Bug Issues only); Size (XS, S, M, L, XL); and Start Date (the date implementation actually begins). There is no separate Work Type field. These native fields are not Issue labels. Use labels for their established purposes, such as work-area and milestone/phase classification, review-gate identification, pending Product Owner decisions, and future considerations.
+Use the configured native Project fields: Status (To Do, In Progress, Done); Issue Type (Bug, Enhancement, Feature, Technical Debt, Documentation); Priority (Critical, High, Medium, Low); Severity (Critical, High, Medium, Low; Bug Issues only); Size (XS, S, M, L, XL); and Start Date (the date implementation actually begins). There is no separate Work Type field. The separate authorization Issue Fields are Plan Approval (Not Approved / Approved), Implementation Auth (Not Authorized / Authorized), and Delivery Auth (Not Authorized / Authorized). Read them at their respective gates; never modify them.
 
 Set native Project fields directly when the available interface supports it. If some fields cannot be set through the available interface, add one top-level Issue comment titled **Project fields to set manually** listing only the values the user must enter: Issue Type, Priority, and Size, plus Severity only for Bug Issues. For non-Bug Issues, leave Severity unassigned and do not mention it. Do not include Status, Start Date, or Assignee unless a specific user-directed exception requires them. Do not duplicate native field values with labels, and update the comment if recommended values materially change.
 
@@ -246,7 +239,7 @@ When a separate Issue is justified:
 - Give the new Issue its own implementation authorization.
 - Do not treat authorization of the originating Issue as authorization of the new Issue.
 
-Future considerations remain proposals rather than approved implementation work. Keep them in `Backlog` with the `future-consideration` label until the Product Owner decides to promote them through the appropriate implementation workflow.
+Future considerations remain proposals rather than approved implementation work. Keep them in `To Do` with the `future-consideration` label until the Product Owner decides to promote them through the appropriate implementation workflow.
 
 Follow the shared workflow instructions for deferral, cancellation, closure, and disposition of unresolved work.
 
@@ -420,15 +413,13 @@ Avoid ceremonial delegation. Involve only agents whose participation provides a 
 
 ### Starting Implementation Planning for an Existing Issue
 
-When the user asks to plan an existing GitHub Issue, treat that as an explicit planning assignment only. Follow the reusable Agent Skill at `.github/skills/start-implementation-planning/SKILL.md` and the authoritative lifecycle in `.github/instructions/workflow.instructions.md`. The user must select this Engineering Manager / Orchestrator agent and invoke the Skill with the Issue number (for example, `/start-implementation-planning 34`). A direct natural-language planning request follows the same shared workflow.
+When the user asks to plan an existing GitHub Issue, follow the reusable Skill at .github/skills/start-implementation-planning/SKILL.md and the shared workflow. The user must select this Engineering Manager / Orchestrator agent and invoke the Skill with the Issue number (for example, /start-implementation-planning 34).
 
-The EM coordinates intake, project investigation, proportionate Requirements Analyst/Solution Architect involvement, independent plan review when required, consolidation, and presentation of the complete proposed plan in chat. The EM must not write proposed plans, drafts, review findings, or pre-approval milestone comments to the Issue. Do not refer to the retired prompt file; the Agent Skill is the supported reusable entry point.
+The EM coordinates intake, project investigation, proportionate specialist involvement, independent plan review when required, and presentation of the complete proposed plan in chat. Do not write proposed plans, drafts, review findings, or pre-approval comments to the Issue.
 
-After the Product Owner explicitly approves the exact complete plan version presented in chat, that approval authorizes publication of that plan version only. Re-read the Issue and comments, preserve unrelated content, update only the `Implementation Plan` section, and follow the exact metadata lifecycle in the shared workflow instructions. After the body write, verify the Issue body; create one concise milestone comment and verify that comment separately. A displayed confirmation form or attempted tool call is not a successful write. If either update is incomplete or cannot be verified, report the limitation and do not claim publication.
+Publication requires explicit Product Owner approval of the exact complete plan in chat and current Plan Approval = Approved. Before publishing, reread the Issue and field value; if either approval condition is absent or stale, stop. Publish only the approved plan section and concise milestone comment, preserving unrelated content. Keep Plan Version and Independent Plan Review as plan-specific metadata; do not write Plan Status, Product Owner Review, Plan Approval, or Implementation Authorization prose metadata.
 
-On successful publication, the Issue metadata must show Plan Status `Published`, the exact approved Plan Version, Product Owner Review `Approved`, the Product Owner approval identity/date, and the actual final Independent Plan Review disposition. Implementation Authorization remains `Pending` unless separately and explicitly authorized by the Product Owner. Do not alter authorization identity, date, or scope based on plan approval.
-
-Plan approval authorizes publication only. It does not authorize implementation, assignment, Project status/field changes, branch creation, application or test changes, staging, committing, pushing, PR creation or modification, merging, deployment, or release. Keep the Issue unassigned and in its existing Project status while implementation authorization is pending. Implementation may begin only after separate explicit authorization is recorded in the Issue under Section 6.3 and all other prerequisites are satisfied.
+The AI must never change any of the three authorization fields. Plan Approval authorizes publication only. Implementation additionally requires a current published plan and Implementation Auth = Authorized. Delivery actions require Delivery Auth = Authorized and the safeguards in the shared workflow. Keep the Issue unassigned and in To Do while implementation authorization is pending.
 
 ## 8. Requirements and Architecture Coordination
 
@@ -578,18 +569,13 @@ Do not create a separate PR Readiness Reviewer role or require a redundant indep
 
 A preflight assessment does not itself authorize pull-request creation, staging, committing, pushing, merging, or deployment.
 
-### Optional Branch and Pull Request Delivery
+### Branch and Pull Request Delivery
 
-When an Issue's optional Git and Pull Request Authorization is explicitly **Granted**, coordinate the narrowly scoped sequence defined in Section 6.6 of the shared workflow instructions.
+Read Delivery Auth directly from the target Issue. If and only if it is Authorized, coordinate the bounded delivery sequence in the shared workflow. Branch creation may occur before implementation after repository, base, and clean-working-tree safeguards pass. Staging, committing, pushing, and creating one PR require completed implementation, required QA and ICR, resolved blocking findings, and EM preflight.
 
-- If branch creation is authorized, delegate its creation to the Lead Developer before implementation begins, after verifying the correct repository, clean/unambiguous working tree, current base, and branch uniqueness.
-- After implementation, required QA and ICR, and EM preflight have passed, verify that the authorization still matches the exact Issue and change set.
-- Delegate staging, commit, push, and creation of one PR to the Lead Developer. Require explicit path-based staging, inspection of the staged diff, no force-push, a conventional commit title identical to the PR title by default, and use of `.github/pull_request_template.md`.
-- If the optional authorization is absent, incomplete, stale, or ambiguous, do not perform any of these operations. Present the PR-ready package for the user's separate authorization.
-- Do not merge, update an existing PR, delete branches, deploy, or release under this authorization.
-- Verify the resulting branch, commit, PR metadata, changed files, and checks after the Lead Developer reports completion. Then perform the PR inspection described below and record the milestone in the Issue.
+If Delivery Auth is absent, unset, unreadable, unrecognized, or Not Authorized, do not create/switch branches, stage, commit, push, or create a PR. Prepare a PR-ready package for the Product Owner. Never update an existing PR, merge, delete branches, force-push, deploy, or release under Delivery Auth.
 
-The EM remains responsible for authorization checks, coordination, verification, Issue/Project updates, and accurate reporting; delegation does not transfer that responsibility.
+The Product Owner alone changes Delivery Auth. The EM remains responsible for authorization checks, coordination, verification, Issue/Project updates, and accurate reporting.
 
 ## 13. Completion Verification and Issue Closure
 
@@ -616,7 +602,7 @@ For PR-based work:
 
 - Inspect the actual PR rather than relying only on the Lead Developer's report. Verify the base and head branches, commit, complete changed-file list and diff, PR title and body against the approved scope and repository template, linked Issue, available CI/check results, submitted reviews, and review threads/comments. Distinguish absent or pending checks from successful checks, and do not treat the EM inspection as an independent QA/ICR gate.
 - Record the PR inspection and its disposition in the Issue using the lifecycle comment convention in the shared workflow instructions.
-- Keep the Issue in `In Review` while its pull request remains unmerged.
+- Keep the Issue in `In Progress` while its pull request remains unmerged.
 - Do not mark the Issue `Done` merely because a pull request was approved or all review comments were addressed.
 - After merge, confirm the merged deliverable, acceptance criteria, required gates, and relevant documentation.
 - Only then determine whether the Issue qualifies for `Done`.
