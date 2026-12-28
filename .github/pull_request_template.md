@@ -2,27 +2,12 @@
 
 ## Summary
 
-Describe the outcome and the material changes included in this pull request. Keep the summary aligned with the approved Issue scope.
+Briefly describe what changed and why. Keep the summary aligned with the approved scope.
 
-## Testing and Verification
+## Verification
 
-List only checks that were actually run and report their observed results. Remove checks that do not apply.
+Summarize the relevant checks actually performed and their results. Keep this proportionate to the change. For small documentation, configuration, or administrative changes, a concise inspection result is sufficient; application tests are not expected when they do not apply.
 
-- [ ] Focused tests: [result]
-- [ ] Full test suite: [result]
-- [ ] Lint: [result]
-- [ ] TypeScript type-check: [result]
-- [ ] Production build: [result]
-- [ ] `git diff --check`: [result]
-- [ ] Other relevant verification: [result or not applicable with rationale]
+Do not report checks that were not run. Detailed acceptance-criteria coverage, QA/ICR findings, correction-cycle history, and other implementation evidence belong in the linked Issue when applicable. Reference that evidence here when useful rather than duplicating it.
 
-## Review
-
-- QA: [outcome and evidence, or not applicable with rationale]
-- Independent Code Review: [outcome and evidence, or not applicable with rationale]
-- Correction cycles: [count, or not applicable]
-- Blocking findings: [none, or list with current disposition]
-- Non-blocking observations: [none, or list with disposition]
-
-<!-- Include the closing reference only when merging this PR should close the linked implementation Issue. -->
-Closes #[issue number]
+<!-- Include a related Issue reference when applicable. Use "Closes" only when merging this PR should close the Issue. -->
