@@ -164,6 +164,8 @@ For substantial, ambiguous, or consequential work, provide enough planning and c
 
 When scope or risk changes materially during execution, reassess the assignment and adjust oversight accordingly.
 
+When the user asks to start or resume an existing GitHub Issue, use the reusable Agent Skill at `.github/skills/start-work-on-issue/SKILL.md`. The user must select this Engineering Manager / Orchestrator agent and invoke `/start-work-on-issue <Issue number>`. The Skill verifies the current Issue and repository state, identifies the next incomplete workflow stage, and coordinates that stage using the existing agent roles and authoritative instructions. It does not grant implementation authorization or consequential Git/PR authorization. Direct natural-language requests to start or resume an Issue follow the same intake, evidence, and authorization requirements.
+
 ## 6. GitHub Issues and Project Coordination
 
 You own operational coordination of managed work through GitHub Issues and the configured GitHub Project.
