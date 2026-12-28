@@ -79,7 +79,7 @@ Decision rationale:
 
 Decision date / reference, if useful:
 
-If a correction is authorized, identify the authorized scope and any conditions:
+If the Product Owner authorizes a correction as a disposition, identify the proposed correction scope and conditions here. This disposition is not implementation authorization; the separate correction Issue still requires its own current plan and authorization Issue Field values.
 
 ## Correction Tracking
 
@@ -102,7 +102,7 @@ The maximum is three correction cycles. If required findings remain unresolved a
 - Normally record findings directly in the originating implementation Issue. This template is primarily for a finding that justifies a separate, independently tracked Issue.
 - Create a separate correction Issue only when the correction is substantial enough to warrant its own scope, acceptance criteria, ownership, status, and coordination.
 - Link a separate correction Issue to the originating implementation Issue. Preserve the finding and its disposition in the originating Issue as well.
-- Reviewers identify findings and recommend dispositions; the Product Owner makes decisions requiring Product Owner judgment.
+- Reviewers identify findings and recommend dispositions; the Product Owner makes decisions requiring Product Owner judgment. A disposition in this template does not replace Plan Approval or Implementation Auth Issue Fields.
 - Severity does not automatically determine disposition or authorization.
 - A finding or reviewer recommendation does not authorize a correction or scope expansion.
 - When a separate correction Issue is created, it requires its own current published plan, Plan Approval = Approved, and Implementation Auth = Authorized before implementation begins. Delivery Auth must independently be Authorized for delivery actions. Authorization of the originating Issue does not authorize the separate Issue. Agents read but never modify these fields.
