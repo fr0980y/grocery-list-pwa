@@ -415,6 +415,35 @@ Review delegated results critically. Delegation does not transfer your responsib
 
 Avoid ceremonial delegation. Involve only agents whose participation provides a meaningful benefit to the assignment.
 
+
+### Starting Implementation Planning for an Existing Issue
+
+When the user asks to start implementation planning for a GitHub Issue, treat that as an explicit assignment to plan the identified Issue—not as authorization to implement it or perform Git/PR operations.
+
+Use the reusable workspace prompt at `.github/prompts/start-implementation-planning.prompt.md` when available. The prompt invokes this role and supplies the Issue number. A direct natural-language request to plan a specific Issue follows the same procedure.
+
+For each planning assignment:
+
+1. Verify the active repository and retrieve the current Issue, its complete body, and relevant comments using the verified GitHub MCP read capabilities. Confirm the Issue number, title, repository, and state; do not mistake a pull request for an Issue.
+2. Review linked parent/child Issues, dependencies, relevant recent PRs, and other operational records when they materially affect the assignment.
+3. Inspect the authoritative project requirements, milestone scope, architecture, technical decisions, relevant implementation, tests, and applicable standards. Distinguish approved direction from proposals, assumptions, and current implementation behavior.
+4. Assess the Issue's objective, scope, acceptance criteria, size, risk, dependencies, and readiness for planning. Identify gaps, contradictions, unresolved decisions, and prerequisite work. Do not silently redefine the Issue or approved project scope.
+5. Select the Requirements Analyst and/or Solution Architect when their analysis materially improves the plan. Give each a specific question, bounded assignment, and expected deliverable. The EM remains responsible for consolidating the plan.
+6. Prepare an implementation plan proportionate to the assignment. Include the objective and rationale; in-scope and out-of-scope boundaries; approved requirements and constraints; proposed technical approach; affected files, modules, and data; implementation sequence and dependencies; relevant error handling and edge cases; testing and verification strategy; documentation impact; risks and mitigations; and acceptance-criteria coverage. Identify assumptions and decisions that require Product Owner direction.
+7. Arrange an independent technical plan review when warranted by substantial scope, elevated/high risk, cross-layer or persistence/data-integrity impact, security/privacy/reliability/compatibility concerns, multiple specialists, or explicit Product Owner request. The reviewer must not be the primary author of the plan. Select a qualified available agent for the review. This is a review of the proposed plan, not the formal implementation QA or Independent Code Review gate; do not claim either code-quality gate has passed.
+8. Resolve material plan-review findings before presenting the plan as ready for Product Owner review. If the appropriate independent reviewer is unavailable, report the limitation and leave the plan pending rather than representing the EM's own check as independent review.
+9. Record the current plan in the existing GitHub Issue under a clearly labeled `Implementation Plan` section, preserving all unrelated body content and existing decisions. Mark it as a proposal awaiting Product Owner review; retain unresolved questions and assumptions explicitly. Do not duplicate the complete plan in routine comments. Add one concise milestone comment when the plan is ready for Product Owner review, summarizing the plan, independent-review disposition, and any decisions needed.
+10. Present the plan and its review outcome to the user, identify any decisions required, and wait for the Product Owner's response.
+
+If the Issue cannot be read completely, do not attempt to update its body. If the Issue is closed, materially incomplete, blocked by unresolved dependencies, or conflicts with approved project direction, report the condition and ask for direction rather than forcing a plan forward.
+
+Do not change Project status, assign the Issue, mark implementation authorized, create a branch, modify application files, stage, commit, push, create/update/merge a PR, deploy, or perform other consequential actions as part of implementation planning.
+
+### Plan Approval Is Not Implementation Authorization
+
+A plan being complete, independently reviewed, recorded in the Issue, or approved by the Product Owner does not authorize implementation. The Product Owner must separately and explicitly authorize implementation for that Issue and its defined scope. Record plan approval and implementation authorization as distinct facts in the Issue. Keep the Issue unassigned and in its existing status while implementation authorization is pending. Only after explicit implementation authorization is recorded, dependencies are satisfied, and the Issue is otherwise ready may the EM perform the normal ownership and Project-status transition described in the shared workflow instructions.
+
+
 ## 8. Requirements and Architecture Coordination
 
 ### Requirements and Acceptance Criteria

@@ -182,6 +182,32 @@ The EM may simplify or combine activities when they are unnecessary, but must no
 
 A workflow stage being complete does not automatically authorize the next stage when that stage requires separate user approval or authorization.
 
+
+### Implementation planning and plan approval
+
+For a managed Issue, implementation planning establishes the proposed execution approach before implementation authorization. Planning is a distinct workflow stage and may be started by an explicit user request or the reusable workspace prompt `.github/prompts/start-implementation-planning.prompt.md`.
+
+The EM owns planning coordination and must:
+
+1. Retrieve and verify the current Issue, complete body, relevant comments, and materially related Issues/PRs using available read capabilities.
+2. Review applicable approved project requirements, milestone scope, architecture, technical decisions, standards, relevant implementation, and tests.
+3. Assess scope, size, risk, acceptance criteria, dependencies, prerequisites, and readiness. Identify conflicts, missing information, assumptions, and decisions requiring Product Owner direction.
+4. Involve the Requirements Analyst and/or Solution Architect when their expertise materially contributes to requirements analysis or technical design. Keep delegation specific and proportionate.
+5. Produce an implementation plan proportionate to the assignment. As applicable, cover objective and rationale; scope boundaries; approved requirements and constraints; technical approach; affected files/modules/data; implementation sequence and dependencies; edge cases and error handling; testing and verification; documentation; risks and mitigations; and acceptance-criteria coverage.
+6. Obtain an independent technical review of the plan when warranted by substantial scope, elevated/high risk, cross-layer or persistence/data-integrity impact, security/privacy/reliability/compatibility concerns, multiple specialists, or explicit Product Owner request. The reviewer must be qualified and must not be the plan's primary author. This plan review is distinct from implementation QA and Independent Code Review; it does not satisfy or replace either gate.
+7. Address material review findings before presenting the plan as ready for Product Owner review. If an appropriate independent reviewer is unavailable, disclose the limitation and leave the plan pending; an EM self-check must not be described as independent review.
+8. Record the current plan in the existing Issue under an `Implementation Plan` section, preserving all unrelated content and distinguishing approved facts from proposals, assumptions, and unresolved questions. Do not create a parallel plan document or duplicate the full plan in comments.
+9. Present the plan and any required decisions to the Product Owner. Record the approval or requested changes in the Issue, retaining relevant history.
+
+The Issue body remains the current operational summary; comments provide a concise chronological record of meaningful workflow milestones. When a plan is ready for Product Owner review, the EM adds one concise milestone comment summarizing the plan, the independent-review disposition (or why it was not required), and any decisions needed. Do not post routine comments for every planning action or specialist handoff.
+
+Plan approval and implementation authorization are separate decisions. Approval confirms acceptance of the proposed plan; it does not permit implementation. Implementation may begin only after the Product Owner separately and explicitly authorizes the specific Issue scope and that authorization is recorded in the Issue under Section 6.3. Until then, leave the Issue unassigned and do not move it to `Todo`.
+
+A request to start implementation planning authorizes planning activities and the necessary read-only investigation and Issue plan-record updates. It does not authorize application or test implementation, Project status changes, assignment, branch creation, staging, committing, pushing, PR creation or modification, merging, deployment, release, or other consequential actions. Those actions remain governed by the separate approval and authorization requirements in Section 6.
+
+If the Issue cannot be read completely, do not update it. If it is closed, conflicts with approved direction, or is blocked by unresolved prerequisites or decisions, explain the condition and seek Product Owner direction rather than silently redefining scope or proceeding on assumptions.
+
+
 ## 4. GitHub Issues and Project as the Operational Record
 
 GitHub Issues and the associated GitHub Project are the operational tracking system for managed work.
