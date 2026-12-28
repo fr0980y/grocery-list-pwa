@@ -168,7 +168,7 @@ A typical managed workflow follows this sequence, adjusted to the assignment:
 3. Architecture and technical design when applicable.
 4. Prepare and refine the implementation plan, dependencies, ownership, and applicable quality checks. Present the complete proposed plan in chat and obtain explicit Product Owner approval before recording the approved plan in the Issue.
 5. Obtain any additional user approval required for requirements, architecture, or proposed direction.
-6. Explicit implementation authorization recorded in the Issue.
+6. Verify Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized in the target Issue Fields.
 7. Implementation by the Lead Developer or another appropriately authorized specialist.
 8. Applicable independent QA and ICR.
 9. Consolidation and disposition of findings by the EM.
@@ -176,7 +176,7 @@ A typical managed workflow follows this sequence, adjusted to the assignment:
 11. Final verification of acceptance criteria and deliverables.
 12. Appropriate Issue and Project status updates.
 13. Delivery report and, when applicable, presentation of a PR-ready package to the user.
-14. Separate user authorization for consequential Git operations.
+14. Verify Delivery Auth = Authorized before the bounded delivery sequence; all excluded consequential actions remain separately unauthorized.
 
 The EM may simplify or combine activities when they are unnecessary, but must not omit required approval, authorization, independent review, or security safeguards.
 
@@ -264,7 +264,7 @@ The EM:
 - Ensures the responsible AI-SDT specialist/agent role is recorded separately in the Issue.
 - Maintains Issue scope, acceptance criteria, dependencies, and relevant coordination details.
 - Determines applicable quality checks.
-- Records or ensures recording of implementation authorization.
+- Reads and verifies the three authorization Issue Fields at their respective gates; never modifies them.
 - Owns overall lifecycle coordination and Project status.
 - Consolidates findings and tracks their disposition.
 - Verifies completion before closing the Issue.
@@ -287,7 +287,7 @@ An active implementation or investigation Issue should contain, as applicable:
 - Responsible AI-SDT specialist/agent role, recorded separately from the human assignee.
 - Recommended Issue Type, priority, and size; recommend severity only for Bug Issues.
 - Applicable QA and ICR requirements.
-- Relevant approval and implementation authorization records.
+- Current authorization Issue Field values; retain only plan-specific metadata in the Issue body.
 - Findings, dispositions, and correction history.
 - Verification evidence and delivery outcome.
 
@@ -300,7 +300,7 @@ Issue content should distinguish clearly between:
 - Approved requirements and decisions.
 - Proposed approaches and recommendations.
 - Assumptions that have not been confirmed.
-- Implementation authorization and its scope.
+- The current authorization Issue Field values; do not duplicate them as prose.
 - Findings, observations, and unresolved questions.
 
 ### 4.4 Project fields and organization
@@ -406,7 +406,7 @@ Each implementation sub-issue must have its own:
 - Acceptance criteria.
 - Accountable owner.
 - Applicable verification and review requirements.
-- Implementation authorization record.
+- Its own Plan Approval and Implementation Auth Issue Field values.
 - Status and completion evidence.
 
 Do not create sub-issues for trivial steps that do not need independent management.
@@ -431,7 +431,7 @@ An alternative disposition must not be used to conceal an unmet requirement. If 
 
 Parent authorization does not automatically authorize child implementation.
 
-Each independently managed implementation unit requires explicit user implementation authorization recorded in its own Issue.
+Each independently managed implementation unit requires its own current published plan, Plan Approval = Approved, and Implementation Auth = Authorized in its Issue Fields.
 
 Authorization of one child does not authorize sibling work.
 
@@ -1013,7 +1013,7 @@ For tracked work, the Issue must reflect the actual outcome and evidence.
 
 If a PR is part of the delivery process, the Issue remains **In Progress** while the PR is open and awaiting merge. After the PR is merged, the EM verifies the final acceptance criteria, applicable checks, documentation, and delivery evidence before moving the Issue to **Done**.
 
-Creating or updating a PR is not authorized by implementation approval. The optional, Issue-specific authorization in Section 6.6 may authorize branch creation, staging, committing, pushing, and creation of one PR. Updating an existing PR and merging remain separately unauthorized unless the Product Owner explicitly authorizes those actions.
+Creating or updating a PR is not authorized by implementation approval. Delivery Auth = Authorized may permit branch creation, staging, committing, pushing, and creation of one PR under Section 6.4. Updating an existing PR and merging remain separately unauthorized unless the Product Owner explicitly authorizes those actions.
 
 For work that does not require a PR, the Issue may move to **Done** when acceptance criteria and applicable checks pass and all required deliverables are verified.
 
@@ -1035,7 +1035,7 @@ The preflight includes verifying, as applicable:
 
 The EM's preflight is a coordination and delivery check, not a replacement for QA or ICR and not an additional independent quality gate. The EM must not characterize work as PR-ready when required checks remain incomplete or blocking findings remain unresolved.
 
-The preflight does not itself authorize PR creation or any other consequential Git operation. The EM may proceed with the narrowly listed delivery actions only when the Issue's optional authorization is explicitly **Granted** and every condition in Section 6.6 is satisfied.
+The preflight does not itself authorize PR creation or any other consequential Git operation. The EM may proceed with the narrowly listed delivery actions only when Delivery Auth = Authorized and every condition in Section 6.4 is satisfied.
 
 ### 13.3 Accepted exceptions
 
@@ -1119,8 +1119,8 @@ For managed work, the GitHub Issue body is the current operational summary; Issu
 
 The EM posts one concise, consolidated comment for each applicable milestone. Specialists provide findings and handoffs to the EM; they do not each post routine status comments.
 
-1. **Implementation started:** Post when substantive implementation actually begins. Record the Issue scope, implementation authorization reference, accountable human owner, responsible AI-SDT role(s), and start date. If the optional authorization was granted, include the new branch and base branch.
-2. **Implementation and quality complete:** Post only after implementation is complete, all required QA/ICR gates have passed, and blocking findings are resolved. Summarize the change and files, development verification, QA and ICR outcomes, correction-cycle count, material observations and their dispositions, unresolved limitations, and whether optional PR authorization was granted. Do not call a blocked or unperformed gate a pass.
+1. **Implementation started:** Post when substantive implementation actually begins. Record the Issue scope, accountable human owner, responsible AI-SDT role(s), and start date. Include the new branch and base branch when one was created under Delivery Auth.
+2. **Implementation and quality complete:** Post only after implementation is complete, all required QA/ICR gates have passed, and blocking findings are resolved. Summarize the change and files, development verification, QA and ICR outcomes, correction-cycle count, material observations and their dispositions, and unresolved limitations. Do not duplicate authorization field values or call a blocked or unperformed gate a pass.
 3. **Review findings and correction plan:** When formal QA/ICR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
 4. **Pull request opened:** After the PR is actually created, record its title and URL, branch, base, commit SHA, changed paths, and the observed status of CI/checks and requested or submitted reviews. Do not claim checks passed when they are pending or absent.
 5. **PR delivery inspection complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the inspection disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
