@@ -48,7 +48,7 @@ Use these exact field labels in the Issue's `Implementation Plan` section. Keep 
 | **Independent Plan Review** | Actual current disposition, or Not required with rationale | Final disposition of the approved version | Preserve final disposition |
 | **Implementation Authorization** | Pending unless separately authorized | Pending unless separately authorized | Pending unless separately authorized |
 
-The chat-only preparation state is not an Issue update. On publication, the Issue must show **Plan Status: Published**, not Approved for publication. “Approved for publication” is the transient state after approval and before the write succeeds. If publication fails or cannot be verified, do not mark or report the plan as Published.
+Both intermediate states—Proposed and Approved for publication—are maintained in chat only; neither is written to the Issue. The first Issue body update after approval must contain the final **Plan Status: Published** value together with the other approved metadata. Do not require a second Issue update merely to change Approved for publication to Published. If the publication write fails or cannot be verified, the Issue remains unchanged and publication must be reported as incomplete.
 
 Preserve the exact approved plan version and its review disposition. Do not change the Implementation Authorization field, authorized-by identity, date, or scope as a side effect of plan approval or publication. Those values may change only after a separate, explicit Product Owner implementation authorization for the specific Issue scope, recorded according to the shared workflow instructions.
 
