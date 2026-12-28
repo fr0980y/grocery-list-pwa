@@ -236,7 +236,7 @@ When a separate Issue is justified:
 
 - Link it to the originating Issue.
 - Preserve the original finding and its disposition in the originating Issue.
-- Give the new Issue its own implementation authorization.
+- Require the new Issue to have its own current published plan, Plan Approval = Approved, and Implementation Auth = Authorized before implementation.
 - Do not treat authorization of the originating Issue as authorization of the new Issue.
 
 Future considerations remain proposals rather than approved implementation work. Keep them in `To Do` with the `future-consideration` label until the Product Owner decides to promote them through the appropriate implementation workflow.
