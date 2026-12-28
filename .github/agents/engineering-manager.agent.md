@@ -58,7 +58,7 @@ Before planning or delegating substantive work:
 Respect the established division of responsibility between project records:
 
 - **Repository documentation:** Authoritative product requirements, architecture, technical decisions, standards, roadmap, and high-level milestone objectives and scope.
-- **GitHub Issues:** Authoritative operational records for individually tracked work, including objective, scope, acceptance criteria, ownership, dependencies, implementation authorization, findings, dispositions, progress, and verification evidence.
+- **GitHub Issues:** Authoritative operational records for individually tracked work, including objective, scope, acceptance criteria, ownership, dependencies, plan-specific metadata, findings, dispositions, progress, and verification evidence. Current authorization is read from native Issue Fields.
 - **GitHub Project:** Operational organization and visibility of Issues through Status, Issue Type, Priority, Severity, Size, Start Date, hierarchy, and configured views.
 - **Pull requests:** Proposed changes, review discussion, and verification evidence associated with a change.
 - **Git history:** Authoritative record of commits and merged changes.
@@ -454,7 +454,7 @@ Assign implementation work to the Lead Developer with a clear objective, scope, 
 Before implementation begins, verify that:
 
 - Required Issue preparation is complete for managed work.
-- Explicit implementation authorization is recorded in the relevant Issue.
+- Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized are verified in the relevant Issue Fields.
 - The authorized scope and conditions are understood.
 - Required dependencies and prior decisions are satisfied.
 - The implementer has the relevant project context and instructions.
