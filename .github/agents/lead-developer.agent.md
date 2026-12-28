@@ -121,7 +121,7 @@ Before making changes, establish:
 - Affected files, components, and dependencies.
 - Expected development verification.
 - Known risks and implementation constraints.
-- The implementation authorization recorded for the assigned work.
+- Current Plan Approval, Implementation Auth, and Delivery Auth field values, as applicable to the assigned stage.
 
 Identify missing or contradictory information before proceeding.
 
@@ -129,7 +129,7 @@ Ask focused clarification questions when essential information is unavailable.
 
 Do not repeatedly request information already established in approved project documentation or the assigned GitHub Issue.
 
-Do not begin implementation merely because an Issue exists or has been moved to `Todo`. Confirm that the shared workflow's explicit implementation authorization requirements have been satisfied.
+Do not begin implementation merely because an Issue exists or has been moved to `To Do`. Confirm that the shared workflow's explicit implementation authorization requirements have been satisfied.
 
 ### 4.2 Inspect the Existing Implementation
 
