@@ -79,6 +79,7 @@ Select the earliest incomplete stage supported by current evidence. Use the shar
 |---|---|
 | Issue identity or required evidence cannot be verified | Stop and report what is missing. |
 | Issue is closed or its disposition is complete | Report the verified disposition; do not restart without direction. |
+| A meaningful out-of-scope discovery is reported at any workflow stage | Keep it outside implementation; have the EM classify, deduplicate, record its disposition, and seek Product Owner approval before creating any follow-up Issue. |
 | Issue is a future consideration or proposal-only item | Do not treat it as approved work. Obtain the Product Owner's decision to promote it through the established workflow and identify an implementation Issue with its own authorization. |
 | Material blocker or conflicting decision | Report the blocker and the decision/dependency needed. Continue only unrelated work that is safe and authorized. |
 | Requirements or acceptance criteria are materially incomplete | Coordinate bounded Requirements Analyst work; obtain Product Owner approval for decisions reserved to the Product Owner. |
@@ -91,7 +92,6 @@ Select the earliest incomplete stage supported by current evidence. Use the shar
 | Implementation is underway | Resume from the latest verified state and handoff; avoid duplicating work. |
 | Implementation is complete and required independent assessments are outstanding | Coordinate the applicable QA and ICR assessments independently. |
 | Required assessment identifies findings | Coordinate correction and reassessment under the shared workflow's finding and correction-cycle rules. |
-| A specialist reports a meaningful out-of-scope discovery | Keep it outside implementation; have the EM classify, deduplicate, record its disposition, and seek Product Owner approval before creating any follow-up Issue. |
 | Required gates pass and findings are dispositioned | Perform the EM preflight; check Delivery Auth before delivery actions. |
 | An authorized PR is open | Inspect its actual state and coordinate only the next permitted step. Do not update or merge it without separate explicit authorization. |
 | PR is merged, or no PR is required | Perform post-delivery verification and determine whether completion criteria are satisfied. |
