@@ -158,8 +158,8 @@ Then:
 5. Verify applicable milestone comments and Project fields.
 6. Perform safe local cleanup under Section 8 when a local workspace is available.
 7. Post the Work complete milestone comment after all other finalization work succeeds; verify it was created.
-8. Update Issue and Project Status to Done only after the milestone comment and all other required writes succeed.
-9. Re-read Issue and Project item and verify the final Done state and evidence.
+8. Set the Project Status to Done and close the GitHub Issue with the completed disposition only after the milestone comment and all other required writes succeed. If either operation fails, report the exact partial state and do not claim Complete; do not silently reverse the successful operation.
+9. Re-read the Issue and Project item and verify the closed Issue, Done Project Status, and final evidence.
 
 If any required item is incomplete, blocked, or unverified, do not mark Done. Return the appropriate non-complete outcome and list exact remaining work.
 
