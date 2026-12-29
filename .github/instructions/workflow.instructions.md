@@ -336,7 +336,7 @@ The EM owns overall Status coordination. The configured values are:
 
 - **To Do:** Work not yet started, including work awaiting planning, approval, authorization, prerequisites, or a decision. Keep the Issue To Do while awaiting Implementation Auth. A blocked Issue remains at its last accurate progress Status.
 - **In Progress:** Implementation has begun, or an authorized PR is open and awaiting review/merge. Keep it In Progress through correction and required verification.
-- **Done:** The agreed outcome has been delivered and required verification and completion evidence are complete.
+- **Done:** The agreed outcome has been delivered and the mandatory `/finalize-work-on-issue <number>` post-delivery audit, Issue-body reconciliation, required local cleanup, and Project/Issue Done updates have all succeeded and been re-read successfully.
 
 Status describes progress only. It never grants plan approval, implementation authorization, delivery authorization, or permission to advance a workflow gate. Do not invent additional statuses. Record blockers, deferrals, cancellation, or duplicate relationships in the Issue and close it when appropriate without inventing Status values.
 
@@ -546,7 +546,7 @@ Delivery Auth = Authorized is the Product Owner's explicit, Issue-specific autho
 
 Before each delivery action, reread Delivery Auth and verify it remains Authorized for this Issue. If missing, unset, unreadable, unrecognized, or Not Authorized, stop. Do not infer permission from Implementation Auth, plan approval, chat, Issue text/comments, Status, assignment, parent/sibling Issues, Copilot permissions, or tool availability.
 
-Delivery Auth does not authorize updating an existing PR, merging, deleting branches, force-pushing, deployment, release, changing repository settings/permissions, or other actions not listed above. Each requires separate explicit Product Owner authorization. Creating a PR never authorizes merging it.
+Delivery Auth does not authorize updating an existing PR, merging, deleting remote branches, force-pushing, deployment, release, changing repository settings/permissions, or other actions not listed above. Each requires separate explicit Product Owner authorization. Creating a PR never authorizes merging it. After a PR is verified merged, `/finalize-work-on-issue <number>` may perform only the narrowly defined safe **local** branch cleanup in Section 13.6; this does not authorize remote branch deletion or destructive recovery operations.
 
 If the working tree or change set is unrelated, untracked, ambiguous, or cannot be safely attributed to the Issue, stop rather than stash, reset, clean, discard, overwrite, or include unrelated work.
 
@@ -1026,10 +1026,10 @@ Before reporting an assignment complete, the EM should verify, as applicable:
 
 For managed work, perform two distinct Issue reconciliations before reporting completion:
 
-1. **Acceptance-criteria reconciliation:** Compare every approved criterion with the implementation handoff, QA's criterion-by-criterion results, relevant Independent Code Review findings, and final correction/reassessment evidence. Check a criterion's Issue checkbox only when the criterion is fully satisfied and that satisfaction is supported by verification evidence. Leave partially met, unmet, unverified, deferred, or not-applicable criteria unchecked; record each criterion's final disposition and a concise evidence pointer in the Issue body or an accessible linked QA record. A checked box is a status marker, not a substitute for the evidence reference. A criterion that is fully met may be checked even when a separate non-blocking observation exists; record and disposition the observation separately. An accepted exception does not turn an unmet criterion into a met criterion. Do not change or remove approved criteria without Product Owner approval.
-2. **Completion-evidence reconciliation:** Maintain the existing Completion Evidence fields in the Issue body as evidence becomes available. For each field, record the actual reference/result or a precise state such as **Pending** (the relevant lifecycle event has not occurred), **Not Performed** (with reason), or **Not Applicable** (with reason). Do not use these labels to conceal missing evidence for a required, completed stage. Before reporting a lifecycle stage complete, verify that every field applicable to that stage is populated or explicitly dispositioned. Before marking an Issue Done, reconcile every completion-evidence field against the final delivery state; no field may remain blank.
+1. **Acceptance-criteria reconciliation:** The finalizer compares every approved criterion with the implementation handoff, QA's criterion-by-criterion results, relevant Independent Code Review findings, and final correction/reassessment evidence. It checks a criterion's Issue checkbox only when the criterion is fully satisfied and that satisfaction is supported by verification evidence. It leaves partially met, unmet, unverified, deferred, or not-applicable criteria unchecked and records each criterion's final disposition and a concise evidence pointer in the Issue body or an accessible linked QA record. During execution, the EM verifies the underlying evidence and reports gaps but does not edit Issue checkboxes; a progress audit through the finalizer performs the Issue-body update. A checked box is a status marker, not a substitute for the evidence reference. A criterion that is fully met may be checked even when a separate non-blocking observation exists; record and disposition the observation separately. An accepted exception does not turn an unmet criterion into a met criterion. Do not change or remove approved criteria without Product Owner approval.
+2. **Completion-evidence reconciliation:** The finalizer maintains the existing Completion Evidence fields in the Issue body when it is invoked. For each field, record the actual reference/result or a precise state such as **Pending** (the relevant lifecycle event has not occurred), **Not Performed** (with reason), or **Not Applicable** (with reason). Do not use these labels to conceal missing evidence for a required, completed stage. Before the finalizer reports a lifecycle stage complete or marks an Issue Done, verify that every field applicable to that stage is populated or explicitly dispositioned. Execution-stage handoffs may report verified underlying activity and evidence, but must not claim that the Issue body has been reconciled. Before marking an Issue Done, reconcile every completion-evidence field against the final delivery state; no field may remain blank.
 
-The EM owns both reconciliations and the Issue-body updates. Specialists supply the underlying evidence in their handoffs; their reports do not themselves update the operational Issue record or establish completion.
+The EM owns both reconciliations, but all final acceptance-criteria and Completion Evidence updates to the Issue body are performed through `/finalize-work-on-issue <number>`. The execution workflow must not update the Issue description/body at progress checkpoints. Specialists supply underlying evidence in handoffs and actual evidence sources; their reports do not themselves update the Issue body or establish completion. The finalizer may run at any point to audit progress and report remaining work, then run again after delivery for final closeout.
 
 The depth of verification should be proportionate to the assignment.
 
@@ -1048,11 +1048,11 @@ Report work accurately using an appropriate outcome:
 
 For tracked work, the Issue must reflect the actual outcome and evidence.
 
-If a PR is part of the delivery process, the Issue remains **In Progress** while the PR is open and awaiting merge. After the PR is merged, the EM verifies the final acceptance criteria, applicable checks, documentation, and delivery evidence before moving the Issue to **Done**.
+If a PR is part of the delivery process, the Issue remains **In Progress** while the PR is open and awaiting merge, and remains at an accurate non-Done status until `/finalize-work-on-issue <number>` completes after merge. Execution and PR inspection do not authorize Done. The finalizer verifies acceptance criteria, applicable checks, documentation, delivery evidence, milestone comments, safe local cleanup, and final Issue/Project writes before Done. Configured Project Status values are To Do, In Progress, and Done; do not use In Review unless that option is actually configured. Issue Type is a classification field, not a progress status.
 
 Creating or updating a PR is not authorized by implementation approval. Delivery Auth = Authorized may permit branch creation, staging, committing, pushing, and creation of one PR under Section 6.4. Updating an existing PR and merging remain separately unauthorized unless the Product Owner explicitly authorizes those actions.
 
-For work that does not require a PR, the Issue may move to **Done** when acceptance criteria and applicable checks pass and all required deliverables are verified.
+For work that does not require a PR, `/finalize-work-on-issue <number>` is still the mandatory final audit and closure gate. It may move the Issue to **Done** only when acceptance criteria and applicable checks pass, all required deliverables are verified, and final Issue/Project records are successfully reconciled.
 
 #### PR-readiness preflight
 
@@ -1088,13 +1088,13 @@ The Issue must record:
 
 An approved exception does not change the original gate outcome, make an unpassed gate appear passed, or imply that unresolved findings were corrected.
 
-Do not mark work **Done** when required completion criteria remain unsatisfied. If the user approves an alternative outcome, record the explicit exception, its rationale, accepted risks, and required follow-up. Close or retain the Issue according to its actual disposition, but do not represent it as normally completed or fully verified.
+Do not mark work **Done** when required completion criteria remain unsatisfied. For managed work, the finalizer is the only normal workflow that may perform the Done transition. If the user approves an alternative outcome, record the explicit exception, its rationale, accepted risks, and required follow-up. Close or retain the Issue according to its actual disposition, but do not represent it as normally completed or fully verified.
 
 An accepted exception does not change the original quality-gate outcome or authorize consequential Git operations.
 
 ### 13.4 Issue closure
 
-The EM closes an Issue only after verifying that its final disposition is accurate.
+The EM closes an Issue only after `/finalize-work-on-issue <number>` has verified that its final disposition is accurate. `start-work-on-issue` must never close the Issue or set Project Status to Done. Finalization is mandatory for both PR-based and no-PR managed work.
 
 For normal delivery, **Done** requires:
 
@@ -1142,16 +1142,17 @@ Milestone completion does not automatically authorize a commit, push, PR creatio
 
 ### 13.6 Issue body maintenance and lifecycle comments
 
-For managed work, the GitHub Issue body is the current operational summary; Issue comments are the chronological record of meaningful workflow milestones. The EM maintains both.
+For managed work, the GitHub Issue body is the current operational summary; Issue comments are the chronological record of meaningful workflow milestones.
 
-**Issue body maintenance**
+**Issue body ownership and finalization**
 
-- Keep the Issue body current as scope, implementation, verification, PR, review, and completion evidence become known; update it at meaningful lifecycle checkpoints rather than waiting until closure.
-- Reconcile every approved acceptance criterion against the final implementation and verification evidence. Update its existing checkbox only when the criterion is fully satisfied. Keep partially met, unmet, unverified, deferred, and not-applicable criteria unchecked unless the Product Owner formally revises the approved criteria. Preserve each criterion's final disposition and a concise evidence pointer in the Issue body or an accessible linked QA record; a checked box is not evidence by itself. A non-blocking observation does not prevent checking a criterion that is demonstrably satisfied, but the observation must remain visible and receive its own disposition. An approved exception never converts an unmet criterion into a met one. Do not rewrite approved criteria without Product Owner approval.
-- Maintain every existing Completion Evidence field as its underlying information becomes available. Record actual branch/commit, PR, inspection, merge, QA, ICR, test, and implementation evidence when those events/results occur. Until then, use **Pending**; use **Not Performed** or **Not Applicable** only with a specific reason. Do not leave a field blank when its lifecycle stage is being reported complete, and do not use a status label in place of evidence that should already exist.
-- Before posting **Implementation and quality complete**, reconcile the acceptance criteria and all evidence applicable through the required quality gates. Before posting **Work complete** or marking the Project item Done, perform the final reconciliation after delivery and post-delivery verification. If a required criterion or evidence item remains unresolved, report the accurate incomplete/blocked state instead of declaring normal completion.
-- Keep the current next action, blockers, PR references, and completion evidence accurate. Authorization state remains in native Issue Fields and must not be copied into prose.
-- Verify the Issue body after every attempted update. Do not leave it describing work as pending when it has been completed, or describe work as complete while required evidence is missing.
+- During execution, preserve evidence in its actual source: implementation handoffs, committed files, test results, QA/ICR reports, PR metadata/reviews/checks, and milestone comments. `start-work-on-issue` and specialists must not edit the Issue description/body to record progress or completion evidence.
+- The EM owns final acceptance-criteria and Completion Evidence reconciliation through `/finalize-work-on-issue <number>`. The Skill may run at any point, including after an interrupted execution session, to audit verified progress, update the Issue body with supported facts, and report unfinished work. It may run again after delivery for final closeout.
+- Reconcile every approved acceptance criterion against actual implementation, criterion-level QA outcomes, relevant ICR findings, and correction/reassessment evidence. Check only fully satisfied criteria supported by evidence. Keep partial, unmet, unverified, deferred, and not-applicable criteria unchecked; preserve concise dispositions and evidence pointers. An accepted exception does not convert an unmet criterion into a met one. Do not change approved criteria without Product Owner approval.
+- For every existing Completion Evidence field, record actual evidence or an explicit Pending, Not Performed (with reason), or Not Applicable (with reason) disposition. Do not leave a required field blank when its stage is reported complete, use Pending for overdue work, or use Not Applicable to conceal missing work.
+- Before each Issue-body write, re-read the Issue and compare it with the audit snapshot. If concurrent activity or a changed body is detected, reconstruct the audit or stop. Re-read after every write and verify the result. If safe concurrent modification cannot be ruled out, do not write; GitHub writes may not provide an atomic compare-and-swap guard.
+- The execution workflow keeps the Project at its accurate non-Done status and posts applicable milestone comments after events actually occur. The finalizer reports missing historical comments; it must not fabricate retroactive milestone events. A clearly labeled finalization-audit record may report missing records when appropriate.
+- Do not mark the Issue or Project Done until post-delivery finalization, required local cleanup, and all final Issue/Project writes have succeeded and been re-read. If any requirement is incomplete, blocked, or unverified, retain the accurate non-Done status and report remaining work.
 
 **Consolidated milestone comments**
 
@@ -1167,6 +1168,10 @@ The EM posts one concise, consolidated comment for each applicable milestone. Sp
 Do not post comments for every command, routine file edit, or minor status movement. Avoid duplicate milestone comments; inspect existing comments before creating one. Correct factual errors without erasing meaningful history. Material blockers may be reported promptly rather than waiting for the next milestone.
 
 Comments created through a connected GitHub account are attributed by GitHub to that account. Do not imply that the platform has posted them under a separate AI identity. The comment body may identify the responsible AI-SDT role and milestone.
+
+### Post-merge local cleanup
+
+After the linked PR is verified merged, `/finalize-work-on-issue <number>` may perform safe local cleanup in the user's working repository. Verify repository root and `origin`, the actual PR head branch, a clean working tree (including untracked files), linked worktrees, and that the PR head commit is contained in the merged base branch. Stop if another session/person may be using the branch/worktree or if active use cannot be ruled out. Fetch the base branch, switch to it, fast-forward only (for example, `git pull --ff-only`), verify local base equals upstream and the tree is clean, then delete only the merged local Issue branch with `git branch -d`. Never use `-D`, reset, stash, clean, force-update, or delete the remote branch. If any safeguard or command fails, leave the branch intact, report the exact state, and do not report finalization Complete.
 
 ## 14. Blockers, Conflicts, and Escalation
 
