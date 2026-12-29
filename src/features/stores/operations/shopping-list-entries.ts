@@ -10,6 +10,7 @@ import {
   isValidRouteVisitHistory,
   isValidTimestamp,
   isValidUnit,
+  normalizeOptionalText,
   type Location,
   type ShoppingList,
   type ShoppingListEntry,
@@ -74,6 +75,22 @@ export interface UnpurchaseShoppingListEntryResult {
   changed: boolean;
 }
 
+/** Input for updating the optional quantity and unit on one entry. */
+export interface UpdateShoppingListEntryInput {
+  /** Existing shopping-list entry identifier. */
+  entryId: string;
+  /** Omit to preserve quantity; pass null to clear it. */
+  quantity?: number | null;
+  /** Omit to preserve unit; pass null or whitespace to clear it. */
+  unit?: string | null;
+}
+
+/** Public result for an entry quantity/unit update. */
+export interface UpdateShoppingListEntryResult {
+  shoppingListEntry: ShoppingListEntry;
+  changed: boolean;
+}
+
 /**
  * Stable public error codes returned by shopping-list entry creation.
  */
@@ -81,6 +98,9 @@ export type ShoppingListEntryOperationErrorCode =
   | "INVALID_SHOPPING_LIST_ID"
   | "INVALID_STORE_ITEM_ASSOCIATION_ID"
   | "INVALID_SHOPPING_LIST_ENTRY_ID"
+  | "NO_SHOPPING_LIST_ENTRY_UPDATE_FIELDS"
+  | "INVALID_SHOPPING_LIST_ENTRY_QUANTITY"
+  | "INVALID_SHOPPING_LIST_ENTRY_UNIT"
   | "INVALID_SHOPPING_LIST"
   | "INVALID_SHOPPING_LIST_ENTRY"
   | "SHOPPING_LIST_NOT_FOUND"
@@ -542,6 +562,101 @@ export async function purchaseShoppingListEntry(
         storeBranch: updatedBranch,
         changed: true,
       };
+    },
+  );
+}
+
+/**
+ * Updates the optional quantity and unit on one shopping-list entry.
+ *
+ * Omitted fields are preserved. A null quantity clears it, while a null or
+ * whitespace unit clears it. No-op updates perform no write and preserve
+ * the entry timestamp.
+ *
+ * @param input Entry identifier and independently optional quantity/unit.
+ * @param database Optional database instance; defaults to the singleton.
+ * @returns The entry and whether an actual quantity/unit change was written.
+ * @throws Typed errors for invalid input or a missing entry. Persistence
+ * failures pass through unchanged.
+ */
+export async function updateShoppingListEntry(
+  input: UpdateShoppingListEntryInput,
+  database: GroceryListDatabase = db,
+): Promise<UpdateShoppingListEntryResult> {
+  const entryIdValue = input?.entryId;
+  if (!isValidId(entryIdValue)) {
+    throw new ShoppingListEntryOperationError(
+      "INVALID_SHOPPING_LIST_ENTRY_ID",
+      "Shopping-list entry id must be a non-empty string.",
+    );
+  }
+
+  const quantitySupplied = input.quantity !== undefined;
+  const unitSupplied = input.unit !== undefined;
+  if (!quantitySupplied && !unitSupplied) {
+    throw new ShoppingListEntryOperationError(
+      "NO_SHOPPING_LIST_ENTRY_UPDATE_FIELDS",
+      "At least one of quantity or unit must be supplied.",
+    );
+  }
+
+  if (quantitySupplied && !isValidQuantity(input.quantity)) {
+    throw new ShoppingListEntryOperationError(
+      "INVALID_SHOPPING_LIST_ENTRY_QUANTITY",
+      "Quantity must be null or a positive cent-precision number.",
+    );
+  }
+
+  let normalizedUnit: string | null = null;
+  if (unitSupplied) {
+    if (input.unit !== null && typeof input.unit !== "string") {
+      throw new ShoppingListEntryOperationError(
+        "INVALID_SHOPPING_LIST_ENTRY_UNIT",
+        "Unit must be null or a non-empty string.",
+      );
+    }
+    normalizedUnit = normalizeOptionalText(input.unit);
+    if (!isValidUnit(normalizedUnit)) {
+      throw new ShoppingListEntryOperationError(
+        "INVALID_SHOPPING_LIST_ENTRY_UNIT",
+        "Unit must be null or a non-empty string.",
+      );
+    }
+  }
+
+  const entryId = entryIdValue.trim();
+  await getDatabaseReadiness(database);
+
+  return database.transaction(
+    "rw",
+    [database.shoppingListEntries],
+    async () => {
+      const entry = await database.shoppingListEntries.get(entryId);
+      if (!entry) {
+        throw new ShoppingListEntryOperationError(
+          "SHOPPING_LIST_ENTRY_NOT_FOUND",
+          "The shopping-list entry could not be found.",
+        );
+      }
+
+      const quantityChanged =
+        quantitySupplied && entry.quantity !== input.quantity;
+      const existingUnit = normalizeOptionalText(entry.unit);
+      const unitChanged =
+        unitSupplied && existingUnit !== normalizedUnit;
+
+      if (!quantityChanged && !unitChanged) {
+        return { shoppingListEntry: entry, changed: false };
+      }
+
+      const updatedEntry: ShoppingListEntry = {
+        ...entry,
+        ...(quantityChanged ? { quantity: input.quantity ?? null } : {}),
+        ...(unitChanged ? { unit: normalizedUnit } : {}),
+        updatedAt: createTimestamp(),
+      };
+      await database.shoppingListEntries.put(updatedEntry);
+      return { shoppingListEntry: updatedEntry, changed: true };
     },
   );
 }

@@ -31,6 +31,7 @@ import {
   removeShoppingListEntry,
   ShoppingListEntryOperationError,
   unpurchaseShoppingListEntry,
+  updateShoppingListEntry,
 } from "./index";
 
 describe("shopping-list entry creation", () => {
@@ -1696,7 +1697,258 @@ describe("shopping-list entry purchase and unpurchase", () => {
   });
 });
 
-/** Focused integration tests for shopping-list entry removal. */
+/** Focused integration tests for shopping-list entry quantity and unit updates. */
+describe("shopping-list entry quantity and unit updates", () => {
+  const seedEntry = async (
+    database: GroceryListDatabase,
+  ): Promise<void> => {
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: 2,
+      defaultUnit: "carton",
+      createdAt: 10,
+      updatedAt: 10,
+    });
+    await database.shoppingLists.add({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence: 5,
+      nextPurchaseSequence: 7,
+      routeVisits: [],
+      createdAt: 10,
+      updatedAt: 10,
+    });
+    await database.shoppingListEntries.add({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: 1.5,
+      unit: "bottle",
+      addSequence: 2,
+      isPurchased: true,
+      purchaseSequence: 3,
+      purchasedAt: 100,
+      createdAt: 20,
+      updatedAt: 30,
+    });
+  };
+
+  it("validates entry ID before empty or invalid update fields", async () => {
+    const database = makeDatabase("entry-update-precedence");
+    const transaction = vi.spyOn(database, "transaction");
+
+    await expect(
+      updateShoppingListEntry(
+        { entryId: " ", quantity: 0 },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_SHOPPING_LIST_ENTRY_ID" });
+    await expect(
+      updateShoppingListEntry(
+        { entryId: "Entry-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "NO_SHOPPING_LIST_ENTRY_UPDATE_FIELDS" });
+    await expect(
+      updateShoppingListEntry(
+        { entryId: "Entry-A", quantity: 0, unit: 7 as unknown as string },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "INVALID_SHOPPING_LIST_ENTRY_QUANTITY",
+    });
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
+  it("updates quantity only and preserves all unrelated fields", async () => {
+    const database = makeDatabase("entry-update-quantity");
+    await seedEntry(database);
+    vi.spyOn(Date, "now").mockReturnValue(500);
+
+    const result = await updateShoppingListEntry(
+      { entryId: "  Entry-A  ", quantity: 2.25 },
+      database,
+    );
+
+    expect(result.changed).toBe(true);
+    expect(result.shoppingListEntry).toEqual({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: 2.25,
+      unit: "bottle",
+      addSequence: 2,
+      isPurchased: true,
+      purchaseSequence: 3,
+      purchasedAt: 100,
+      createdAt: 20,
+      updatedAt: 500,
+    });
+    await expect(database.groceryItems.get("Item-A")).resolves.toMatchObject({
+      defaultQuantity: 2,
+      defaultUnit: "carton",
+    });
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextAddSequence: 5,
+      nextPurchaseSequence: 7,
+    });
+  });
+
+  it("updates unit only and normalizes whitespace to null", async () => {
+    const database = makeDatabase("entry-update-unit");
+    await seedEntry(database);
+    vi.spyOn(Date, "now").mockReturnValue(600);
+
+    const unitOnly = await updateShoppingListEntry(
+      { entryId: "Entry-A", unit: "  bag  " },
+      database,
+    );
+    expect(unitOnly.shoppingListEntry.unit).toBe("bag");
+    expect(unitOnly.shoppingListEntry.quantity).toBe(1.5);
+
+    const cleared = await updateShoppingListEntry(
+      { entryId: "Entry-A", unit: " \t " },
+      database,
+    );
+    expect(cleared.shoppingListEntry.unit).toBeNull();
+  });
+
+  it("clears quantity independently and can update quantity and unit together", async () => {
+    const database = makeDatabase("entry-update-clearing");
+    await seedEntry(database);
+
+    const quantityCleared = await updateShoppingListEntry(
+      { entryId: "Entry-A", quantity: null },
+      database,
+    );
+    expect(quantityCleared.shoppingListEntry.quantity).toBeNull();
+    expect(quantityCleared.shoppingListEntry.unit).toBe("bottle");
+
+    const combined = await updateShoppingListEntry(
+      { entryId: "Entry-A", quantity: 3, unit: null },
+      database,
+    );
+    expect(combined.shoppingListEntry.quantity).toBe(3);
+    expect(combined.shoppingListEntry.unit).toBeNull();
+  });
+
+  it("does not write or change updatedAt for combined normalized no-op values", async () => {
+    const database = makeDatabase("entry-update-no-op");
+    await seedEntry(database);
+    const before = await database.shoppingListEntries.get("Entry-A");
+    const put = vi.spyOn(database.shoppingListEntries, "put");
+    vi.spyOn(Date, "now").mockReturnValue(999);
+
+    const result = await updateShoppingListEntry(
+      { entryId: "Entry-A", quantity: 1.5, unit: "  bottle  " },
+      database,
+    );
+
+    expect(result.changed).toBe(false);
+    expect(result.shoppingListEntry).toEqual(before);
+    expect(result.shoppingListEntry.updatedAt).toBe(before?.updatedAt);
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("does not write or change updatedAt for a quantity-only no-op", async () => {
+    const database = makeDatabase("entry-update-quantity-no-op");
+    await seedEntry(database);
+    const before = await database.shoppingListEntries.get("Entry-A");
+    const put = vi.spyOn(database.shoppingListEntries, "put");
+    vi.spyOn(Date, "now").mockReturnValue(999);
+
+    const result = await updateShoppingListEntry(
+      { entryId: "Entry-A", quantity: 1.5 },
+      database,
+    );
+
+    expect(result.changed).toBe(false);
+    expect(result.shoppingListEntry).toEqual(before);
+    expect(result.shoppingListEntry.updatedAt).toBe(before?.updatedAt);
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("does not write or change updatedAt for a unit-only normalized whitespace no-op", async () => {
+    const database = makeDatabase("entry-update-unit-no-op");
+    await seedEntry(database);
+    const before = await database.shoppingListEntries.get("Entry-A");
+    const put = vi.spyOn(database.shoppingListEntries, "put");
+    vi.spyOn(Date, "now").mockReturnValue(999);
+
+    const normalized = await updateShoppingListEntry(
+      { entryId: "Entry-A", unit: "  bottle  " },
+      database,
+    );
+
+    expect(normalized.changed).toBe(false);
+    expect(normalized.shoppingListEntry).toEqual(before);
+    expect(normalized.shoppingListEntry.updatedAt).toBe(before?.updatedAt);
+    expect(put).not.toHaveBeenCalled();
+
+    await database.shoppingListEntries.put({
+      ...before!,
+      unit: null,
+    });
+    put.mockClear();
+    vi.spyOn(Date, "now").mockReturnValue(1000);
+    const clearedNormalization = await updateShoppingListEntry(
+      { entryId: "Entry-A", unit: " \t " },
+      database,
+    );
+
+    expect(clearedNormalization.changed).toBe(false);
+    expect(clearedNormalization.shoppingListEntry.unit).toBeNull();
+    expect(clearedNormalization.shoppingListEntry.updatedAt).toBe(30);
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid quantity and unit and a missing entry", async () => {
+    const database = makeDatabase("entry-update-errors");
+
+    await expect(
+      updateShoppingListEntry(
+        { entryId: "Entry-A", quantity: -1 },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "INVALID_SHOPPING_LIST_ENTRY_QUANTITY",
+    });
+    await expect(
+      updateShoppingListEntry(
+        { entryId: "Entry-A", unit: 1 as unknown as string },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "INVALID_SHOPPING_LIST_ENTRY_UNIT",
+    });
+    await expect(
+      updateShoppingListEntry(
+        { entryId: "Missing-Entry", quantity: 1 },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "SHOPPING_LIST_ENTRY_NOT_FOUND",
+    });
+  });
+
+  it("passes persistence write failures through unchanged", async () => {
+    const database = makeDatabase("entry-update-write-failure");
+    await seedEntry(database);
+    const failure = new Error("injected update write failure");
+    vi.spyOn(database.shoppingListEntries, "put").mockRejectedValueOnce(failure);
+
+    await expect(
+      updateShoppingListEntry(
+        { entryId: "Entry-A", quantity: 4 },
+        database,
+      ),
+    ).rejects.toBe(failure);
+  });
+});
+
 describe("shopping-list entry removal", () => {
   const seedRemovalRecords = async (
     database: GroceryListDatabase,
