@@ -130,7 +130,7 @@ The finalizer owns Issue-body updates for acceptance-criteria and Completion Evi
 
 Before writing, preserve unrelated Issue content, approved criteria, plan metadata, findings, and decisions; make the smallest complete update supported by evidence; keep next action, blockers, PR reference, and evidence accurate; do not copy authorization values into prose; and re-read immediately before writing using Section 2 concurrency safeguards.
 
-After writing, re-read the Issue and verify every changed section. If the update cannot be verified, finalization remains Incomplete, Blocked, or Unverified.
+If an Issue-body write presents an interactive confirmation form, wait for the user's submission and the actual tool result. An unsubmitted form or pending confirmation is not a successful write; do not retry, claim success, or proceed to Done while it remains pending. After writing, re-read the Issue and verify every changed section. If the update cannot be verified, finalization remains Incomplete, Blocked, or Unverified.
 
 ## 7. Progress audit and post-delivery finalization
 
@@ -197,7 +197,7 @@ Only successful post-delivery finalization may perform the transition to **Done*
 
 An approved exception does not qualify unmet criteria or unpassed gates as complete. Follow the workflow's exception and closure rules without reporting normal completion.
 
-If Project field operations are unavailable, do not claim the Project item is Done. Report the manual action required and leave the overall outcome Incomplete until Project state is verified. Do not close the GitHub Issue merely because Project Status was changed.
+If Project field operations are unavailable, do not claim the Project item is Done. Report the manual action required and leave the overall outcome Incomplete until Project state is verified. If a Project update presents an interactive confirmation form, wait for submission and the actual result; do not claim success or close the Issue while it is pending. Do not close the GitHub Issue merely because Project Status was changed.
 
 ## 10. Required finalization report
 
