@@ -537,7 +537,7 @@ If Plan Approval or Implementation Auth is missing, unset, unreadable, unrecogni
 
 Delivery Auth = Authorized is the Product Owner's explicit, Issue-specific authorization for this bounded delivery sequence:
 
-1. Create one new Issue-specific branch from the verified base branch. This may occur before implementation when the base and working-tree safeguards are satisfied.
+1. Create and check out one new Issue-specific branch in the local working repository from the verified base branch. This may occur before implementation when Delivery Auth is Authorized and repository, base-freshness, and clean-working-tree safeguards are satisfied. Use the local terminal/execute capability; creating a remote branch through GitHub does not switch the user's local workspace. Verify the active local branch after checkout. If the Issue branch already exists, inspect and safely reuse it only when its history and changes are attributable to this Issue; never overwrite or force-update it.
 2. After implementation is complete, all required QA and ICR gates have passed, blocking findings are resolved, and EM preflight is complete, stage only approved paths.
 3. Inspect the staged file list and complete staged diff.
 4. Create one conventional commit.
