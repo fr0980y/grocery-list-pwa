@@ -173,8 +173,8 @@ Before cleanup:
 1. Verify repository root and origin remote match the Issue repository.
 2. Verify the target Issue branch is the actual PR head branch; do not infer it from the Issue number or a naming guess.
 3. Inspect git status --short --branch, including untracked files, and git worktree list.
-4. Require a clean working tree and ensure the target branch is not checked out in another worktree.
-5. Verify the PR head commit is contained in the merged base branch history. Do not delete a branch with unmerged commits.
+4. Require a clean working tree and ensure the target branch is not checked out in a different worktree. If it is the current branch, switch away only after all safeguards pass.
+5. Verify the PR head commit is contained in the merged base branch history. Do not delete a branch with unmerged commits. If the local Issue branch is already absent, record that fact and skip deletion rather than treating it as an error.
 6. If another session/person may be using the branch or worktree, stop cleanup. If active use cannot be ruled out, leave the branch intact and report the limitation.
 7. Fetch the base branch from origin and verify local base can be fast-forwarded safely. Do not reset, rebase, force-update, stash, clean, or discard changes.
 
