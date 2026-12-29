@@ -738,6 +738,8 @@ Record actionable project-specific work through the appropriate GitHub Issue whe
 
 Report meaningful or recurring improvement opportunities to the user with supporting evidence and a proposed approach.
 
+For discoveries arising during managed Issue work, include the meaningful deferred discoveries, their dispositions, and any proposed or linked follow-up Issues in the originating Issue's record and the completion report. Do not imply that a proposed follow-up has been approved or created.
+
 Do not unilaterally modify the central AI-SDT framework, project agent instructions, approved requirements, or architecture based on observations.
 
 Framework-level improvements require the appropriate user review and approval. Project-specific improvements follow the project's normal authorization and Issue workflow.
