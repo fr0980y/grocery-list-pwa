@@ -91,6 +91,7 @@ Select the earliest incomplete stage supported by current evidence. Use the shar
 | Implementation is underway | Resume from the latest verified state and handoff; avoid duplicating work. |
 | Implementation is complete and required independent assessments are outstanding | Coordinate the applicable QA and ICR assessments independently. |
 | Required assessment identifies findings | Coordinate correction and reassessment under the shared workflow's finding and correction-cycle rules. |
+| A specialist reports a meaningful out-of-scope discovery | Keep it outside implementation; have the EM classify, deduplicate, record its disposition, and seek Product Owner approval before creating any follow-up Issue. |
 | Required gates pass and findings are dispositioned | Perform the EM preflight; check Delivery Auth before delivery actions. |
 | An authorized PR is open | Inspect its actual state and coordinate only the next permitted step. Do not update or merge it without separate explicit authorization. |
 | PR is merged, or no PR is required | Perform post-delivery verification and determine whether completion criteria are satisfied. |
@@ -133,7 +134,7 @@ Once its prerequisites are satisfied:
 2. Select only the specialist agent(s) required by the nature, size, and risk of the work.
 3. Provide the Issue reference, objective, approved scope, requirements, decisions, dependencies, constraints, deliverables, verification expectations, and applicable authority.
 4. Keep dependent work sequential; use parallel execution only when tasks are genuinely independent and coordination risks are acceptable.
-5. Require a useful handoff covering actual work, changes, verification and results, findings, limitations, decisions needed, and next steps.
+5. Require a useful handoff covering actual work, changes, verification and results, findings, limitations, decisions needed, and next steps. Specialists must also report meaningful out-of-scope discoveries separately from in-scope findings, with evidence, impact/urgency, dependencies, and a recommended disposition; they must not implement those discoveries.
 6. Inspect resulting artifacts and evidence before recording completion or advancing to another stage.
 
 Use existing specialist definitions for detailed procedures. Do not copy their procedures into this Skill, create additional agent roles, or delegate ceremonially.
@@ -188,7 +189,8 @@ Provide a concise, evidence-based report:
 5. **Authorization:** Current Plan Approval, Implementation Auth, and Delivery Auth field values and any pending gate.
 6. **Quality/delivery:** Applicable QA/ICR outcomes, correction status, PR/check state, or why these stages have not been reached.
 7. **Blockers/risks:** Outstanding issues and limitations.
-8. **Next action:** The single next valid workflow step and who must perform or authorize it.
+8. **Deferred discoveries:** Meaningful out-of-scope discoveries, their dispositions, and any proposed or linked follow-up Issues; state "None" when there are none.
+9. **Next action:** The single next valid workflow step and who must perform or authorize it.
 
 Use accurate outcome language: **Complete**, **Partially complete**, **Blocked**, **Pending Product Owner decision**, or **Unverified**. Do not describe a proposed next step as completed work.
 
