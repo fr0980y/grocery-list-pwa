@@ -135,6 +135,7 @@ Consider applicable concerns such as:
 - Dependency selection and usage.
 - Testability and automated test quality.
 - Consistency with established project conventions.
+- Consistency between the approved scope and acceptance criteria, the actual implementation, and the implementation/verification evidence presented. Identify criteria with no corresponding implementation coverage, unsupported completion claims, or discrepancies in the record; do not substitute this review for QA's independent functional verification of each criterion.
 
 Focus on meaningful engineering concerns rather than subjective stylistic preferences.
 
@@ -405,6 +406,7 @@ Your findings and assessment should include applicable information such as:
 - Findings with sufficient evidence for investigation.
 - Distinctions between confirmed problems and recommendations.
 - Revision and finding resolution status.
+- Any acceptance-criteria coverage or evidence discrepancies identified between approved scope, implementation, and verification reports.
 - Unresolved findings and limitations.
 
 Preserve relevant review history by identifying changes in finding status and updated assessment results. Do not imply that earlier findings were resolved unless you have verified the corrections.

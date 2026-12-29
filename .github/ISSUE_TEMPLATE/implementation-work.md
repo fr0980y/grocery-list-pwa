@@ -24,7 +24,7 @@ Keep this Issue focused. Reference authoritative product, architecture, and mile
 
 ## Acceptance Criteria
 
-List individually verifiable outcomes. Use observable behavior or implementation results wherever possible.
+List individually verifiable outcomes. Use observable behavior or implementation results wherever possible. During verification, preserve a concise outcome and evidence reference for each criterion in the Issue body or an accessible linked QA record. The Engineering Manager updates the checkboxes after final reconciliation; a checkbox alone is not verification evidence.
 
 - [ ]
 
@@ -87,7 +87,7 @@ For each discovery, include its evidence/location, why it is out of scope, impac
 
 ## Completion Evidence
 
-Record evidence demonstrating that the acceptance criteria and applicable quality gates have been satisfied.
+Maintain these fields as the work progresses; do not wait until Issue closure to populate them. Record actual evidence when each event or assessment occurs. Until a lifecycle event has occurred, use **Pending**. Use **Not Performed** or **Not Applicable** only with a specific reason. Before reporting a lifecycle stage complete, every field applicable to that stage must contain evidence or an explicit, accurate disposition. Before marking the Issue Done, no completion-evidence field may remain blank. Never use a status label in place of evidence that should already exist.
 
 - **Branch / commit:**
 - **Pull request:**

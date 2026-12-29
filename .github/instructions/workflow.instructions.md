@@ -833,7 +833,7 @@ Responsibilities include, as appropriate:
 - Error handling and relevant edge cases.
 - Identification of defects and unmet requirements.
 
-QA findings must be supported by available evidence. The QA Engineer must distinguish tests actually executed from tests recommended but not performed.
+QA findings must be supported by available evidence. The QA Engineer must distinguish tests actually executed from tests recommended but not performed. For managed work, provide a criterion-by-criterion assessment identifying each approved acceptance criterion, its outcome (fully met, partially met, not met, unverified, or genuinely not applicable), and the supporting verification evidence or reason. A general suite-level Pass is not a substitute for these individual results. Do not change approved criteria or treat an accepted exception as proof that a criterion was met.
 
 ### 10.5 Independent Code Review responsibilities
 
@@ -849,7 +849,7 @@ Responsibilities include, as appropriate:
 - Potential performance and reliability concerns.
 - Security weaknesses and other material risks.
 
-The Code Reviewer should inspect the implementation and challenge assumptions rather than relying exclusively on the Developer's description or test results.
+The Code Reviewer should inspect the implementation and challenge assumptions rather than relying exclusively on the Developer's description or test results. For managed work, check that the implementation and the evidence presented are consistent with the approved scope and acceptance criteria; identify omitted criteria, unsupported completion claims, or discrepancies between the implementation, handoffs, and verification record. This review does not replace QA's independent criterion-by-criterion functional verification.
 
 ### 10.6 Gate outcomes
 
@@ -1021,6 +1021,15 @@ Before reporting an assignment complete, the EM should verify, as applicable:
 - Known defects, limitations, deferred work, and unresolved findings are disclosed.
 - No unapproved scope expansion or consequential action occurred.
 - The Issue contains sufficient outcome and verification information for future reference.
+- Each applicable acceptance criterion has a final, evidence-backed disposition, and the Issue checkbox reflects only criteria verified as fully satisfied.
+- The Issue's applicable completion-evidence fields are current and contain actual evidence or an explicit, accurate disposition; no field required for the lifecycle stage being reported is left blank.
+
+For managed work, perform two distinct Issue reconciliations before reporting completion:
+
+1. **Acceptance-criteria reconciliation:** Compare every approved criterion with the implementation handoff, QA's criterion-by-criterion results, relevant Independent Code Review findings, and final correction/reassessment evidence. Check a criterion's Issue checkbox only when the criterion is fully satisfied and that satisfaction is supported by verification evidence. Leave partially met, unmet, unverified, deferred, or not-applicable criteria unchecked; record each criterion's final disposition and a concise evidence pointer in the Issue body or an accessible linked QA record. A checked box is a status marker, not a substitute for the evidence reference. A criterion that is fully met may be checked even when a separate non-blocking observation exists; record and disposition the observation separately. An accepted exception does not turn an unmet criterion into a met criterion. Do not change or remove approved criteria without Product Owner approval.
+2. **Completion-evidence reconciliation:** Maintain the existing Completion Evidence fields in the Issue body as evidence becomes available. For each field, record the actual reference/result or a precise state such as **Pending** (the relevant lifecycle event has not occurred), **Not Performed** (with reason), or **Not Applicable** (with reason). Do not use these labels to conceal missing evidence for a required, completed stage. Before reporting a lifecycle stage complete, verify that every field applicable to that stage is populated or explicitly dispositioned. Before marking an Issue Done, reconcile every completion-evidence field against the final delivery state; no field may remain blank.
+
+The EM owns both reconciliations and the Issue-body updates. Specialists supply the underlying evidence in their handoffs; their reports do not themselves update the operational Issue record or establish completion.
 
 The depth of verification should be proportionate to the assignment.
 
@@ -1137,11 +1146,12 @@ For managed work, the GitHub Issue body is the current operational summary; Issu
 
 **Issue body maintenance**
 
-- Keep the Issue body current as scope, implementation, verification, PR, review, and completion evidence become known.
-- Update acceptance-criteria and verification checkboxes only when supported by actual evidence.
+- Keep the Issue body current as scope, implementation, verification, PR, review, and completion evidence become known; update it at meaningful lifecycle checkpoints rather than waiting until closure.
+- Reconcile every approved acceptance criterion against the final implementation and verification evidence. Update its existing checkbox only when the criterion is fully satisfied. Keep partially met, unmet, unverified, deferred, and not-applicable criteria unchecked unless the Product Owner formally revises the approved criteria. Preserve each criterion's final disposition and a concise evidence pointer in the Issue body or an accessible linked QA record; a checked box is not evidence by itself. A non-blocking observation does not prevent checking a criterion that is demonstrably satisfied, but the observation must remain visible and receive its own disposition. An approved exception never converts an unmet criterion into a met one. Do not rewrite approved criteria without Product Owner approval.
+- Maintain every existing Completion Evidence field as its underlying information becomes available. Record actual branch/commit, PR, inspection, merge, QA, ICR, test, and implementation evidence when those events/results occur. Until then, use **Pending**; use **Not Performed** or **Not Applicable** only with a specific reason. Do not leave a field blank when its lifecycle stage is being reported complete, and do not use a status label in place of evidence that should already exist.
+- Before posting **Implementation and quality complete**, reconcile the acceptance criteria and all evidence applicable through the required quality gates. Before posting **Work complete** or marking the Project item Done, perform the final reconciliation after delivery and post-delivery verification. If a required criterion or evidence item remains unresolved, report the accurate incomplete/blocked state instead of declaring normal completion.
 - Keep the current next action, blockers, PR references, and completion evidence accurate. Authorization state remains in native Issue Fields and must not be copied into prose.
-- After merge, complete the applicable completion-evidence fields and verify the Issue's final disposition before marking the Project item Done.
-- Do not leave the Issue body describing work as pending when it has been completed, or describe work as complete while required evidence is missing.
+- Verify the Issue body after every attempted update. Do not leave it describing work as pending when it has been completed, or describe work as complete while required evidence is missing.
 
 **Consolidated milestone comments**
 
