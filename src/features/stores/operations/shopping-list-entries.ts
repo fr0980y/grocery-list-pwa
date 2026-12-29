@@ -6,7 +6,10 @@ import {
   isPositiveSafeInteger,
   isValidLocation,
   isValidPurchaseState,
+  isValidQuantity,
   isValidRouteVisitHistory,
+  isValidTimestamp,
+  isValidUnit,
   type Location,
   type ShoppingList,
   type ShoppingListEntry,
@@ -78,6 +81,8 @@ export type ShoppingListEntryOperationErrorCode =
   | "INVALID_SHOPPING_LIST_ID"
   | "INVALID_STORE_ITEM_ASSOCIATION_ID"
   | "INVALID_SHOPPING_LIST_ENTRY_ID"
+  | "INVALID_SHOPPING_LIST"
+  | "INVALID_SHOPPING_LIST_ENTRY"
   | "SHOPPING_LIST_NOT_FOUND"
   | "STORE_ITEM_ASSOCIATION_NOT_FOUND"
   | "GROCERY_ITEM_NOT_FOUND"
@@ -85,6 +90,9 @@ export type ShoppingListEntryOperationErrorCode =
   | "STORE_BRANCH_NOT_FOUND"
   | "ASSOCIATION_LIST_INCOMPATIBLE"
   | "SHOPPING_LIST_ENTRY_ALREADY_EXISTS"
+  | "DUPLICATE_SHOPPING_LIST_ENTRY_GROCERY_ITEM"
+  | "DUPLICATE_SHOPPING_LIST_ENTRY_ADD_SEQUENCE"
+  | "DUPLICATE_SHOPPING_LIST_ENTRY_PURCHASE_SEQUENCE"
   | "INVALID_ADD_SEQUENCE_COUNTER"
   | "INVALID_PURCHASE_SEQUENCE_COUNTER"
   | "INVALID_UNASSIGNED_PURCHASE_RESOLUTION"
@@ -448,7 +456,7 @@ export async function purchaseShoppingListEntry(
         );
       }
       const purchaseSequence = shoppingList.nextPurchaseSequence;
-      if (purchaseSequence >= Number.MAX_SAFE_INTEGER) {
+      if (purchaseSequence >= Number.MAX_SAFE_INTEGER - 1) {
         throw new ShoppingListEntryOperationError(
           "INVALID_PURCHASE_SEQUENCE_COUNTER",
           "The list purchase-sequence counter cannot be incremented safely.",
@@ -630,6 +638,264 @@ export async function unpurchaseShoppingListEntry(
       return { shoppingListEntry: unpurchasedEntry, changed: true };
     },
   );
+}
+
+/**
+ * Retrieves every valid shopping-list entry belonging to one shopping list.
+ *
+ * @param shoppingListId Existing shopping-list identifier.
+ * @param database Optional database instance; defaults to the singleton.
+ * @returns Public entries sorted numerically by ascending addSequence.
+ * @throws Throws ShoppingListEntryOperationError for invalid or missing parent
+ * data, malformed entries or references, and duplicate entry relationships.
+ * Passes through database readiness and read failures unchanged.
+ * @remarks This operation only reads persisted records and does not change
+ * entries, timestamps, sequence counters, or route history.
+ */
+export async function listShoppingListEntries(
+  shoppingListId: string,
+  database: GroceryListDatabase = db,
+): Promise<ShoppingListEntry[]> {
+  if (!isValidId(shoppingListId)) {
+    throw new ShoppingListEntryOperationError(
+      "INVALID_SHOPPING_LIST_ID",
+      "Shopping list id must be a non-empty string.",
+    );
+  }
+
+  const normalizedShoppingListId = shoppingListId.trim();
+  await getDatabaseReadiness(database);
+
+  const shoppingList = await database.shoppingLists.get(normalizedShoppingListId);
+  if (!shoppingList) {
+    throw new ShoppingListEntryOperationError(
+      "SHOPPING_LIST_NOT_FOUND",
+      "The shopping list could not be found.",
+    );
+  }
+
+  if (
+    !isValidId(shoppingList.id) ||
+    shoppingList.id !== shoppingList.id.trim() ||
+    shoppingList.id !== normalizedShoppingListId ||
+    !isValidId(shoppingList.storeBranchId) ||
+    shoppingList.storeBranchId !== shoppingList.storeBranchId.trim() ||
+    !isValidTimestamp(shoppingList.createdAt) ||
+    !isValidTimestamp(shoppingList.updatedAt)
+  ) {
+    throw new ShoppingListEntryOperationError(
+      "INVALID_SHOPPING_LIST",
+      "The persisted shopping list record is invalid.",
+    );
+  }
+
+  if (
+    !isPositiveSafeInteger(shoppingList.nextAddSequence) ||
+    shoppingList.nextAddSequence >= Number.MAX_SAFE_INTEGER
+  ) {
+    throw new ShoppingListEntryOperationError(
+      "INVALID_ADD_SEQUENCE_COUNTER",
+      "The shopping list add-sequence counter is invalid.",
+    );
+  }
+
+  if (
+    !isPositiveSafeInteger(shoppingList.nextPurchaseSequence) ||
+    shoppingList.nextPurchaseSequence >= Number.MAX_SAFE_INTEGER
+  ) {
+    throw new ShoppingListEntryOperationError(
+      "INVALID_PURCHASE_SEQUENCE_COUNTER",
+      "The shopping list purchase-sequence counter is invalid.",
+    );
+  }
+
+  if (
+    !isValidRouteVisitHistory(
+      shoppingList.routeVisits,
+      shoppingList.nextPurchaseSequence,
+    )
+  ) {
+    throw new ShoppingListEntryOperationError(
+      "INVALID_ROUTE_HISTORY",
+      "The shopping list route history is invalid.",
+    );
+  }
+
+  const storeBranch = await database.storeBranches.get(
+    shoppingList.storeBranchId,
+  );
+  if (
+    !storeBranch ||
+    !isValidId(storeBranch.id) ||
+    storeBranch.id !== storeBranch.id.trim() ||
+    storeBranch.id !== shoppingList.storeBranchId
+  ) {
+    throw new ShoppingListEntryOperationError(
+      "STORE_BRANCH_NOT_FOUND",
+      "The store branch could not be found.",
+    );
+  }
+
+  const records = await database.shoppingListEntries
+    .where("shoppingListId")
+    .equals(normalizedShoppingListId)
+    .toArray();
+
+  if (records.length === 0) return [];
+
+  const candidates = [...records].sort((left, right) =>
+    String(left.id).localeCompare(String(right.id), "en-US"),
+  );
+
+  for (const record of candidates) {
+    if (
+      !isValidId(record.id) ||
+      record.id !== record.id.trim() ||
+      !isValidId(record.shoppingListId) ||
+      record.shoppingListId !== normalizedShoppingListId ||
+      !isValidId(record.groceryItemId) ||
+      record.groceryItemId !== record.groceryItemId.trim() ||
+      !isValidQuantity(record.quantity) ||
+      !isValidUnit(record.unit) ||
+      !isValidTimestamp(record.createdAt) ||
+      !isValidTimestamp(record.updatedAt)
+    ) {
+      throw new ShoppingListEntryOperationError(
+        "INVALID_SHOPPING_LIST_ENTRY",
+        "The persisted shopping list entry record is invalid.",
+      );
+    }
+  }
+
+  for (const record of candidates) {
+    if (
+      typeof record.isPurchased !== "boolean" ||
+      !isValidPurchaseState(
+        record.isPurchased,
+        record.purchaseSequence,
+        record.purchasedAt,
+      )
+    ) {
+      throw new ShoppingListEntryOperationError(
+        "INVALID_PURCHASE_STATE",
+        "The entry has invalid purchase state metadata.",
+      );
+    }
+  }
+
+  for (const record of candidates) {
+    if (
+      !isPositiveSafeInteger(record.addSequence) ||
+      record.addSequence >= shoppingList.nextAddSequence
+    ) {
+      throw new ShoppingListEntryOperationError(
+        "INVALID_SHOPPING_LIST_ENTRY",
+        "The persisted shopping list entry has an invalid add sequence.",
+      );
+    }
+  }
+
+  for (const record of candidates) {
+    if (record.isPurchased) {
+      if (
+        !isPositiveSafeInteger(record.purchaseSequence) ||
+        record.purchaseSequence >= shoppingList.nextPurchaseSequence
+      ) {
+        throw new ShoppingListEntryOperationError(
+          "INVALID_SHOPPING_LIST_ENTRY",
+          "The persisted shopping list entry has an invalid purchase sequence.",
+        );
+      }
+    }
+  }
+
+  const addSequences = new Set<number>();
+  for (const record of candidates) {
+    if (addSequences.has(record.addSequence)) {
+      throw new ShoppingListEntryOperationError(
+        "DUPLICATE_SHOPPING_LIST_ENTRY_ADD_SEQUENCE",
+        "Multiple shopping list entries use the same add sequence.",
+      );
+    }
+    addSequences.add(record.addSequence);
+  }
+
+  const purchaseSequences = new Set<number>();
+  for (const record of candidates) {
+    if (!record.isPurchased) continue;
+    const purchaseSequence = record.purchaseSequence as number;
+    if (purchaseSequences.has(purchaseSequence)) {
+      throw new ShoppingListEntryOperationError(
+        "DUPLICATE_SHOPPING_LIST_ENTRY_PURCHASE_SEQUENCE",
+        "Multiple purchased shopping list entries use the same purchase sequence.",
+      );
+    }
+    purchaseSequences.add(purchaseSequence);
+  }
+
+  const groceryItemIds = new Set<string>();
+  for (const record of candidates) {
+    if (groceryItemIds.has(record.groceryItemId)) {
+      throw new ShoppingListEntryOperationError(
+        "DUPLICATE_SHOPPING_LIST_ENTRY_GROCERY_ITEM",
+        "Multiple shopping list entries reference the same grocery item.",
+      );
+    }
+    groceryItemIds.add(record.groceryItemId);
+  }
+
+  for (const record of candidates) {
+    const groceryItem = await database.groceryItems.get(record.groceryItemId);
+    if (
+      !groceryItem ||
+      !isValidId(groceryItem.id) ||
+      groceryItem.id !== groceryItem.id.trim() ||
+      groceryItem.id !== record.groceryItemId
+    ) {
+      throw new ShoppingListEntryOperationError(
+        "GROCERY_ITEM_NOT_FOUND",
+        "The grocery item could not be found.",
+      );
+    }
+  }
+
+  for (const record of candidates) {
+    const association = await database.storeItemAssociations
+      .where("[storeBranchId+groceryItemId]")
+      .equals([shoppingList.storeBranchId, record.groceryItemId])
+      .first();
+
+    if (!association) {
+      const associationsForItem = await database.storeItemAssociations
+        .where("groceryItemId")
+        .equals(record.groceryItemId)
+        .toArray();
+      if (associationsForItem.length > 0) {
+        throw new ShoppingListEntryOperationError(
+          "ASSOCIATION_LIST_INCOMPATIBLE",
+          "The store item association belongs to another shopping-list branch.",
+        );
+      }
+      throw new ShoppingListEntryOperationError(
+        "STORE_ITEM_ASSOCIATION_NOT_FOUND",
+        "The store item association could not be found.",
+      );
+    }
+  }
+
+  return candidates.map((record) => ({
+    id: record.id,
+    shoppingListId: record.shoppingListId,
+    groceryItemId: record.groceryItemId,
+    quantity: record.quantity,
+    unit: record.unit,
+    addSequence: record.addSequence,
+    isPurchased: record.isPurchased,
+    purchaseSequence: record.purchaseSequence,
+    purchasedAt: record.purchasedAt,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+  })).sort((left, right) => left.addSequence - right.addSequence);
 }
 
 /**

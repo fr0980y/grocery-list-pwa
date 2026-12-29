@@ -367,6 +367,7 @@ describe("combined shopping-list item operations", () => {
     ["NaN", NaN],
     ["positive infinity", Infinity],
     ["negative infinity", -Infinity],
+    ["boundary that cannot be incremented safely", Number.MAX_SAFE_INTEGER - 1],
     ["maximum safe integer", Number.MAX_SAFE_INTEGER],
     ["outside safe range", Number.MAX_SAFE_INTEGER + 1],
   ])("existing-item addition rejects invalid nextAddSequence: %s", async (_description, nextAddSequence) => {
@@ -414,13 +415,13 @@ describe("combined shopping-list item operations", () => {
     );
   });
 
-  it("existing-item addition accepts the valid add-sequence boundary", async () => {
+  it("existing-item addition accepts the highest safe allocation boundary", async () => {
     const database = makeDatabase("combined-existing-add-safe-boundary");
     await seedBranchAndList(database);
     await database.shoppingLists.put({
       id: "List-A",
       storeBranchId: "Branch-A",
-      nextAddSequence: Number.MAX_SAFE_INTEGER - 1,
+      nextAddSequence: Number.MAX_SAFE_INTEGER - 2,
       nextPurchaseSequence: 3,
       routeVisits: [],
       createdAt: 1,
@@ -452,11 +453,56 @@ describe("combined shopping-list item operations", () => {
     );
 
     expect(result.shoppingListEntry.addSequence).toBe(
-      Number.MAX_SAFE_INTEGER - 1,
+      Number.MAX_SAFE_INTEGER - 2,
     );
     await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
-      nextAddSequence: Number.MAX_SAFE_INTEGER,
+      nextAddSequence: Number.MAX_SAFE_INTEGER - 1,
     });
+  });
+
+  it("existing-item addition rejects an add counter that cannot be incremented safely", async () => {
+    const database = makeDatabase("combined-existing-add-unsafe-boundary");
+    await seedBranchAndList(database);
+    await database.shoppingLists.put({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence: Number.MAX_SAFE_INTEGER - 1,
+      nextPurchaseSequence: 3,
+      routeVisits: [],
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.groceryItems.add({
+      id: "Item-A",
+      name: "Milk",
+      normalizedName: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    const listBefore = await database.shoppingLists.get("List-A");
+
+    await expect(
+      addExistingGroceryItemToShoppingList(
+        { storeBranchId: "Branch-A", groceryItemId: "Item-A" },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_ADD_SEQUENCE_COUNTER" });
+    await expect(database.shoppingListEntries.count()).resolves.toBe(0);
+    await expect(database.shoppingLists.get("List-A")).resolves.toEqual(
+      listBefore,
+    );
   });
 
   it.each([
@@ -466,6 +512,7 @@ describe("combined shopping-list item operations", () => {
     ["NaN", NaN],
     ["positive infinity", Infinity],
     ["negative infinity", -Infinity],
+    ["boundary that cannot be incremented safely", Number.MAX_SAFE_INTEGER - 1],
     ["maximum safe integer", Number.MAX_SAFE_INTEGER],
     ["outside safe range", Number.MAX_SAFE_INTEGER + 1],
   ])("new-item creation rejects invalid nextAddSequence: %s", async (_description, nextAddSequence) => {
@@ -496,13 +543,13 @@ describe("combined shopping-list item operations", () => {
     );
   });
 
-  it("new-item creation accepts the valid add-sequence boundary", async () => {
+  it("new-item creation accepts the highest safe allocation boundary", async () => {
     const database = makeDatabase("combined-create-add-safe-boundary");
     await seedBranchAndList(database);
     await database.shoppingLists.put({
       id: "List-A",
       storeBranchId: "Branch-A",
-      nextAddSequence: Number.MAX_SAFE_INTEGER - 1,
+      nextAddSequence: Number.MAX_SAFE_INTEGER - 2,
       nextPurchaseSequence: 3,
       routeVisits: [],
       createdAt: 1,
@@ -515,10 +562,10 @@ describe("combined shopping-list item operations", () => {
     );
 
     expect(result.shoppingListEntry.addSequence).toBe(
-      Number.MAX_SAFE_INTEGER - 1,
+      Number.MAX_SAFE_INTEGER - 2,
     );
     await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
-      nextAddSequence: Number.MAX_SAFE_INTEGER,
+      nextAddSequence: Number.MAX_SAFE_INTEGER - 1,
     });
   });
 
