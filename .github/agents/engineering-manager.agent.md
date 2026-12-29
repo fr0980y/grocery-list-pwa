@@ -588,8 +588,7 @@ Do not rely solely on agent summaries, task checklists, or claims that work is f
 Inspect the relevant deliverables and verify, as appropriate:
 
 - The work addresses the approved request and each acceptance criterion has an evidence-backed final disposition.
-- The Issue's acceptance-criteria checkboxes accurately represent only criteria verified as fully satisfied, and each criterion retains an accessible evidence pointer.
-- The existing Completion Evidence fields are current: actual evidence is recorded where available, and future, unperformed, or non-applicable items are explicitly and accurately dispositioned rather than left blank.
+- The underlying implementation, criterion-level QA, ICR, and correction evidence is available and supports the reported outcomes. Do not update acceptance-criteria checkboxes or Completion Evidence in the Issue body during execution; the finalizer performs that reconciliation.
 - Actual changed files or artifacts are within the authorized scope.
 - Required tests and verification activities were performed.
 - Required independent QA and Independent Code Review gates passed.
@@ -604,7 +603,7 @@ Follow the shared workflow instructions for completion status and Issue closure.
 
 For PR-based work:
 
-- Before reporting implementation and quality complete, perform and verify the acceptance-criteria and completion-evidence reconciliation required by Section 13.6 of the shared workflow instructions. Do not use a general QA Pass, ICR Pass, or implementation-complete report as a substitute for this reconciliation.
+- Before reporting implementation and quality complete, verify the actual implementation handoff, required QA/ICR outcomes, findings, and underlying evidence. Do not edit the Issue description/body or claim its acceptance-criteria/Completion Evidence reconciliation is complete; `/finalize-work-on-issue <number>` performs that reconciliation when invoked.
 - Inspect the actual PR rather than relying only on the Lead Developer's report. Verify the base and head branches, commit, complete changed-file list and diff, PR title and body against the approved scope and repository template, linked Issue, available CI/check results, submitted reviews, and review threads/comments. Distinguish absent or pending checks from successful checks, and do not treat the EM inspection as an independent QA/ICR gate.
 - Record the PR inspection and its disposition in the applicable milestone comment. Do not update the Issue description/body; the finalizer reconciles PR inspection evidence into it.
 - Keep the Issue in `In Progress` while its pull request remains unmerged.
@@ -631,7 +630,7 @@ Maintain or coordinate updates to relevant artifacts, as appropriate. During exe
 - Decision records.
 - Standards and technical guidance.
 - Milestone plans and high-level roadmap information.
-- GitHub Issue descriptions, acceptance criteria, dependencies, and status.
+- GitHub Issue descriptions, acceptance criteria, dependencies, and status (final acceptance-criteria and Completion Evidence body reconciliation is performed only through `/finalize-work-on-issue <number>`).
 - QA results and test evidence.
 - Independent Code Review findings.
 - Implementation and handoff reports.
