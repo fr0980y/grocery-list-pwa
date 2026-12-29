@@ -157,9 +157,9 @@ Then:
 4. Verify applicable QA/ICR gates passed, findings have valid dispositions, and no required work remains.
 5. Verify applicable milestone comments and Project fields.
 6. Perform safe local cleanup under Section 8 when a local workspace is available.
-7. Update Issue and Project Status to Done only after all preceding checks and required writes succeed.
-8. Re-read Issue and Project item and verify the final Done state and evidence.
-9. Post the Work complete milestone comment only after all required finalization work succeeds; verify it was created.
+7. Post the Work complete milestone comment after all other finalization work succeeds; verify it was created.
+8. Update Issue and Project Status to Done only after the milestone comment and all other required writes succeed.
+9. Re-read Issue and Project item and verify the final Done state and evidence.
 
 If any required item is incomplete, blocked, or unverified, do not mark Done. Return the appropriate non-complete outcome and list exact remaining work.
 
