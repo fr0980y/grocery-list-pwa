@@ -118,7 +118,8 @@ Before implementation, inspect the actual local repository/worktree, current bra
 
 - Confirm the repository root and remote correspond to the verified Issue repository.
 - If already on a suitable Issue-specific branch, verify its base and current state, confirm its changes can be attributed to this Issue, and use it without creating another branch.
-- If on the verified default/base branch, first confirm Delivery Auth = Authorized, the working tree is clean (including no untracked files), the base branch is current with its configured upstream, and no Issue-specific branch already exists locally or remotely.
+- If on a different, non-base branch that is not the verified Issue-specific branch, do not switch away or repurpose it automatically; inspect and report the branch/worktree conflict.
+- If on the verified default/base branch, first confirm Delivery Auth = Authorized, the working tree is clean (including no untracked files), the base branch is current with its configured upstream, and no Issue-specific branch already exists locally or remotely. If freshness cannot be established or the base is behind/diverged, stop and report it rather than silently updating the base branch.
 - When those checks pass, create and check out one Issue-specific branch from the verified base using the repository's documented naming convention; if none exists, use `issue-<number>-<short-slug>`. Verify both the resulting branch name and clean working-tree state before implementation.
 - If the Issue-specific branch already exists, do not overwrite, reset, or force-update it. Inspect its base, commits, and changes; switch to it only if it is safe, clearly attributable to this Issue, and the working tree is clean. Otherwise stop and report the conflict.
 - If Delivery Auth is not Authorized, do not create or switch branches. Stop before editing files and ask the Product Owner to authorize the delivery gate.
