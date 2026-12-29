@@ -13,11 +13,11 @@ export const isConstraintError = (error: unknown): boolean =>
  * Validates the current counter used to allocate shopping-list entry additions.
  *
  * @param value Persisted nextAddSequence candidate.
- * @returns True only when the value is a positive safe integer below
- * Number.MAX_SAFE_INTEGER, allowing a safe increment after allocation.
+ * @returns True only when the value is a positive safe integer that allows
+ * allocation and a safe persisted increment.
  */
 export const isValidNextAddSequence = (value: unknown): value is number =>
   typeof value === "number" &&
   Number.isSafeInteger(value) &&
   value > 0 &&
-  value < Number.MAX_SAFE_INTEGER;
+  value < Number.MAX_SAFE_INTEGER - 1;
