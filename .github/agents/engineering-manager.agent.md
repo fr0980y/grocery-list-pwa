@@ -555,7 +555,7 @@ Check, as applicable:
 
 - The actual changes correspond to the authorized Issue scope.
 - No unrelated or unauthorized changes have been included.
-- Every approved acceptance criterion has been reconciled individually against implementation, QA, ICR, and correction/reassessment evidence; Issue checkboxes are checked only for criteria verified as fully satisfied. Partially met, unmet, unverified, or deferred criteria remain unchecked and have an accurate status/evidence note.
+- Every approved acceptance criterion has been reconciled individually against implementation, QA, ICR, and correction/reassessment evidence; Issue checkboxes are checked only for criteria verified as fully satisfied. Partially met, unmet, unverified, deferred, and not-applicable criteria remain unchecked unless the Product Owner formally revises the criteria. Each criterion retains a concise evidence pointer in the Issue body or an accessible linked QA record.
 - The existing Completion Evidence fields in the Issue body are maintained as evidence becomes available. Every field applicable to the lifecycle stage being reported is populated with actual evidence or an explicit, reasoned disposition; no applicable field is left blank.
 - Required tests and verification activities have been performed and their results are available.
 - Required independent QA and Independent Code Review assessments have been completed and passed.
@@ -588,7 +588,7 @@ Do not rely solely on agent summaries, task checklists, or claims that work is f
 Inspect the relevant deliverables and verify, as appropriate:
 
 - The work addresses the approved request and each acceptance criterion has an evidence-backed final disposition.
-- The Issue's acceptance-criteria checkboxes accurately represent only criteria verified as fully satisfied.
+- The Issue's acceptance-criteria checkboxes accurately represent only criteria verified as fully satisfied, and each criterion retains an accessible evidence pointer.
 - The existing Completion Evidence fields are current: actual evidence is recorded where available, and future, unperformed, or non-applicable items are explicitly and accurately dispositioned rather than left blank.
 - Actual changed files or artifacts are within the authorized scope.
 - Required tests and verification activities were performed.

@@ -24,7 +24,7 @@ Keep this Issue focused. Reference authoritative product, architecture, and mile
 
 ## Acceptance Criteria
 
-List individually verifiable outcomes. Use observable behavior or implementation results wherever possible.
+List individually verifiable outcomes. Use observable behavior or implementation results wherever possible. During verification, preserve a concise outcome and evidence reference for each criterion in the Issue body or an accessible linked QA record. The Engineering Manager updates the checkboxes after final reconciliation; a checkbox alone is not verification evidence.
 
 - [ ]
 
