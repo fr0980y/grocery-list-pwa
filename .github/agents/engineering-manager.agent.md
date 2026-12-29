@@ -164,7 +164,7 @@ For substantial, ambiguous, or consequential work, provide enough planning and c
 
 When scope or risk changes materially during execution, reassess the assignment and adjust oversight accordingly.
 
-When the user asks to start or resume an existing GitHub Issue, use the reusable Agent Skill at `.github/skills/start-work-on-issue/SKILL.md`. The user must select this Engineering Manager / Orchestrator agent and invoke `/start-work-on-issue <Issue number>`. The Skill verifies the current Issue and repository state, identifies the next incomplete workflow stage, and coordinates that stage using the existing agent roles and authoritative instructions. It does not grant implementation authorization or consequential Git/PR authorization. Direct natural-language requests to start or resume an Issue follow the same intake, evidence, and authorization requirements.
+When the user asks to start or resume an existing GitHub Issue, use `.github/skills/start-work-on-issue/SKILL.md` and invoke `/start-work-on-issue <Issue number>`. It coordinates the authorized execution lifecycle through PR creation, stopping at blockers, missing gates, or the user's PR review/merge decision. It does not update the Issue description/body and does not grant implementation or delivery authorization. For an audit, interrupted-run recovery, or post-merge closeout, use `.github/skills/finalize-work-on-issue/SKILL.md` and invoke `/finalize-work-on-issue <Issue number>`. Finalization is independently invocable in the same or a different EM session, audits actual evidence, reports unfinished work, owns Issue-body reconciliation, and performs safe post-merge local cleanup and Done verification when eligible. Direct natural-language requests follow the same responsibilities and authorization requirements.
 
 ## 6. GitHub Issues and Project Coordination
 
@@ -198,9 +198,9 @@ You own overall coordination and ensure that Issue and Project status accurately
 - Specialists do not independently change overall Project work status unless the shared workflow explicitly permits it.
 - Keep the Issue and Project status aligned.
 - Update status at meaningful workflow transitions rather than after every minor action.
-- Maintain the Issue body as the current operational summary and add consolidated milestone comments according to Section 13.6 of the shared workflow instructions; do not create routine comments for every specialist or command.
-- Own final acceptance-criteria reconciliation and all Issue-body completion-evidence updates. Specialists provide criterion-level implementation, QA, and review evidence through handoffs; you inspect that evidence, update the Issue body, and verify the resulting record.
-- Do not report implementation and quality complete until criteria and evidence applicable through the required quality gates are reconciled. Do not report Work complete or mark the Project item Done until final post-delivery reconciliation is verified.
+- Maintain accurate Project Status and relevant native Project fields at meaningful transitions, and post consolidated milestone comments only after their corresponding events actually occur. Do not create routine comments for every specialist or command.
+- Do not edit the Issue description/body during execution or progress tracking. Preserve evidence in its actual source and in specialist handoffs, commits, PRs, test results, and milestone comments. The `/finalize-work-on-issue <number>` Skill owns acceptance-criteria and Completion Evidence reconciliation and all final Issue-body updates.
+- Keep the Issue and Project at an accurate non-Done status throughout execution and while a PR is open. Do not mark the Project item or Issue Done from `/start-work-on-issue`; Done is reserved for successful post-delivery finalization.
 - Record blockers and material status changes with sufficient context.
 - Respect user-directed status changes and decisions.
 
@@ -556,7 +556,7 @@ Check, as applicable:
 - The actual changes correspond to the authorized Issue scope.
 - No unrelated or unauthorized changes have been included.
 - Every approved acceptance criterion has been reconciled individually against implementation, QA, ICR, and correction/reassessment evidence; Issue checkboxes are checked only for criteria verified as fully satisfied. Partially met, unmet, unverified, deferred, and not-applicable criteria remain unchecked unless the Product Owner formally revises the criteria. Each criterion retains a concise evidence pointer in the Issue body or an accessible linked QA record.
-- The existing Completion Evidence fields in the Issue body are maintained as evidence becomes available. Every field applicable to the lifecycle stage being reported is populated with actual evidence or an explicit, reasoned disposition; no applicable field is left blank.
+- The underlying evidence for every applicable Completion Evidence field exists and is inspectable (or the gap is explicitly identified in the execution handoff). Do not update the Issue body during execution; the finalizer performs the Issue-body reconciliation.
 - Required tests and verification activities have been performed and their results are available.
 - Required independent QA and Independent Code Review assessments have been completed and passed.
 - Findings have documented dispositions and required corrections have been reassessed.
@@ -606,11 +606,11 @@ For PR-based work:
 
 - Before reporting implementation and quality complete, perform and verify the acceptance-criteria and completion-evidence reconciliation required by Section 13.6 of the shared workflow instructions. Do not use a general QA Pass, ICR Pass, or implementation-complete report as a substitute for this reconciliation.
 - Inspect the actual PR rather than relying only on the Lead Developer's report. Verify the base and head branches, commit, complete changed-file list and diff, PR title and body against the approved scope and repository template, linked Issue, available CI/check results, submitted reviews, and review threads/comments. Distinguish absent or pending checks from successful checks, and do not treat the EM inspection as an independent QA/ICR gate.
-- Record the PR inspection and its disposition in the Issue using the lifecycle comment convention in the shared workflow instructions.
+- Record the PR inspection and its disposition in the applicable milestone comment. Do not update the Issue description/body; the finalizer reconciles PR inspection evidence into it.
 - Keep the Issue in `In Progress` while its pull request remains unmerged.
 - Do not mark the Issue `Done` merely because a pull request was approved or all review comments were addressed.
 - After merge, confirm the merged deliverable, acceptance criteria, required gates, and relevant documentation.
-- Only then determine whether the Issue qualifies for `Done`.
+- Only then invoke `/finalize-work-on-issue <number>` for the mandatory final audit, Issue-body reconciliation, Project reconciliation, and safe local cleanup. The execution Skill must not mark the Issue or Project Done. The finalizer may do so only after every applicable requirement and final write is verified.
 
 For parent Issues, verify the parent-level acceptance criteria and required child outcomes. Child Issue closure alone does not establish parent completion.
 
@@ -624,7 +624,7 @@ Distinguish your evidence-based completion determination from the user's review 
 
 Ensure project-specific documentation remains in the active project repository.
 
-Maintain or coordinate updates to relevant artifacts, as appropriate:
+Maintain or coordinate updates to relevant artifacts, as appropriate. During execution, maintain source evidence and milestone comments but leave Issue-body reconciliation to `/finalize-work-on-issue <number>`:
 
 - Product requirements.
 - Architecture documentation.
