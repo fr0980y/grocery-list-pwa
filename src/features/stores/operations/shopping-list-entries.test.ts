@@ -1835,9 +1835,11 @@ describe("shopping-list entry quantity and unit updates", () => {
     expect(combined.shoppingListEntry.unit).toBeNull();
   });
 
-  it("does not write or change updatedAt for normalized no-op values", async () => {
+  it("does not write or change updatedAt for combined normalized no-op values", async () => {
     const database = makeDatabase("entry-update-no-op");
     await seedEntry(database);
+    const before = await database.shoppingListEntries.get("Entry-A");
+    const put = vi.spyOn(database.shoppingListEntries, "put");
     vi.spyOn(Date, "now").mockReturnValue(999);
 
     const result = await updateShoppingListEntry(
@@ -1846,7 +1848,61 @@ describe("shopping-list entry quantity and unit updates", () => {
     );
 
     expect(result.changed).toBe(false);
-    expect(result.shoppingListEntry.updatedAt).toBe(30);
+    expect(result.shoppingListEntry).toEqual(before);
+    expect(result.shoppingListEntry.updatedAt).toBe(before?.updatedAt);
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("does not write or change updatedAt for a quantity-only no-op", async () => {
+    const database = makeDatabase("entry-update-quantity-no-op");
+    await seedEntry(database);
+    const before = await database.shoppingListEntries.get("Entry-A");
+    const put = vi.spyOn(database.shoppingListEntries, "put");
+    vi.spyOn(Date, "now").mockReturnValue(999);
+
+    const result = await updateShoppingListEntry(
+      { entryId: "Entry-A", quantity: 1.5 },
+      database,
+    );
+
+    expect(result.changed).toBe(false);
+    expect(result.shoppingListEntry).toEqual(before);
+    expect(result.shoppingListEntry.updatedAt).toBe(before?.updatedAt);
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("does not write or change updatedAt for a unit-only normalized whitespace no-op", async () => {
+    const database = makeDatabase("entry-update-unit-no-op");
+    await seedEntry(database);
+    const before = await database.shoppingListEntries.get("Entry-A");
+    const put = vi.spyOn(database.shoppingListEntries, "put");
+    vi.spyOn(Date, "now").mockReturnValue(999);
+
+    const normalized = await updateShoppingListEntry(
+      { entryId: "Entry-A", unit: "  bottle  " },
+      database,
+    );
+
+    expect(normalized.changed).toBe(false);
+    expect(normalized.shoppingListEntry).toEqual(before);
+    expect(normalized.shoppingListEntry.updatedAt).toBe(before?.updatedAt);
+    expect(put).not.toHaveBeenCalled();
+
+    await database.shoppingListEntries.put({
+      ...before!,
+      unit: null,
+    });
+    put.mockClear();
+    vi.spyOn(Date, "now").mockReturnValue(1000);
+    const clearedNormalization = await updateShoppingListEntry(
+      { entryId: "Entry-A", unit: " \t " },
+      database,
+    );
+
+    expect(clearedNormalization.changed).toBe(false);
+    expect(clearedNormalization.shoppingListEntry.unit).toBeNull();
+    expect(clearedNormalization.shoppingListEntry.updatedAt).toBe(30);
+    expect(put).not.toHaveBeenCalled();
   });
 
   it("rejects invalid quantity and unit and a missing entry", async () => {
