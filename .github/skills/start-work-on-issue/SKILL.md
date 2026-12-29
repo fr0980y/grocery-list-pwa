@@ -25,7 +25,8 @@ Use the existing specialist agents for their assigned responsibilities. If imple
 - The shared workflow instructions remain authoritative for lifecycle, approvals, authorization, delegation, quality gates, Git operations, Issue/Project updates, and escalation. Apply them; do not redefine them here.
 - Stay within the approved Issue scope. Do not silently expand scope, create extra Issues/sub-issues, or reopen settled decisions.
 - Skill invocation, a request to start work, plan approval, assignment, Project status, Copilot permissions, and tool availability do not independently grant implementation or Git/PR authorization.
-- Execute or coordinate the **next incomplete workflow stage** only. Do not automatically carry the Issue through every later stage in one invocation.
+- Continue sequentially through all currently authorized and ready workflow stages in this invocation, including implementation, applicable independent QA/ICR, corrections and reassessments, EM preflight, and the authorized PR-creation sequence. Stop at the first blocker, missing approval/authorization, unresolved finding, unavailable capability, or user decision; do not stop merely because one stage has completed.
+- Do not wait for PR merge. Once the PR is created and its actual state and milestone comment are verified, stop and hand off to the user for PR review/merge. Post-merge verification and closure belong to `/finalize-work-on-issue <number>`.
 - Report actual outcomes. Never claim an action, update, review, test, or delivery step succeeded without verifying its result.
 
 ## Required workflow
@@ -94,7 +95,7 @@ Select the earliest incomplete stage supported by current evidence. Use the shar
 | Required assessment identifies findings | Coordinate correction and reassessment under the shared workflow's finding and correction-cycle rules. |
 | Required gates pass and findings are dispositioned | Perform the EM preflight; check Delivery Auth before delivery actions. |
 | An authorized PR is open | Inspect its actual state and coordinate only the next permitted step. Do not update or merge it without separate explicit authorization. |
-| PR is merged, or no PR is required | Perform post-delivery verification and determine whether completion criteria are satisfied. |
+| PR is merged, or no PR is required | Complete execution-side post-delivery work that is authorized and available, preserve its evidence, then hand off to `/finalize-work-on-issue <number>` for final audit, Issue-body reconciliation, safe local cleanup, and Done eligibility. |
 | Issue is Done with complete evidence | Report the verified completion state; do not repeat completed work. |
 
 This table routes work; the shared workflow and specialist definitions contain the detailed procedures.
@@ -161,7 +162,7 @@ After implementation and applicable quality gates are complete, perform the EM p
 - Never infer Delivery Auth from Implementation Auth or other records. Creating a PR does not authorize updating an existing PR or merging it. Merging, deployment, release, and other consequential actions require separate explicit authorization.
 - When a PR exists, inspect its actual title/body, base/head, changed files/diff, linked Issue, checks, submitted reviews, and review threads when available. Distinguish absent or pending checks from passing checks; distinguish closed from merged.
 
-Maintain the Issue and Project according to the shared workflow and EM instructions. Preserve existing content and history, make only the smallest justified updates, and record meaningful milestones only after they actually occur. Verify every Issue body, comment, or Project update after attempting it. A displayed confirmation form or attempted tool call is not proof of a successful write. If the required capability is unavailable, report the limitation rather than reconstructing or overwriting records.
+Maintain Project Status and applicable Project fields at meaningful workflow transitions when the capability is available. Post applicable consolidated milestone comments only after the corresponding event actually occurs, following the shared workflow. Do not edit or replace the Issue description/body for progress or completion-evidence reconciliation; `/finalize-work-on-issue <number>` owns those Issue-body updates. Preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments) so a later or separate EM session can audit it. Verify every comment and Project update after attempting it. A displayed confirmation form or attempted tool call is not proof of a successful write. If a required capability is unavailable or a write remains pending, report the limitation accurately and do not claim success.
 
 ### 10. Stop conditions and escalation
 
@@ -188,7 +189,7 @@ Provide a concise, evidence-based report:
 1. **Issue:** Number, title, repository, URL, and current state.
 2. **Lifecycle position:** Verified current stage and supporting evidence.
 3. **Work performed:** Actions actually completed, delegated assignments, and verified results.
-4. **Issue/Project changes:** Exact updates made and verified, or explicitly state that none were made.
+4. **Issue/Project changes:** Exact Project field/status updates and milestone comments made and verified. State explicitly that the Issue description/body was not modified by this Skill; identify any pending or unavailable writes.
 5. **Authorization:** Current Plan Approval, Implementation Auth, and Delivery Auth field values and any pending gate.
 6. **Quality/delivery:** Applicable QA/ICR outcomes, correction status, PR/check state, or why these stages have not been reached.
 7. **Blockers/risks:** Outstanding issues and limitations.
@@ -197,4 +198,4 @@ Provide a concise, evidence-based report:
 
 Use accurate outcome language: **Complete**, **Partially complete**, **Blocked**, **Pending Product Owner decision**, or **Unverified**. Do not describe a proposed next step as completed work.
 
-This Skill coordinates the next incomplete stage only. It does not grant blanket authorization to complete every later stage or perform consequential actions.
+This Skill coordinates the authorized execution lifecycle through PR creation, but never through PR merge or final Issue closure. Verify each approval and authorization gate at the point of use. The Issue remains at an accurate non-Done status until `/finalize-work-on-issue <number>` completes its post-delivery audit and verifies all required records. Invoke finalization after interrupted/incomplete runs to identify the exact resumption point, and again after merge for post-delivery closeout.
