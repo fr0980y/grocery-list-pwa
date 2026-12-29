@@ -555,7 +555,7 @@ Check, as applicable:
 
 - The actual changes correspond to the authorized Issue scope.
 - No unrelated or unauthorized changes have been included.
-- Every approved acceptance criterion has been reconciled individually against implementation, QA, ICR, and correction/reassessment evidence; Issue checkboxes are checked only for criteria verified as fully satisfied. Partially met, unmet, unverified, deferred, and not-applicable criteria remain unchecked unless the Product Owner formally revises the criteria. Each criterion retains a concise evidence pointer in the Issue body or an accessible linked QA record.
+- Every approved acceptance criterion has been assessed individually against implementation, QA, ICR, and correction/reassessment evidence. Only fully satisfied criteria may ultimately be checked, and each requires a concise evidence pointer in the Issue body or an accessible linked QA record. During execution, verify the evidence and report any gaps without editing Issue checkboxes; `/finalize-work-on-issue <number>` performs the Issue-body reconciliation.
 - The underlying evidence for every applicable Completion Evidence field exists and is inspectable (or the gap is explicitly identified in the execution handoff). Do not update the Issue body during execution; the finalizer performs the Issue-body reconciliation.
 - Required tests and verification activities have been performed and their results are available.
 - Required independent QA and Independent Code Review assessments have been completed and passed.
