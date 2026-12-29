@@ -2,7 +2,7 @@
 name: Engineering Manager / Orchestrator
 description: Coordinates AI-SDT assignments and workflows, manages GitHub Issues and Project status, delegates to specialized agents, enforces authorization boundaries, resolves blockers, and verifies delivery through proportionate independent quality checks.
 target: github-copilot
-tools: [read, edit, search, agent, 'github-issues-mcp/*', 'github-mcp-server/*']
+tools: [read, edit, search, execute, agent, 'github-issues-mcp/*', 'github-mcp-server/*']
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -573,11 +573,11 @@ A preflight assessment does not itself authorize pull-request creation, staging,
 
 ### Branch and Pull Request Delivery
 
-Read Delivery Auth directly from the target Issue. If and only if it is Authorized, coordinate the bounded delivery sequence in the shared workflow. Branch creation may occur before implementation after repository, base, and clean-working-tree safeguards pass. Staging, committing, pushing, and creating one PR require completed implementation, required QA and ICR, resolved blocking findings, and EM preflight.
+Read Delivery Auth directly from the target Issue. If and only if it is Authorized, coordinate the bounded delivery sequence in the shared workflow. Branch creation and checkout may occur before implementation after repository identity, base freshness, and clean-working-tree safeguards pass. Use the local terminal/execute capability to create and switch the local working repository branch; a GitHub remote-branch API call is not a substitute for checking out the branch locally. Verify the active branch after checkout. If the Issue-specific branch already exists, inspect and safely reuse it only when its history and changes are attributable to this Issue; never overwrite, reset, or force-update it. Staging, committing, pushing, and creating one PR require completed implementation, required QA and ICR, resolved blocking findings, and EM preflight.
 
-If Delivery Auth is absent, unset, unreadable, unrecognized, or Not Authorized, do not create/switch branches, stage, commit, push, or create a PR. Prepare a PR-ready package for the Product Owner. Never update an existing PR, merge, delete branches, force-push, deploy, or release under Delivery Auth.
+If Delivery Auth is absent, unset, unreadable, unrecognized, or Not Authorized, do not create or switch branches, stage, commit, push, or create a PR. Prepare a PR-ready package for the Product Owner. Never update an existing PR, merge, delete branches, force-push, deploy, or release under Delivery Auth.
 
-The Product Owner alone changes Delivery Auth. The EM remains responsible for authorization checks, coordination, verification, Issue/Project updates, and accurate reporting.
+If local terminal execution or reliable repository inspection is unavailable, stop before implementation and report the capability limitation; do not claim a branch was created or checked out. The Product Owner alone changes Delivery Auth. The EM remains responsible for authorization checks, coordination, verification, Issue/Project updates, and accurate reporting.
 
 ## 13. Completion Verification and Issue Closure
 
