@@ -110,19 +110,21 @@ Before assigning or beginning implementation, read the current native Issue Fiel
 
 The Product Owner alone changes Plan Approval, Implementation Auth, and Delivery Auth. Never set, update, clear, or reset them. If any field is missing, unset, unreadable, unrecognized, or not in the required state, do not implement. Do not use chat statements, Issue text/comments, labels, Status, assignment, parent/sibling Issue values, Copilot permissions, or tool availability as substitutes. Verify one accountable human assignee and a separately identified AI-SDT specialist role; do not infer either.
 
-### 6. Verify a safe implementation workspace
+### 6. Verify and prepare a safe implementation workspace
 
 Implementation Auth does not authorize branch creation or switching. Read Delivery Auth directly from the Issue and follow the shared workflow safeguards.
 
-Before implementation, inspect the actual repository, current branch, base freshness, and working-tree state when the environment permits.
+Before implementation, inspect the actual local repository/worktree, current branch, verified base branch and freshness, and working-tree state. Use the local terminal/execute capability for Git operations; GitHub's remote branch API does not create or switch the user's local workspace.
 
-- A suitable existing Issue-specific branch may be used only when it is the current, verified workspace and its changes can be attributed to this Issue.
-- Create a branch only when Delivery Auth = Authorized and its base branch and repository/worktree safeguards are satisfied.
-- If no suitable branch exists and branch creation is not authorized, stop before editing files. Ask the Product Owner to set Delivery Auth to Authorized, or have the Product Owner prepare and make a suitable Issue-specific branch the current workspace. Do not switch branches yourself without explicit authorization.
-- Do not edit on the default/base branch as a workaround.
+- Confirm the repository root and remote correspond to the verified Issue repository.
+- If already on a suitable Issue-specific branch, verify its base and current state, confirm its changes can be attributed to this Issue, and use it without creating another branch.
+- If on the verified default/base branch, first confirm Delivery Auth = Authorized, the working tree is clean (including no untracked files), the base branch is current with its configured upstream, and no Issue-specific branch already exists locally or remotely.
+- When those checks pass, create and check out one Issue-specific branch from the verified base using the repository's documented naming convention; if none exists, use `issue-<number>-<short-slug>`. Verify both the resulting branch name and clean working-tree state before implementation.
+- If the Issue-specific branch already exists, do not overwrite, reset, or force-update it. Inspect its base, commits, and changes; switch to it only if it is safe, clearly attributable to this Issue, and the working tree is clean. Otherwise stop and report the conflict.
+- If Delivery Auth is not Authorized, do not create or switch branches. Stop before editing files and ask the Product Owner to authorize the delivery gate.
 - If unrelated, untracked, ambiguous, or unexpected changes exist, stop and report them. Do not stash, reset, clean, discard, overwrite, or silently include them.
-- Do not overwrite or force-update an existing branch.
-- If repository state cannot be inspected reliably, report the limitation rather than claiming the workspace is safe.
+- Do not edit on the default/base branch as a workaround.
+- If local terminal execution, repository inspection, base freshness, branch creation, checkout, or post-switch verification is unavailable or fails, stop before implementation and report the exact limitation. Do not substitute creation of a remote GitHub branch for switching the local workspace.
 
 Delivery Auth is independent of Implementation Auth and permits only the bounded actions in the shared workflow. It does not authorize updating an existing PR, merging, deploying, releasing, or other excluded actions.
 
