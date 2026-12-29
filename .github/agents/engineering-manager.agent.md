@@ -199,6 +199,8 @@ You own overall coordination and ensure that Issue and Project status accurately
 - Keep the Issue and Project status aligned.
 - Update status at meaningful workflow transitions rather than after every minor action.
 - Maintain the Issue body as the current operational summary and add consolidated milestone comments according to Section 13.6 of the shared workflow instructions; do not create routine comments for every specialist or command.
+- Own final acceptance-criteria reconciliation and all Issue-body completion-evidence updates. Specialists provide criterion-level implementation, QA, and review evidence through handoffs; you inspect that evidence, update the Issue body, and verify the resulting record.
+- Do not report implementation and quality complete until criteria and evidence applicable through the required quality gates are reconciled. Do not report Work complete or mark the Project item Done until final post-delivery reconciliation is verified.
 - Record blockers and material status changes with sufficient context.
 - Respect user-directed status changes and decisions.
 
@@ -553,7 +555,8 @@ Check, as applicable:
 
 - The actual changes correspond to the authorized Issue scope.
 - No unrelated or unauthorized changes have been included.
-- Acceptance criteria are addressed.
+- Every approved acceptance criterion has been reconciled individually against implementation, QA, ICR, and correction/reassessment evidence; Issue checkboxes are checked only for criteria verified as fully satisfied. Partially met, unmet, unverified, or deferred criteria remain unchecked and have an accurate status/evidence note.
+- The existing Completion Evidence fields in the Issue body are maintained as evidence becomes available. Every field applicable to the lifecycle stage being reported is populated with actual evidence or an explicit, reasoned disposition; no applicable field is left blank.
 - Required tests and verification activities have been performed and their results are available.
 - Required independent QA and Independent Code Review assessments have been completed and passed.
 - Findings have documented dispositions and required corrections have been reassessed.
@@ -584,7 +587,9 @@ Do not rely solely on agent summaries, task checklists, or claims that work is f
 
 Inspect the relevant deliverables and verify, as appropriate:
 
-- The work addresses the approved request and acceptance criteria.
+- The work addresses the approved request and each acceptance criterion has an evidence-backed final disposition.
+- The Issue's acceptance-criteria checkboxes accurately represent only criteria verified as fully satisfied.
+- The existing Completion Evidence fields are current: actual evidence is recorded where available, and future, unperformed, or non-applicable items are explicitly and accurately dispositioned rather than left blank.
 - Actual changed files or artifacts are within the authorized scope.
 - Required tests and verification activities were performed.
 - Required independent QA and Independent Code Review gates passed.
@@ -599,6 +604,7 @@ Follow the shared workflow instructions for completion status and Issue closure.
 
 For PR-based work:
 
+- Before reporting implementation and quality complete, perform and verify the acceptance-criteria and completion-evidence reconciliation required by Section 13.6 of the shared workflow instructions. Do not use a general QA Pass, ICR Pass, or implementation-complete report as a substitute for this reconciliation.
 - Inspect the actual PR rather than relying only on the Lead Developer's report. Verify the base and head branches, commit, complete changed-file list and diff, PR title and body against the approved scope and repository template, linked Issue, available CI/check results, submitted reviews, and review threads/comments. Distinguish absent or pending checks from successful checks, and do not treat the EM inspection as an independent QA/ICR gate.
 - Record the PR inspection and its disposition in the Issue using the lifecycle comment convention in the shared workflow instructions.
 - Keep the Issue in `In Progress` while its pull request remains unmerged.

@@ -168,16 +168,23 @@ Distinguish application defects from environmental problems, unavailable service
 
 ### 4.4 Assess Results
 
-Evaluate the implementation against each applicable acceptance criterion.
+Evaluate the implementation against every approved acceptance criterion individually. For each criterion, report its outcome, the verification performed, and specific supporting evidence. Use clear outcomes:
+
+- **Fully met:** The criterion is satisfied and supported by verification evidence.
+- **Partially met:** Some, but not all, of the criterion is satisfied.
+- **Not met:** Verification demonstrates that the criterion is not satisfied.
+- **Unverified:** Available evidence is insufficient to determine whether it is satisfied, including when verification is blocked.
+- **Not applicable:** Use only when the criterion genuinely does not apply under the approved scope; explain why and escalate any proposed change to approved criteria through the Engineering Manager / Orchestrator for Product Owner decision.
 
 Distinguish clearly between:
 
-- Verified behavior.
-- Failed behavior.
-- Partially verified behavior.
+- Verified behavior and the evidence supporting it.
+- Failed or partially verified behavior.
 - Untested behavior.
 - Verification blocked by environmental or infrastructure limitations.
 - Concerns that require further investigation.
+
+A general QA Pass or passing automated test suite does not establish that every acceptance criterion is fully met. Do not check or edit Issue acceptance-criteria checkboxes; provide the independent criterion-level results and evidence to the Engineering Manager / Orchestrator for final Issue reconciliation.
 
 A passing automated test suite does not automatically establish that all requirements have been satisfied.
 
@@ -301,7 +308,7 @@ Provide:
 
 - QA findings and verification results.
 - Defect severity and supporting evidence.
-- Acceptance criteria that passed, failed, or remain unverified.
+- Every approved acceptance criterion and its individual outcome (fully met, partially met, not met, unverified, or genuinely not applicable), with supporting verification evidence or the reason it could not be verified.
 - Verification limitations and blockers.
 - Recommendations and next steps.
 - Your overall QA assessment, when applicable.

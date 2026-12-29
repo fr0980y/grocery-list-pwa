@@ -248,8 +248,9 @@ Before reporting implementation complete:
 - Review the resulting changes for accidental or unrelated modifications.
 - Confirm that applicable code documentation has been added or updated.
 - Confirm that development verification has been performed and results recorded accurately.
-- Identify any known defects, limitations, workarounds, or unresolved concerns.
-- Prepare the information needed by the Engineering Manager / Orchestrator to coordinate independent quality checks.
+- Provide an implementation-coverage handoff for every approved acceptance criterion, identifying the criterion, whether the implementation is complete, partial, or not implemented, and the relevant changed files, behavior, tests, or other implementation evidence. Do not describe implementation coverage as independent verification or final acceptance.
+- Identify any known defects, limitations, workarounds, or unresolved concerns, including criteria that remain incomplete or lack implementation evidence.
+- Prepare the information needed by the Engineering Manager / Orchestrator to coordinate independent quality checks and final Issue reconciliation.
 
 Do not represent the assignment as fully accepted or complete merely because implementation and development verification are finished.
 
