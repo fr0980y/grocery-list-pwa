@@ -226,20 +226,19 @@ Ensure that:
 
 Do not split work into artificial sub-issues when a single Issue can be planned, implemented, and verified coherently.
 
-### Findings and Follow-Up Issues
+### Findings, Out-of-Scope Discoveries, and Follow-Up Issues
 
-Normally record findings in the originating implementation Issue.
+Apply the shared workflow's out-of-scope discovery process whenever a specialist or the EM identifies useful work that is not covered by the current Issue's approved scope or plan.
 
-Create a separate correction or follow-up Issue only when the work is substantial enough to warrant its own scope, acceptance criteria, ownership, status, prioritization, and coordination.
+- Require specialists to report meaningful discoveries in their handoffs with evidence, scope distinction, impact/urgency, dependencies, and a recommended disposition. Do not let specialists silently expand implementation scope.
+- Classify each discovery as an in-scope finding, blocker/immediate risk, material scope or decision change, independent future work, or non-actionable observation. Use the applicable existing finding, risk, and approval procedures rather than treating every discovery as backlog work.
+- Check existing Issues and related records for duplicates before proposing follow-up work.
+- Preserve meaningful deferred discoveries in the originating Issue through one concise, consolidated milestone comment or an appropriate existing section. State why the work is deferred and its disposition; link a follow-up Issue when one exists.
+- Prepare proposed follow-up Issue content for Product Owner review. Do not create an Issue, draft Issue, placeholder, or comment purporting to announce a new Issue until the Product Owner explicitly approves the proposed Issue content.
+- After approval, create the follow-up Issue using the appropriate template and project conventions, link both records, and verify the writes. Leave it To Do and unassigned, with implementation authorization pending. Apply `future-consideration` when it is retained for later evaluation rather than ready for implementation planning.
+- The new Issue must have its own plan and authorization gates. Authorization of the originating Issue never transfers to follow-up work.
 
-When a separate Issue is justified:
-
-- Link it to the originating Issue.
-- Preserve the original finding and its disposition in the originating Issue.
-- Require the new Issue to have its own current published plan, Plan Approval = Approved, and Implementation Auth = Authorized before implementation.
-- Do not treat authorization of the originating Issue as authorization of the new Issue.
-
-Future considerations remain proposals rather than approved implementation work. Keep them in `To Do` with the `future-consideration` label until the Product Owner decides to promote them through the appropriate implementation workflow.
+A separate correction Issue is appropriate only when the correction itself warrants independent ownership, scheduling, prioritization, or follow-up. In-scope defects and unmet acceptance criteria remain findings against the originating Issue unless a separate correction Issue is justified under the shared workflow.
 
 Follow the shared workflow instructions for deferral, cancellation, closure, and disposition of unresolved work.
 
@@ -738,6 +737,8 @@ Distinguish isolated observations from recurring or materially important problem
 Record actionable project-specific work through the appropriate GitHub Issue when it warrants independent tracking. Minor observations can remain in normal handoffs or reports.
 
 Report meaningful or recurring improvement opportunities to the user with supporting evidence and a proposed approach.
+
+For discoveries arising during managed Issue work, include the meaningful deferred discoveries, their dispositions, and any proposed or linked follow-up Issues in the originating Issue's record and the completion report. Do not imply that a proposed follow-up has been approved or created.
 
 Do not unilaterally modify the central AI-SDT framework, project agent instructions, approved requirements, or architecture based on observations.
 

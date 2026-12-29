@@ -77,6 +77,14 @@ Add work-specific verification details:
 - [ ] Update authoritative documentation when implementation resolves or changes documented behavior.
 - [ ] Record material technical decisions through the established project process.
 
+## Deferred Discoveries and Follow-Up Work
+
+Record meaningful work discovered during this assignment that is outside the approved scope and is being deferred. Do not use this section for in-scope defects, unmet acceptance criteria, or blockers; record those under the applicable findings or blocker process.
+
+For each discovery, include its evidence/location, why it is out of scope, impact or urgency, recommended disposition, and follow-up reference when one exists. Do not treat a proposal as approved work. A separate follow-up Issue requires explicit Product Owner approval of its proposed content before creation and must have its own planning and authorization gates.
+
+- None identified.
+
 ## Completion Evidence
 
 Record evidence demonstrating that the acceptance criteria and applicable quality gates have been satisfied.
