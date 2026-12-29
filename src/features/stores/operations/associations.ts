@@ -6,6 +6,7 @@ import {
   isValidName,
   isValidTimestamp,
   normalizeName,
+  type Location,
   type StoreItemAssociation,
 } from "../../../shared/domain";
 import {
@@ -28,16 +29,35 @@ export interface CreateStoreItemAssociationInput {
   groceryItemId: string;
 }
 
+/** Update values for an existing branch-specific grocery-item association. */
+export interface UpdateStoreItemAssociationInput {
+  /** Stable association identifier. */
+  associationId: string;
+  /** Optional new shopping location. */
+  location?: Location;
+  /** Optional new regular-item designation. */
+  isRegular?: boolean;
+}
+
+/** Public result for an association location/regular update. */
+export interface UpdateStoreItemAssociationResult {
+  storeItemAssociation: StoreItemAssociation;
+  changed: boolean;
+}
+
 /**
  * Stable public error codes returned by association creation.
  */
 export type AssociationOperationErrorCode =
   | "INVALID_STORE_BRANCH_ID"
   | "INVALID_GROCERY_ITEM_ID"
+  | "INVALID_STORE_ITEM_ASSOCIATION_ID"
+  | "NO_STORE_ITEM_ASSOCIATION_UPDATE_FIELDS"
   | "STORE_BRANCH_NOT_FOUND"
   | "INVALID_STORE"
   | "STORE_NOT_FOUND"
   | "GROCERY_ITEM_NOT_FOUND"
+  | "STORE_ITEM_ASSOCIATION_NOT_FOUND"
   | "ASSOCIATION_ALREADY_EXISTS"
   | "INVALID_STORE_ITEM_ASSOCIATION"
   | "INVALID_STORE_BRANCH"
@@ -129,6 +149,27 @@ const toStoreItemAssociation = (
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   };
+};
+
+/**
+ * Compares two valid locations by their domain structure and values.
+ *
+ * @param left Existing location.
+ * @param right Supplied location.
+ * @returns True only when both locations represent the same location.
+ */
+const areLocationsStructurallyEqual = (
+  left: Location,
+  right: Location,
+): boolean => {
+  if (left.type !== right.type) return false;
+  if (left.type === "Aisle" && right.type === "Aisle") {
+    return left.aisleNumber === right.aisleNumber;
+  }
+  if (left.type === "Department" && right.type === "Department") {
+    return left.departmentId === right.departmentId;
+  }
+  return left.type === "Unassigned";
 };
 
 /**
@@ -468,5 +509,196 @@ export async function createStoreItemAssociation(
     }
     throw error;
   }
+};
+
+/**
+ * Updates an existing association's location and/or regular designation.
+ *
+ * @param input Stable association identifier and optional location/regular
+ * values.
+ * @param database Optional database instance; defaults to the singleton.
+ * @returns The existing or updated public association and whether persistence
+ * wrote either record.
+ * @throws Throws AssociationOperationError for invalid identifiers or update
+ * values, missing or malformed associations and parents, and invalid persisted
+ * Store, StoreBranch, or association values. Malformed grocery-item records
+ * throw GroceryCatalogRetrievalError with INVALID_GROCERY_ITEM. Persistence
+ * failures pass through unchanged.
+ * @remarks Association and branch preference writes participate in one read/write
+ * transaction. No-op updates perform no persistence write and preserve timestamps.
+ */
+export async function updateStoreItemAssociation(
+  input: UpdateStoreItemAssociationInput,
+  database: GroceryListDatabase = db,
+): Promise<UpdateStoreItemAssociationResult> {
+  const associationIdValue = input?.associationId;
+  if (!isValidId(associationIdValue)) {
+    throw new AssociationOperationError(
+      "INVALID_STORE_ITEM_ASSOCIATION_ID",
+      "Store item association id must be a non-empty string.",
+    );
+  }
+
+  const locationSupplied = input.location !== undefined;
+  const isRegularSupplied = input.isRegular !== undefined;
+  if (!locationSupplied && !isRegularSupplied) {
+    throw new AssociationOperationError(
+      "NO_STORE_ITEM_ASSOCIATION_UPDATE_FIELDS",
+      "At least one of location or isRegular must be supplied.",
+    );
+  }
+
+  if (locationSupplied && !isValidLocation(input.location)) {
+    throw new AssociationOperationError(
+      "INVALID_STORE_ITEM_ASSOCIATION_LOCATION",
+      "The supplied store item association location is invalid.",
+    );
+  }
+  if (isRegularSupplied && typeof input.isRegular !== "boolean") {
+    throw new AssociationOperationError(
+      "INVALID_STORE_ITEM_ASSOCIATION_REGULAR",
+      "The supplied regular designation must be a boolean.",
+    );
+  }
+
+  const suppliedLocation = locationSupplied ? input.location : undefined;
+  const suppliedIsRegular = isRegularSupplied ? input.isRegular : undefined;
+
+  const associationId = associationIdValue.trim();
+  await getDatabaseReadiness(database);
+
+  return database.transaction(
+    "rw",
+    [
+      database.storeItemAssociations,
+      database.storeBranches,
+      database.stores,
+      database.groceryItems,
+    ],
+    async () => {
+      const record = await database.storeItemAssociations.get(associationId);
+      if (!record) {
+        throw new AssociationOperationError(
+          "STORE_ITEM_ASSOCIATION_NOT_FOUND",
+          "The store item association could not be found.",
+        );
+      }
+      if (
+        record.id !== associationId ||
+        !isValidId(record.storeBranchId) ||
+        record.storeBranchId !== record.storeBranchId.trim() ||
+        !isValidId(record.groceryItemId) ||
+        record.groceryItemId !== record.groceryItemId.trim()
+      ) {
+        throw new AssociationOperationError(
+          "INVALID_STORE_ITEM_ASSOCIATION",
+          "The persisted store item association record is invalid.",
+        );
+      }
+
+      const existing = toStoreItemAssociation(record, record.storeBranchId);
+
+      const branch = await database.storeBranches.get(record.storeBranchId);
+      if (!branch) {
+        throw new AssociationOperationError(
+          "STORE_BRANCH_NOT_FOUND",
+          "The store branch could not be found.",
+        );
+      }
+      if (
+        !isValidStoreBranchRecord(branch) ||
+        branch.id !== record.storeBranchId
+      ) {
+        throw new AssociationOperationError(
+          "INVALID_STORE_BRANCH",
+          "The persisted store branch record is invalid.",
+        );
+      }
+
+      const store = await database.stores.get(branch.storeId);
+      if (!store) {
+        throw new AssociationOperationError(
+          "STORE_NOT_FOUND",
+          "The store owning the store branch could not be found.",
+        );
+      }
+      if (!isValidStoreRecord(store, branch.storeId)) {
+        throw new AssociationOperationError(
+          "INVALID_STORE",
+          "The persisted store record is invalid.",
+        );
+      }
+
+      const item = await database.groceryItems.get(record.groceryItemId);
+      if (!item) {
+        throw new AssociationOperationError(
+          "GROCERY_ITEM_NOT_FOUND",
+          "The grocery item could not be found.",
+        );
+      }
+      toGroceryItem(item);
+      if (item.id !== record.groceryItemId) {
+        throw new GroceryCatalogRetrievalError(
+          "INVALID_GROCERY_ITEM",
+          "The persisted grocery item record is invalid.",
+        );
+      }
+
+      const locationChanged =
+        locationSupplied &&
+        suppliedLocation !== undefined &&
+        !areLocationsStructurallyEqual(existing.location, suppliedLocation);
+      const isRegularChanged =
+        isRegularSupplied &&
+        suppliedIsRegular !== undefined &&
+        existing.isRegular !== suppliedIsRegular;
+
+      if (!locationChanged && !isRegularChanged) {
+        return { storeItemAssociation: existing, changed: false };
+      }
+
+      const timestamp = createTimestamp();
+      const updatedAssociation: StoreItemAssociation = {
+        ...record,
+        ...(locationChanged && suppliedLocation !== undefined
+          ? { location: suppliedLocation }
+          : {}),
+        ...(isRegularChanged && suppliedIsRegular !== undefined
+          ? { isRegular: suppliedIsRegular }
+          : {}),
+        updatedAt: timestamp,
+      };
+
+      const aisleChanged =
+        locationChanged &&
+        updatedAssociation.location.type === "Aisle";
+      const branchPreferenceChanged =
+        aisleChanged &&
+        updatedAssociation.location.type === "Aisle" &&
+        branch.lastUsedAisleNumber !==
+          updatedAssociation.location.aisleNumber;
+
+      await database.storeItemAssociations.put(updatedAssociation);
+
+      if (branchPreferenceChanged) {
+        await database.storeBranches.put({
+          ...branch,
+          lastUsedAisleNumber:
+            updatedAssociation.location.type === "Aisle"
+              ? updatedAssociation.location.aisleNumber
+              : branch.lastUsedAisleNumber,
+          updatedAt: timestamp,
+        });
+      }
+
+      return {
+        storeItemAssociation: toStoreItemAssociation(
+          updatedAssociation,
+          record.storeBranchId,
+        ),
+        changed: true,
+      };
+    },
+  );
 };
 

@@ -24,6 +24,7 @@ import {
   createStoreItemAssociation,
   getStoreItemAssociation,
   listStoreItemAssociations,
+  updateStoreItemAssociation,
   AssociationOperationError,
   GroceryCatalogRetrievalError,
 } from "./index";
@@ -1020,6 +1021,579 @@ describe("store-item association operations", () => {
     expect(addSpy).not.toHaveBeenCalled();
     expect(putSpy).not.toHaveBeenCalled();
     expect(deleteSpy).not.toHaveBeenCalled();
+  });
+
+  it("rejects omitted, invalid, and non-boolean update inputs", async () => {
+    const database = makeDatabase("association-update-validation-test");
+    await seedBranchAndItem(database);
+
+    await expect(
+      updateStoreItemAssociation(
+        { associationId: "   " },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STORE_ITEM_ASSOCIATION_ID" });
+    await expect(
+      updateStoreItemAssociation(
+        { associationId: "Association-A", location: undefined, isRegular: undefined },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "NO_STORE_ITEM_ASSOCIATION_UPDATE_FIELDS" });
+    await expect(
+      updateStoreItemAssociation(
+        {
+          associationId: "Association-A",
+          location: { type: "Aisle", aisleNumber: 0 },
+        },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "INVALID_STORE_ITEM_ASSOCIATION_LOCATION",
+    });
+    await expect(
+      updateStoreItemAssociation(
+        {
+          associationId: "Association-A",
+          isRegular: "yes" as unknown as boolean,
+        },
+        database,
+      ),
+    ).rejects.toMatchObject({
+      code: "INVALID_STORE_ITEM_ASSOCIATION_REGULAR",
+    });
+  });
+
+  it("updates location independently and preserves identity and creation time", async () => {
+    const database = makeDatabase("association-update-location-test");
+    await seedBranchAndItem(database);
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 25,
+      updatedAt: 30,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(300);
+
+    const result = await updateStoreItemAssociation(
+      {
+        associationId: "  Association-A ",
+        location: { type: "Department", departmentId: "dairy" },
+      },
+      database,
+    );
+
+    expect(result.changed).toBe(true);
+    expect(result.storeItemAssociation).toEqual({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Department", departmentId: "dairy" },
+      isRegular: false,
+      createdAt: 25,
+      updatedAt: 300,
+    });
+    await expect(database.storeBranches.get("Branch-A")).resolves.toMatchObject({
+      lastUsedAisleNumber: null,
+      updatedAt: 1,
+    });
+  });
+
+  it("updates isRegular independently without changing branch or location", async () => {
+    const database = makeDatabase("association-update-regular-test");
+    await seedBranchAndItem(database);
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 4 },
+      isRegular: false,
+      createdAt: 20,
+      updatedAt: 30,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(400);
+
+    const result = await updateStoreItemAssociation(
+      { associationId: "Association-A", isRegular: true },
+      database,
+    );
+
+    expect(result).toEqual({
+      storeItemAssociation: {
+        id: "Association-A",
+        storeBranchId: "Branch-A",
+        groceryItemId: "Item-A",
+        location: { type: "Aisle", aisleNumber: 4 },
+        isRegular: true,
+        createdAt: 20,
+        updatedAt: 400,
+      },
+      changed: true,
+    });
+    await expect(database.storeBranches.get("Branch-A")).resolves.toMatchObject({
+      lastUsedAisleNumber: null,
+      updatedAt: 1,
+    });
+  });
+
+  it("updates location and regular designation together", async () => {
+    const database = makeDatabase("association-update-combined-test");
+    await seedBranchAndItem(database);
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 10,
+      updatedAt: 20,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(500);
+
+    const result = await updateStoreItemAssociation(
+      {
+        associationId: "Association-A",
+        location: { type: "Aisle", aisleNumber: 6 },
+        isRegular: true,
+      },
+      database,
+    );
+
+    expect(result).toEqual({
+      storeItemAssociation: {
+        id: "Association-A",
+        storeBranchId: "Branch-A",
+        groceryItemId: "Item-A",
+        location: { type: "Aisle", aisleNumber: 6 },
+        isRegular: true,
+        createdAt: 10,
+        updatedAt: 500,
+      },
+      changed: true,
+    });
+    await expect(database.storeBranches.get("Branch-A")).resolves.toMatchObject({
+      lastUsedAisleNumber: 6,
+      updatedAt: 500,
+    });
+  });
+
+  it.each([
+    ["Aisle", { type: "Aisle", aisleNumber: 7 }],
+    ["Department", { type: "Department", departmentId: "produce" }],
+    ["Unassigned", { type: "Unassigned" }],
+  ])("accepts valid %s locations", async (_name, location) => {
+    const database = makeDatabase(`association-update-${String(_name)}-test`);
+    await seedBranchAndItem(database);
+    const existingLocation =
+      _name === "Aisle"
+        ? { type: "Department", departmentId: "dairy" } as const
+        : _name === "Department"
+          ? { type: "Aisle", aisleNumber: 3 } as const
+          : { type: "Aisle", aisleNumber: 3 } as const;
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: existingLocation,
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      updateStoreItemAssociation(
+        {
+          associationId: "Association-A",
+          location: location as never,
+        },
+        database,
+      ),
+    ).resolves.toMatchObject({
+      changed: true,
+      storeItemAssociation: { location },
+    });
+  });
+
+  it("returns no-op unchanged for an equal aisle despite a differing branch preference", async () => {
+    const database = makeDatabase("association-update-equal-aisle-no-op-test");
+    await seedBranchAndItem(database);
+    await database.storeBranches.put({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: 9,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 4 },
+      isRegular: false,
+      createdAt: 25,
+      updatedAt: 30,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(600);
+    const putAssociation = vi.spyOn(database.storeItemAssociations, "put");
+    const putBranch = vi.spyOn(database.storeBranches, "put");
+
+    const result = await updateStoreItemAssociation(
+      {
+        associationId: "Association-A",
+        location: { type: "Aisle", aisleNumber: 4 },
+        isRegular: false,
+      },
+      database,
+    );
+
+    expect(result).toEqual({
+      storeItemAssociation: {
+        id: "Association-A",
+        storeBranchId: "Branch-A",
+        groceryItemId: "Item-A",
+        location: { type: "Aisle", aisleNumber: 4 },
+        isRegular: false,
+        createdAt: 25,
+        updatedAt: 30,
+      },
+      changed: false,
+    });
+    expect(putAssociation).not.toHaveBeenCalled();
+    expect(putBranch).not.toHaveBeenCalled();
+  });
+
+  it("writes an association only when equal aisle is combined with a regular change", async () => {
+    const database = makeDatabase("association-update-equal-aisle-regular-test");
+    await seedBranchAndItem(database);
+    await database.storeBranches.put({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: 9,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 4 },
+      isRegular: false,
+      createdAt: 25,
+      updatedAt: 30,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(700);
+    const putBranch = vi.spyOn(database.storeBranches, "put");
+
+    const result = await updateStoreItemAssociation(
+      {
+        associationId: "Association-A",
+        location: { type: "Aisle", aisleNumber: 4 },
+        isRegular: true,
+      },
+      database,
+    );
+
+    expect(result.changed).toBe(true);
+    expect(result.storeItemAssociation.updatedAt).toBe(700);
+    expect(result.storeItemAssociation.isRegular).toBe(true);
+    expect(putBranch).not.toHaveBeenCalled();
+  });
+
+  it("updates the branch preference only for a genuinely changed aisle assignment", async () => {
+    const database = makeDatabase("association-update-changed-aisle-test");
+    await seedBranchAndItem(database);
+    await database.storeBranches.put({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: 2,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 4 },
+      isRegular: false,
+      createdAt: 25,
+      updatedAt: 30,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(800);
+
+    const result = await updateStoreItemAssociation(
+      {
+        associationId: "Association-A",
+        location: { type: "Aisle", aisleNumber: 7 },
+      },
+      database,
+    );
+
+    expect(result.changed).toBe(true);
+    await expect(database.storeBranches.get("Branch-A")).resolves.toMatchObject({
+      lastUsedAisleNumber: 7,
+      updatedAt: 800,
+    });
+    await expect(database.storeItemAssociations.get("Association-A"))
+      .resolves.toMatchObject({
+        location: { type: "Aisle", aisleNumber: 7 },
+        updatedAt: 800,
+      });
+  });
+
+  it("does not update the branch preference when it already matches a changed aisle", async () => {
+    const database = makeDatabase("association-update-matching-aisle-test");
+    await seedBranchAndItem(database);
+    await database.storeBranches.put({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "Downtown",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: 7,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Aisle", aisleNumber: 4 },
+      isRegular: false,
+      createdAt: 25,
+      updatedAt: 30,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(900);
+    const putBranch = vi.spyOn(database.storeBranches, "put");
+
+    const result = await updateStoreItemAssociation(
+      {
+        associationId: "Association-A",
+        location: { type: "Aisle", aisleNumber: 7 },
+      },
+      database,
+    );
+
+    expect(result.changed).toBe(true);
+    expect(putBranch).not.toHaveBeenCalled();
+    await expect(database.storeBranches.get("Branch-A")).resolves.toMatchObject({
+      updatedAt: 1,
+    });
+  });
+
+  it("rejects missing associations and malformed persisted parents", async () => {
+    const database = makeDatabase("association-update-missing-test");
+    await seedBranchAndItem(database);
+
+    await expect(
+      updateStoreItemAssociation(
+        { associationId: "Missing-Association", isRegular: true },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "STORE_ITEM_ASSOCIATION_NOT_FOUND" });
+
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeBranches.put({
+      id: "Branch-A",
+      storeId: "store-1",
+      name: "  Downtown ",
+      normalizedName: "downtown",
+      lastUsedAisleNumber: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    await expect(
+      updateStoreItemAssociation(
+        { associationId: "Association-A", isRegular: true },
+        database,
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STORE_BRANCH" });
+  });
+
+  it("preserves grocery items, entries, route history, and unrelated associations", async () => {
+    const database = makeDatabase("association-update-preservation-test");
+    await seedBranchAndItem(database);
+    await database.groceryItems.put({
+      id: "Item-B",
+      name: "Bread",
+      normalizedName: "bread",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.storeItemAssociations.bulkAdd([
+      {
+        id: "Association-A",
+        storeBranchId: "Branch-A",
+        groceryItemId: "Item-A",
+        location: { type: "Unassigned" },
+        isRegular: false,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      {
+        id: "Association-B",
+        storeBranchId: "Branch-A",
+        groceryItemId: "Item-B",
+        location: { type: "Department", departmentId: "bakery" },
+        isRegular: true,
+        createdAt: 2,
+        updatedAt: 2,
+      },
+    ]);
+    await database.shoppingLists.add({
+      id: "List-A",
+      storeBranchId: "Branch-A",
+      nextAddSequence: 2,
+      nextPurchaseSequence: 3,
+      routeVisits: [{
+        location: { type: "Department", departmentId: "dairy" },
+        firstPurchaseSequence: 1,
+      }],
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await database.shoppingListEntries.add({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: 1,
+      unit: " carton ",
+      addSequence: 1,
+      isPurchased: false,
+      purchaseSequence: null,
+      purchasedAt: null,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(1000);
+
+    await updateStoreItemAssociation(
+      { associationId: "Association-A", isRegular: true },
+      database,
+    );
+
+    await expect(database.groceryItems.get("Item-A")).resolves.toMatchObject({
+      name: "Milk",
+      updatedAt: 1,
+    });
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves.toMatchObject({
+      quantity: 1,
+      unit: " carton ",
+      isPurchased: false,
+      updatedAt: 1,
+    });
+    await expect(database.shoppingLists.get("List-A")).resolves.toMatchObject({
+      nextPurchaseSequence: 3,
+      routeVisits: [{
+        location: { type: "Department", departmentId: "dairy" },
+        firstPurchaseSequence: 1,
+      }],
+      updatedAt: 1,
+    });
+    await expect(database.storeItemAssociations.get("Association-B"))
+      .resolves.toMatchObject({
+        location: { type: "Department", departmentId: "bakery" },
+        isRegular: true,
+        updatedAt: 2,
+      });
+  });
+
+  it("rolls back an association write failure and remains usable", async () => {
+    const database = makeDatabase("association-update-association-rollback-test");
+    await seedBranchAndItem(database);
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 25,
+      updatedAt: 30,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(1050);
+    const injected = new Error("injected association put failure");
+    vi.spyOn(database.storeItemAssociations, "put")
+      .mockRejectedValueOnce(injected);
+
+    await expect(
+      updateStoreItemAssociation(
+        { associationId: "Association-A", isRegular: true },
+        database,
+      ),
+    ).rejects.toBe(injected);
+
+    await expect(database.storeItemAssociations.get("Association-A"))
+      .resolves.toMatchObject({
+        location: { type: "Unassigned" },
+        isRegular: false,
+        updatedAt: 30,
+      });
+    await expect(
+      updateStoreItemAssociation(
+        { associationId: "Association-A", isRegular: true },
+        database,
+      ),
+    ).resolves.toMatchObject({
+      changed: true,
+      storeItemAssociation: { isRegular: true, updatedAt: 1050 },
+    });
+  });
+
+  it("rolls back association and branch writes on branch write failure", async () => {
+    const database = makeDatabase("association-update-branch-rollback-test");
+    await seedBranchAndItem(database);
+    await database.storeItemAssociations.add({
+      id: "Association-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+      location: { type: "Unassigned" },
+      isRegular: false,
+      createdAt: 25,
+      updatedAt: 30,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(1100);
+    const injected = new Error("injected branch put failure");
+    vi.spyOn(database.storeBranches, "put").mockRejectedValueOnce(injected);
+
+    await expect(
+      updateStoreItemAssociation(
+        {
+          associationId: "Association-A",
+          location: { type: "Aisle", aisleNumber: 8 },
+          isRegular: true,
+        },
+        database,
+      ),
+    ).rejects.toBe(injected);
+
+    await expect(database.storeItemAssociations.get("Association-A"))
+      .resolves.toMatchObject({
+        location: { type: "Unassigned" },
+        isRegular: false,
+        updatedAt: 30,
+      });
+    await expect(database.storeBranches.get("Branch-A")).resolves.toMatchObject({
+      lastUsedAisleNumber: null,
+      updatedAt: 1,
+    });
   });
 });
 
