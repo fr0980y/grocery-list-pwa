@@ -378,6 +378,34 @@ Preserve Issues and their history when work is deferred, superseded, or canceled
 
 A closed Issue is not necessarily completed work. Its closing reason and final disposition must accurately communicate whether it was delivered, superseded, deferred, canceled, or duplicated.
 
+### 4.10 Out-of-scope discoveries and deferred follow-up
+
+All agents must remain alert to independently useful work discovered while performing an assignment. A discovery does not become part of the current Issue merely because it is related, convenient to implement, or necessary to improve the surrounding system.
+
+**Specialists must not implement work outside the approved Issue scope or plan.** Report a meaningful discovery to the EM in the normal handoff, including:
+
+- What was discovered and the evidence or affected location.
+- Why it is outside the current approved scope.
+- Its likely impact, urgency, and relevant dependencies.
+- Whether it appears to be a defect in the current acceptance criteria, a blocker or immediate risk, a material requirements/plan change, or separately manageable future work.
+- A recommended disposition, without treating the recommendation as approval.
+
+The EM classifies and triages the discovery before deciding how to record it:
+
+1. **In-scope defect or unmet acceptance criterion:** Handle it as a finding under Section 4.7. Do not mislabel required corrective work as optional future scope.
+2. **Blocker, immediate safety/security/data-integrity risk, or material conflict:** Stop the affected work and escalate through the applicable decision and risk procedures. Do not defer a risk merely to preserve schedule or scope.
+3. **Material change to approved requirements, architecture, dependencies, or plan:** Stop affected work and obtain the required Product Owner decision and authorization reset. Do not implement the change under the existing approval.
+4. **Independent, actionable follow-up:** Assess whether it merits a separate Issue under Section 3.4. Check for duplicates and existing related Issues before proposing one.
+5. **Low-value, speculative, or non-actionable observation:** Do not create an Issue. Include it in the handoff or completion report only when it is useful to retain.
+
+For a meaningful discovery that is not being handled as an in-scope finding or immediate blocker, the EM records a concise disposition in the originating Issue, normally in one consolidated milestone comment or an appropriate existing section. Include the discovery, why it is deferred, the decision/status, and any follow-up reference. Avoid a comment for every minor observation; preserve a durable record when the discovery warrants future attention.
+
+When a separate Issue is justified, the EM prepares a proposed title, rationale, bounded scope, acceptance criteria, dependencies, and suggested tracking metadata. **Creating the follow-up Issue requires explicit Product Owner approval of the proposed Issue content.** Until that approval is given, keep the proposal in the originating Issue's discovery record or present it in chat; do not create a draft Issue, add a placeholder Issue, or treat a specialist recommendation as approval.
+
+After approval, create the Issue using the appropriate template and project conventions, link it to the originating Issue, and verify the new Issue and the originating Issue's follow-up reference. Leave the new Issue in To Do, unassigned, and without implementation authorization. Use `future-consideration` when it is retained for later evaluation rather than ready to be planned as implementation work. Do not set or infer any authorization Issue Field. The new Issue must pass its own planning, approval, and implementation authorization gates before work begins.
+
+Creating or recording a follow-up does not expand, pause, or change the approved scope of the originating Issue unless the Product Owner explicitly directs that change. Authorization of the originating Issue never transfers to a follow-up Issue.
+
 ## 5. Parent Issues and Sub-Issues
 
 Use native GitHub sub-issues to represent independently manageable work contributing to a larger outcome.
@@ -941,9 +969,9 @@ The EM evaluates meaningful observations for:
 
 Do not create a persistent observation log, Markdown observation record, database, or duplicate tracking mechanism.
 
-An observation that warrants independently actionable follow-up should become a GitHub Issue with an appropriate description, evidence, Issue Type, priority, and relevant labels.
+An observation that warrants independently actionable follow-up should be triaged under Section 4.10. The EM checks for duplicates, determines whether a separate Issue is justified, and obtains explicit Product Owner approval of the proposed Issue content before creating it.
 
-Use `future-consideration` when the opportunity is worth retaining but is not yet ready for implementation.
+Use `future-consideration` when the opportunity is worth retaining for later evaluation rather than ready for implementation planning. Keep it To Do and do not treat it as approved scope or a commitment.
 
 An observation that does not warrant an Issue may be included in a normal handoff or completion report. It does not need a permanent record.
 
