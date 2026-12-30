@@ -1,26 +1,26 @@
 ---
-name: finalize-work-on-issue
+name: sdt-finalize-work-on-issue
 description: "Audit and reconcile the actual lifecycle state of a GitHub Issue, report unfinished work for safe resumption, and perform verified post-delivery finalization and local cleanup when eligible."
 disable-model-invocation: true
 argument-hint: GitHub Issue number (for example, 49)
 ---
 
-Audit and finalize one existing GitHub Issue in the active project repository. Invoke with an Issue number, for example, **/finalize-work-on-issue 49**. If no number is supplied, ask for it. Do not infer the target from conversation history.
+Audit and finalize one existing GitHub Issue in the active project repository. Invoke with an Issue number, for example, **/sdt-finalize-work-on-issue 49**. If no number is supplied, ask for it. Do not infer the target from conversation history.
 
 The user must select the **Engineering Manager / Orchestrator** agent before invoking this Skill. Follow that agent's responsibilities and the authoritative common, workflow, and security instructions.
 
-This Skill is independent and repeatable. It may run in the same or a different EM session from **/start-work-on-issue**. The Issue, repository, Project, PR, Git history, test evidence, and milestone comments are the sources of truth—not the current conversation or a prior session's report.
+This Skill is independent and repeatable. It may run in the same or a different EM session from **/sdt-start-work-on-issue**. The Issue, repository, Project, PR, Git history, test evidence, and milestone comments are the sources of truth—not the current conversation or a prior session's report.
 
 ## Responsibilities and boundaries
 
-- Audit actual work, including interrupted or incomplete start-work-on-issue runs.
+- Audit actual work, including interrupted or incomplete sdt-start-work-on-issue runs.
 - Identify the last verified workflow milestone and every remaining action.
 - Reconcile the Issue body only after gathering and verifying current evidence.
 - Report missing, incomplete, failed, blocked, and unverified work distinctly.
 - Perform post-delivery verification and safe local cleanup only after a PR is merged and cleanup safeguards pass.
 - Read and verify the automation-managed Issue Status and GitHub Issue state independently.
 
-This Skill audits, documents, and reports. It does **not** perform unfinished implementation, run QA/ICR in place of independent agents, correct findings, create/update/merge a PR, deploy, release, change approved scope, or change authorization fields. Report the next action so the user can resume through **/start-work-on-issue <number>** or the appropriate planning workflow.
+This Skill audits, documents, and reports. It does **not** perform unfinished implementation, run QA/ICR in place of independent agents, correct findings, create/update/merge a PR, deploy, release, change approved scope, or change authorization fields. Report the next action so the user can resume through **/sdt-start-work-on-issue <number>** or the appropriate planning workflow.
 
 The Product Owner alone controls Plan Approval, Implementation Auth, and Delivery Auth. Never set, change, clear, or reset those fields.
 
@@ -126,7 +126,7 @@ Preserve existing Issue template structure and Completion Evidence field names. 
 
 Do not leave a required field blank when its lifecycle stage is reported complete. Do not use Pending for overdue work or Not Applicable to conceal missing work. Do not invent URLs, commit SHAs, test results, review outcomes, dates, or milestone comments.
 
-The finalizer owns Issue-body updates for acceptance-criteria and Completion Evidence reconciliation. start-work-on-issue and specialists must not edit the Issue description/body as a progress-tracking substitute. They preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments). GitHub automation owns configured transitions. The finalizer reads and verifies both independently while consolidating verified information into the Issue body.
+The finalizer owns Issue-body updates for acceptance-criteria and Completion Evidence reconciliation. sdt-start-work-on-issue and specialists must not edit the Issue description/body as a progress-tracking substitute. They preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments). GitHub automation owns configured transitions. The finalizer reads and verifies both independently while consolidating verified information into the Issue body.
 
 Before writing, preserve unrelated Issue content, approved criteria, plan metadata, findings, and decisions; make the smallest complete update supported by evidence; keep next action, blockers, PR reference, and evidence accurate; do not copy authorization values into prose; and re-read immediately before writing using Section 2 concurrency safeguards.
 

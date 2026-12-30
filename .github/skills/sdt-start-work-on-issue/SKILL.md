@@ -1,5 +1,5 @@
 ---
-name: start-work-on-issue
+name: sdt-start-work-on-issue
 description: "Inspect and coordinate the next valid workflow stage for an existing GitHub Issue, starting or resuming work without bypassing approvals, quality gates, or delivery authorization."
 disable-model-invocation: true
 argument-hint: GitHub Issue number (for example, 34)
@@ -7,7 +7,7 @@ argument-hint: GitHub Issue number (for example, 34)
 
 Start or resume work for one existing GitHub Issue in the active project repository. This Skill is the Engineering Manager / Orchestrator's workflow entry point; it is not a new agent role and does not replace the shared workflow instructions or specialist procedures.
 
-Invoke it with one Issue number (for example, `/start-work-on-issue 34`). If no number is supplied, ask for it. Do not guess an Issue from conversation history.
+Invoke it with one Issue number (for example, `/sdt-start-work-on-issue 34`). If no number is supplied, ask for it. Do not guess an Issue from conversation history.
 
 The user must select the **Engineering Manager / Orchestrator** agent before invoking this Skill. Follow that agent's responsibilities and the authoritative instructions:
 
@@ -16,7 +16,7 @@ The user must select the **Engineering Manager / Orchestrator** agent before inv
 - [Workflow instructions](../../instructions/workflow.instructions.md)
 - [Security instructions](../../instructions/security.instructions.md)
 
-Use the existing specialist agents for their assigned responsibilities. If implementation planning is the next step, direct the user to invoke [Start Implementation Planning](../start-implementation-planning/SKILL.md) with the same Issue number. Do not recreate or bypass its chat-first approval and publication process.
+Use the existing specialist agents for their assigned responsibilities. If implementation planning is the next step, direct the user to invoke [Start Implementation Planning](../sdt-start-implementation-planning/SKILL.md) with the same Issue number. Do not recreate or bypass its chat-first approval and publication process.
 
 ## Operating rules
 
@@ -26,7 +26,7 @@ Use the existing specialist agents for their assigned responsibilities. If imple
 - Stay within the approved Issue scope. Do not silently expand scope, create extra Issues/sub-issues, or reopen settled decisions.
 - Skill invocation, a request to start work, plan approval, assignment, Issue Status, Copilot permissions, and tool availability do not independently grant implementation or Git/PR authorization.
 - Continue sequentially through all currently authorized and ready workflow stages in this invocation, including implementation, applicable independent QA/ICR, corrections and reassessments, EM preflight, and the authorized PR-creation sequence. Stop at the first blocker, missing approval/authorization, unresolved finding, unavailable capability, or user decision; do not stop merely because one stage has completed.
-- Do not wait for PR merge. Once the PR is created and its actual state and milestone comment are verified, stop and hand off to the user for PR review/merge. Post-merge verification and closure belong to `/finalize-work-on-issue <number>`.
+- Do not wait for PR merge. Once the PR is created and its actual state and milestone comment are verified, stop and hand off to the user for PR review/merge. Post-merge verification and closure belong to `/sdt-finalize-work-on-issue <number>`.
 - Report actual outcomes. Never claim an action, update, review, test, or delivery step succeeded without verifying its result.
 
 ## Required workflow
@@ -101,7 +101,7 @@ Select the earliest incomplete stage supported by current evidence. Use the shar
 | Required assessment identifies findings | Coordinate correction and reassessment under the shared workflow's finding and correction-cycle rules. |
 | Required gates pass and findings are dispositioned | Perform the EM preflight; check Delivery Auth before delivery actions. |
 | An authorized PR is open | Inspect its actual state and coordinate only the next permitted step. Do not update or merge it without separate explicit authorization. |
-| PR is merged, or no PR is required | Complete execution-side post-delivery work that is authorized and available, preserve its evidence, then hand off to `/finalize-work-on-issue <number>` for final audit, Issue-body reconciliation, safe local cleanup, and verification of automation-managed terminal Issue state and Issue Status. |
+| PR is merged, or no PR is required | Complete execution-side post-delivery work that is authorized and available, preserve its evidence, then hand off to `/sdt-finalize-work-on-issue <number>` for final audit, Issue-body reconciliation, safe local cleanup, and verification of automation-managed terminal Issue state and Issue Status. |
 | Issue is Done with complete evidence | Report the verified completion state; do not repeat completed work. |
 
 This table routes work; the shared workflow and specialist definitions contain the detailed procedures.
@@ -170,7 +170,7 @@ After implementation and applicable quality gates are complete, perform the EM p
 
 When creating the PR body, use `.github/pull_request_template.md` as the required section structure and content guidance, not as literal body text. Preserve its headings, but replace every visible instruction with concise, change-specific content. Omit HTML comments, instructional prose, and unfilled placeholders. Include only verification actually performed and use `Closes #<number>` only when merging this PR should close the Issue. Inspect the completed body before submission; never submit the template unchanged.
 
-Read both independently and report discrepancies. Use the term Issue Status for the individual Project item's `Status` field, and reserve Project Status for the overall project. Post applicable consolidated milestone comments only after the corresponding event actually occurs, following the shared workflow. Do not edit or replace the Issue description/body for progress or completion-evidence reconciliation; `/finalize-work-on-issue <number>` owns those Issue-body updates. Preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments) so a later or separate EM session can audit it. Verify every comment and Issue-body update after attempting it. A displayed confirmation form or attempted tool call is not proof of a successful write. If a required capability is unavailable or a write remains pending, report the limitation accurately and do not claim success.
+Read both independently and report discrepancies. Use the term Issue Status for the individual Project item's `Status` field, and reserve Project Status for the overall project. Post applicable consolidated milestone comments only after the corresponding event actually occurs, following the shared workflow. Do not edit or replace the Issue description/body for progress or completion-evidence reconciliation; `/sdt-finalize-work-on-issue <number>` owns those Issue-body updates. Preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments) so a later or separate EM session can audit it. Verify every comment and Issue-body update after attempting it. A displayed confirmation form or attempted tool call is not proof of a successful write. If a required capability is unavailable or a write remains pending, report the limitation accurately and do not claim success.
 
 ### 10. Stop conditions and escalation
 
@@ -206,4 +206,4 @@ Provide a concise, evidence-based report:
 
 Use accurate outcome language: **Complete**, **Partially complete**, **Blocked**, **Pending Product Owner decision**, or **Unverified**. Do not describe a proposed next step as completed work.
 
-This Skill coordinates the authorized execution lifecycle through PR creation, but never through PR merge or final Issue closure. Verify each approval and authorization gate at the point of use. GitHub automation owns Issue Status transitions and configured Issue closure. `/finalize-work-on-issue <number>` verifies those outcomes after its post-delivery audit. Invoke finalization after interrupted/incomplete runs to identify the exact resumption point, and again after merge for post-delivery closeout.
+This Skill coordinates the authorized execution lifecycle through PR creation, but never through PR merge or final Issue closure. Verify each approval and authorization gate at the point of use. GitHub automation owns Issue Status transitions and configured Issue closure. `/sdt-finalize-work-on-issue <number>` verifies those outcomes after its post-delivery audit. Invoke finalization after interrupted/incomplete runs to identify the exact resumption point, and again after merge for post-delivery closeout.
