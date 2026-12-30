@@ -66,4 +66,4 @@ It does **not** authorize:
 - Creating, updating, or merging pull requests.
 - Deploying, releasing, publishing, or performing other consequential actions.
 
-Keep the Issue unassigned while implementation authorization is pending. Do not change Issue Status; GitHub automation owns its transitions. Read and report the current Issue Status without modifying it. Do not begin implementation after publishing the approved plan; wait for separate explicit authorization for that Issue and scope.
+Keep the Issue unassigned while implementation authorization is pending. Read and report the current automation-managed Issue Status. Do not begin implementation after publishing the approved plan; wait for separate explicit authorization for that Issue and scope.
