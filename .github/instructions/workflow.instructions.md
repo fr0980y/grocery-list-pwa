@@ -213,7 +213,7 @@ The three native GitHub Issue Fields are the sole authorization controls:
 | **Implementation Auth** | Not Authorized / Authorized | Implementation of the currently published plan for this Issue. |
 | **Delivery Auth** | Not Authorized / Authorized | Branch creation, staging, committing, pushing, and creation of one PR for this Issue, subject to safeguards. |
 
-The Product Owner alone sets and changes these fields. Agents may read them but must never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values are equivalent to Not Approved or Not Authorized. Never infer authorization from Issue body text, comments, labels, Project Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
+The Product Owner alone sets and changes these fields. Agents may read them but must never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values are equivalent to Not Approved or Not Authorized. Never infer authorization from Issue body text, comments, labels, Issue Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
 
 Plan publication requires both explicit Product Owner approval of the exact complete plan in chat and Plan Approval = Approved. If either is absent or does not match the plan version, do not publish. Plan Version and Independent Plan Review are plan-specific metadata and may remain in the Issue body; do not recreate authorization fields as prose metadata.
 
@@ -412,7 +412,7 @@ For a meaningful discovery that is not being handled as an in-scope finding or i
 
 When a separate Issue is justified, the EM prepares a proposed title, rationale, bounded scope, acceptance criteria, dependencies, and suggested tracking metadata. **Creating the follow-up Issue requires explicit Product Owner approval of the proposed Issue content.** Until that approval is given, keep the proposal in the originating Issue's discovery record or present it in chat; do not create a draft Issue, add a placeholder Issue, or treat a specialist recommendation as approval.
 
-After approval, create the Issue using the appropriate template and project conventions, link it to the originating Issue, and verify the new Issue and the originating Issue's follow-up reference. Leave the new Issue in To Do, unassigned, and without implementation authorization. Use `future-consideration` when it is retained for later evaluation rather than ready to be planned as implementation work. Do not set or infer any authorization Issue Field. The new Issue must pass its own planning, approval, and implementation authorization gates before work begins.
+After approval, create the Issue using the appropriate template and project conventions, link it to the originating Issue, and verify the new Issue and the originating Issue's follow-up reference. Leave the new Issue unassigned and without implementation authorization. Do not set Issue Status; GitHub automation owns its initial value and subsequent transitions. Read and verify the actual value. Use `future-consideration` when it is retained for later evaluation rather than ready to be planned as implementation work. Do not set or infer any authorization Issue Field. The new Issue must pass its own planning, approval, and implementation authorization gates before work begins.
 
 Creating or recording a follow-up does not expand, pause, or change the approved scope of the originating Issue unless the Product Owner explicitly directs that change. Authorization of the originating Issue never transfers to a follow-up Issue.
 
@@ -981,7 +981,7 @@ Do not create a persistent observation log, Markdown observation record, databas
 
 An observation that warrants independently actionable follow-up should be triaged under Section 4.10. The EM checks for duplicates, determines whether a separate Issue is justified, and obtains explicit Product Owner approval of the proposed Issue content before creating it.
 
-Use `future-consideration` when the opportunity is worth retaining for later evaluation rather than ready for implementation planning. Keep it To Do and do not treat it as approved scope or a commitment.
+Use `future-consideration` when the opportunity is worth retaining for later evaluation rather than ready for implementation planning. Do not set Issue Status; GitHub automation owns its initial value and subsequent transitions. Read and verify the actual value. Do not treat the future consideration as approved scope or a commitment.
 
 An observation that does not warrant an Issue may be included in a normal handoff or completion report. It does not need a permanent record.
 
@@ -1226,7 +1226,7 @@ When work is blocked, record in the Issue when one exists:
 - What decision, action, or dependency is needed.
 - Who is responsible for the next step.
 
-The Project has no **Blocked** status. Retain the current lifecycle status that accurately reflects the work's last valid stage, record the blocker and required next action in the Issue, and communicate it to the user. For example, work awaiting refinement or authorization remains **To Do**; authorized work not yet started remains **To Do**; active implementation remains **In Progress**; and an open PR remains **In Progress**.
+Do not invent a Blocked Issue Status or change Issue Status to represent a blocker. GitHub automation owns transitions. Read and report the actual Issue Status, record the blocker and required next action in the Issue, and communicate it to the user. Do not hard-code assumed status values or attempt to move the Issue to another value.
 
 Do not change approved scope or bypass an authorization requirement merely to remove a blocker.
 

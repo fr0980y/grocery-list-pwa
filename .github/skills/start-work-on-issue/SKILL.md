@@ -20,11 +20,11 @@ Use the existing specialist agents for their assigned responsibilities. If imple
 
 ## Operating rules
 
-- Inspect current GitHub records and repository evidence before acting. Do not rely on remembered Issue content, prior conversations, Project status, or agent completion claims when current evidence is available.
+- Inspect current GitHub records and repository evidence before acting. Do not rely on remembered Issue content, prior conversations, Issue Status, or agent completion claims when current evidence is available.
 - Resume from the earliest incomplete prerequisite or workflow stage. Preserve valid decisions, completed work, evidence, review results, and correction-cycle history.
 - The shared workflow instructions remain authoritative for lifecycle, approvals, authorization, delegation, quality gates, Git operations, Issue/Project updates, and escalation. Apply them; do not redefine them here.
 - Stay within the approved Issue scope. Do not silently expand scope, create extra Issues/sub-issues, or reopen settled decisions.
-- Skill invocation, a request to start work, plan approval, assignment, Project status, Copilot permissions, and tool availability do not independently grant implementation or Git/PR authorization.
+- Skill invocation, a request to start work, plan approval, assignment, Issue Status, Copilot permissions, and tool availability do not independently grant implementation or Git/PR authorization.
 - Continue sequentially through all currently authorized and ready workflow stages in this invocation, including implementation, applicable independent QA/ICR, corrections and reassessments, EM preflight, and the authorized PR-creation sequence. Stop at the first blocker, missing approval/authorization, unresolved finding, unavailable capability, or user decision; do not stop merely because one stage has completed.
 - Do not wait for PR merge. Once the PR is created and its actual state and milestone comment are verified, stop and hand off to the user for PR review/merge. Post-merge verification and closure belong to `/finalize-work-on-issue <number>`.
 - Report actual outcomes. Never claim an action, update, review, test, or delivery step succeeded without verifying its result.
@@ -49,8 +49,6 @@ Before substantive execution, inspect the tools actually available in this sessi
 
 Identify missing capabilities early and report their impact before they become a delivery-stage surprise. Continue safe, authorized work that does not depend on the missing capability when useful. If PR creation is unavailable, implementation and independent quality work may still proceed when otherwise authorized, but the workflow must stop at the PR-creation boundary, provide a completed PR title/body and exact creation handoff, and report PR creation as pending. Never claim an unavailable action succeeded, and do not assume the `gh` CLI exists.
 
-
-
 ### 2. Reconstruct the actual state
 
 Treat the Issue body as the current operational summary and comments as the chronological milestone record. Compare them with current repository and PR evidence.
@@ -63,7 +61,7 @@ Inspect, as applicable:
 - Current Plan Approval, Implementation Auth, and Delivery Auth Issue Field values; read each at its respective gate.
 - Accountable human assignee and separately recorded AI-SDT role.
 - Delivery Auth and the verified base branch when delivery actions are relevant.
-- Project status and relevant native fields.
+- Read-only Issue Status and relevant non-status metadata fields.
 - Actual implementation progress, branch, changed files, working-tree state, verification, and handoffs.
 - Applicable QA/ICR outcomes, findings, dispositions, and correction-cycle history.
 - Existing PR state, changed files, checks, reviews, review threads, and merge/post-merge evidence.
