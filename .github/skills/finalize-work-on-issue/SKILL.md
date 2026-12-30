@@ -183,7 +183,7 @@ When all checks pass:
 2. Synchronize it with origin using an explicit fast-forward-only operation (for example, `git pull --ff-only origin <base>`).
 3. Verify local base HEAD equals `origin/<base>` and the working tree remains clean.
 4. Establish one of these proofs before deletion:
-   - **Merge/rebase:** the PR head SHA is an ancestor of the synchronized base branch. Use `git branch -d <verified-branch>`.
+   - **Merge commit/fast-forward:** the PR head SHA is an ancestor of the synchronized base branch. Use `git branch -d <verified-branch>`.
    - **Squash/rebase-equivalent merge:** the PR head branch's full tracked tree ID exactly equals the synchronized base branch's tree ID (`git rev-parse <branch>^{tree}` equals `git rev-parse <base>^{tree}`). This proves the branch snapshot has no tracked-file differences from the merged result. Because Git's ancestry-only check cannot recognize this proof, `git branch -D <verified-branch>` is permitted only after every preceding safeguard passes and exact tree equality is verified. This exception is local-only; never use it if tree equality is absent or uncertain.
 5. Verify the branch is absent locally, the remote branch was not modified or deleted, the active branch is the synchronized base, and the working tree is clean.
 
