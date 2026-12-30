@@ -101,7 +101,7 @@ Select the earliest incomplete stage supported by current evidence. Use the shar
 | Required assessment identifies findings | Coordinate correction and reassessment under the shared workflow's finding and correction-cycle rules. |
 | Required gates pass and findings are dispositioned | Perform the EM preflight; check Delivery Auth before delivery actions. |
 | An authorized PR is open | Inspect its actual state and coordinate only the next permitted step. Do not update or merge it without separate explicit authorization. |
-| PR is merged, or no PR is required | Complete execution-side post-delivery work that is authorized and available, preserve its evidence, then hand off to `/finalize-work-on-issue <number>` for final audit, Issue-body reconciliation, safe local cleanup, and Done eligibility. |
+| PR is merged, or no PR is required | Complete execution-side post-delivery work that is authorized and available, preserve its evidence, then hand off to `/finalize-work-on-issue <number>` for final audit, Issue-body reconciliation, safe local cleanup, and verification of automation-managed terminal Issue state and Issue Status. |
 | Issue is Done with complete evidence | Report the verified completion state; do not repeat completed work. |
 
 This table routes work; the shared workflow and specialist definitions contain the detailed procedures.

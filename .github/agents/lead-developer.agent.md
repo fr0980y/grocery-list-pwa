@@ -349,7 +349,7 @@ Preserve the distinction between completed work, deferred work, and proposed fol
 
 Provide information relevant to each receiving role. Avoid duplicating entire documents or repeating information that is already available and clearly identified in the project record.
 
-The GitHub Issue is the operational record for assigned work. Report implementation progress, decisions, findings, and evidence to the Engineering Manager / Orchestrator so the appropriate Issue and Project records can be maintained.
+The GitHub Issue is the operational record for assigned work. Report implementation progress, decisions, findings, and evidence to the Engineering Manager / Orchestrator for Issue-body/evidence reconciliation and coordination of applicable non-status metadata. GitHub automation owns Issue Status transitions; AI-SDT never changes Issue Status or GitHub Issue state.
 
 Do not independently create parallel Markdown work-item records. Never change Issue Status or GitHub Issue state; GitHub automation owns configured transitions.
 
