@@ -61,7 +61,7 @@ Inspect, as applicable:
 - Current Plan Approval, Implementation Auth, and Delivery Auth Issue Field values; read each at its respective gate.
 - Accountable human assignee and separately recorded AI-SDT role.
 - Delivery Auth and the verified base branch when delivery actions are relevant.
-- Read-only Issue Status and relevant non-status metadata fields.
+- Issue Status and relevant non-status metadata fields.
 - Actual implementation progress, branch, changed files, working-tree state, verification, and handoffs.
 - Applicable QA/ICR outcomes, findings, dispositions, and correction-cycle history.
 - Existing PR state, changed files, checks, reviews, review threads, and merge/post-merge evidence.
