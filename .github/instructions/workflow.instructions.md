@@ -26,7 +26,7 @@ The EM must:
 - Select agents according to their responsibilities and the actual needs of the assignment.
 - Ensure agents receive relevant context, instructions, scope boundaries, authority, and expected deliverables.
 - Coordinate dependencies, parallel work, handoffs, reviews, and revisions.
-- Read and verify the automation-managed Issue Status and GitHub Issue state for tracked work; report discrepancies without changing either.
+- Read and verify the automation-managed Issue Status and GitHub Issue state for tracked work; report discrepancies.
 - Keep high-level roadmap and milestone documentation aligned with approved scope, dependencies, sequencing, and verified milestone outcomes; operational progress remains in GitHub Issues and the Project.
 - Consolidate findings, evidence, decisions, and recommendations for the user.
 - Identify decisions and consequential actions requiring user approval or authorization.
@@ -174,7 +174,7 @@ A typical managed workflow follows this sequence, adjusted to the assignment:
 9. Consolidation and disposition of findings by the EM.
 10. Corrections and reassessment when required.
 11. Final verification of acceptance criteria and deliverables.
-12. Verify the automation-managed Issue Status and GitHub Issue state; report discrepancies without changing either.
+12. Verify the automation-managed Issue Status and GitHub Issue state; report discrepancies.
 13. Delivery report and, when applicable, presentation of a PR-ready package to the user.
 14. Verify Delivery Auth = Authorized before the bounded delivery sequence; all excluded consequential actions remain separately unauthorized.
 
@@ -265,13 +265,9 @@ The EM:
 - Maintains Issue scope, acceptance criteria, dependencies, and relevant coordination details.
 - Determines applicable quality checks.
 - Reads and verifies the three authorization Issue Fields at their respective gates; never modifies them.
-- Coordinates lifecycle work and verifies automation-managed Issue Status and GitHub Issue state; never modifies either.
+- Coordinates lifecycle work and verifies automation-managed Issue Status and GitHub Issue state.
 - Consolidates findings and tracks their disposition.
-- Verifies completion evidence and reports whether GitHub automation or the Product Owner has closed the Issue; never closes or reopens it.
-
-All AI-SDT roles are read-only with respect to Issue Status and GitHub Issue state. GitHub automation owns configured transitions; the Product Owner may act directly when needed. AI-SDT roles read both independently, report discrepancies, and never set, update, clear, close, or reopen them.
-
-The Product Owner retains authority over project decisions and GitHub automation configuration. AI-SDT must not enact Issue Status or Issue-state changes on the Product Owner's behalf.
+- Verifies completion evidence and reports whether GitHub automation or the Product Owner has closed the Issue.
 
 ### 4.3 Issue content
 
@@ -309,14 +305,14 @@ Use the existing native GitHub Project and Issue fields. Do not create duplicate
 
 | Field | Configured values or use |
 |---|---|
-| **Issue Status** (the `Status` field on an individual GitHub Project item) | Read the live configured value; GitHub automation owns transitions; AI-SDT is read-only |
+| **Issue Status** (the `Status` field on an individual GitHub Project item) | Read the live configured value; transitions are automation-managed |
 | **Issue Type** | Bug, Enhancement, Feature, Technical Debt, Documentation |
 | **Priority** | Critical, High, Medium, Low |
 | **Severity** | Critical, High, Medium, Low; use only for Bug Issues |
 | **Size** | XS, S, M, L, XL |
 | **Start Date** | Date implementation actually begins |
 
-The three authorization fields are separate from Issue Status. The Product Owner controls them; agents may read but must never modify them. GitHub automation controls Issue Status transitions.
+The three authorization fields are separate from Issue Status. The Product Owner controls them; agents may read but must never modify them.
 
 Field meanings:
 - **Issue Type** classifies the nature of the Issue; there is no separate Work Type field.
@@ -324,7 +320,7 @@ Field meanings:
 - **Severity** expresses defect impact and is used only for Bug Issues.
 - **Size** estimates implementation effort.
 - **Start Date** is the date implementation actually begins.
-- **Issue Status** describes progress only and never grants approval or authorization. It is read-only to AI-SDT.
+- **Issue Status** describes progress only and never grants approval or authorization.
 
 When creating an Issue, apply appropriate existing labels and milestone. Set only non-status metadata fields directly when supported. If a field cannot be set, add one top-level comment titled **Project fields to set manually** listing only Issue Type, Priority, Size, and Severity for Bug Issues. Never include Issue Status, Start Date, Assignee, or authorization fields. Do not duplicate values already set.
 
@@ -347,7 +343,6 @@ Read the live configured Issue Status options and current value when needed. Do 
 When the observed Issue Status or Issue state does not match the expected automation outcome:
 1. Report the exact observed values and the expected automation transition.
 2. Identify the relevant GitHub automation or closing reference that should have produced the transition, when verifiable.
-3. Do not manually correct the field or close/reopen the Issue.
 4. Leave the workflow outcome Incomplete, Blocked, or Unverified as appropriate until the Product Owner or configured automation resolves the discrepancy.
 
 Issue Status describes progress only. It never grants plan approval, implementation authorization, delivery authorization, or permission to advance a workflow gate.
@@ -378,13 +373,13 @@ Required unresolved findings prevent normal completion. Non-blocking findings ma
 
 ### 4.8 Future considerations
 
-Use the future-consideration label for ideas retained for later evaluation. They are not approved implementation work. GitHub automation determines their Issue Status; AI-SDT does not set it.
+Use the future-consideration label for ideas retained for later evaluation. They are not approved implementation work. GitHub automation determines their Issue Status.
 
 A future consideration is not approved scope or a commitment. When actionable, promote it through an appropriately scoped implementation Issue with its own plan approval and implementation authorization fields. Do not infer authorization from the proposal Issue or its parent.
 
 ### 4.9 Deferred and canceled work
 
-Preserve Issues and their history when work is deferred, superseded, or canceled. Record the reason, decision, and follow-up reference. GitHub automation or the Product Owner may close an Issue when its disposition is clear. AI-SDT never closes or reopens Issues and never changes Issue Status to represent non-delivery.
+Preserve Issues and their history when work is deferred, superseded, or canceled. Record the reason, decision, and follow-up reference. GitHub automation or the Product Owner may close an Issue when its disposition is clear.
 
 A closed Issue is not necessarily completed work. Its closing reason and final disposition must accurately communicate whether it was delivered, superseded, deferred, canceled, or duplicated.
 
@@ -412,7 +407,7 @@ For a meaningful discovery that is not being handled as an in-scope finding or i
 
 When a separate Issue is justified, the EM prepares a proposed title, rationale, bounded scope, acceptance criteria, dependencies, and suggested tracking metadata. **Creating the follow-up Issue requires explicit Product Owner approval of the proposed Issue content.** Until that approval is given, keep the proposal in the originating Issue's discovery record or present it in chat; do not create a draft Issue, add a placeholder Issue, or treat a specialist recommendation as approval.
 
-After approval, create the Issue using the appropriate template and project conventions, link it to the originating Issue, and verify the new Issue and the originating Issue's follow-up reference. Leave the new Issue unassigned and without implementation authorization. Do not set Issue Status; GitHub automation owns its initial value and subsequent transitions. Read and verify the actual value. Use `future-consideration` when it is retained for later evaluation rather than ready to be planned as implementation work. Do not set or infer any authorization Issue Field. The new Issue must pass its own planning, approval, and implementation authorization gates before work begins.
+After approval, create the Issue using the appropriate template and project conventions, link it to the originating Issue, and verify the new Issue and the originating Issue's follow-up reference. Leave the new Issue unassigned and without implementation authorization. Read and verify its automation-managed Issue Status. Use `future-consideration` when it is retained for later evaluation rather than ready to be planned as implementation work. Do not set or infer any authorization Issue Field. The new Issue must pass its own planning, approval, and implementation authorization gates before work begins.
 
 Creating or recording a follow-up does not expand, pause, or change the approved scope of the originating Issue unless the Product Owner explicitly directs that change. Authorization of the originating Issue never transfers to a follow-up Issue.
 
@@ -719,7 +714,7 @@ For managed work, use this handoff structure:
 9. Decisions or approvals needed.
 10. Suggested next action.
 
-Specialists provide structured handoffs and never update Issue Status or GitHub Issue state. GitHub automation owns transitions; AI-SDT reads and reports them.
+Specialists provide structured handoffs. GitHub automation owns Issue Status transitions; the EM verifies the current values.
 
 The EM must inspect actual artifacts and supporting evidence before recording completion or delegating the next stage. A planned or requested handoff is not presumed completed merely because it appears in the Issue.
 
@@ -983,7 +978,7 @@ Do not create a persistent observation log, Markdown observation record, databas
 
 An observation that warrants independently actionable follow-up should be triaged under Section 4.10. The EM checks for duplicates, determines whether a separate Issue is justified, and obtains explicit Product Owner approval of the proposed Issue content before creating it.
 
-Use `future-consideration` when the opportunity is worth retaining for later evaluation rather than ready for implementation planning. Do not set Issue Status; GitHub automation owns its initial value and subsequent transitions. Read and verify the actual value. Do not treat the future consideration as approved scope or a commitment.
+Use `future-consideration` when the opportunity is worth retaining for later evaluation rather than ready for implementation planning. Read and verify its automation-managed Issue Status. Do not treat the future consideration as approved scope or a commitment.
 
 An observation that does not warrant an Issue may be included in a normal handoff or completion report. It does not need a permanent record.
 
@@ -1060,11 +1055,11 @@ Report work accurately using an appropriate outcome:
 
 For tracked work, the Issue must reflect the actual outcome and evidence.
 
-If a PR is part of the delivery process, read the Issue Status while the PR is open and after merge; do not set or infer it. After merge, verify whether GitHub automation closed the Issue through its closing reference and transitioned Issue Status. The finalizer verifies acceptance criteria, applicable checks, documentation, delivery evidence, milestone comments, safe local cleanup, and final Issue-body/comment writes. If automation did not produce the expected terminal state, report the discrepancy and leave finalization incomplete; never perform the transition manually. Read live Issue Status options rather than assuming fixed values. Issue Type is a classification field, not a progress status.
+If a PR is part of the delivery process, read and verify the Issue Status while the PR is open and after merge. After merge, verify whether GitHub automation closed the Issue through its closing reference and transitioned Issue Status. The finalizer verifies acceptance criteria, applicable checks, documentation, delivery evidence, milestone comments, safe local cleanup, and final Issue-body/comment writes. If automation did not produce the expected terminal state, report the discrepancy and leave finalization incomplete; never perform the transition manually. Read live Issue Status options rather than assuming fixed values. Issue Type is a classification field, not a progress status.
 
 Creating or updating a PR is not authorized by implementation approval. Delivery Auth = Authorized may permit branch creation, staging, committing, pushing, and creation of one PR under Section 6.4. Updating an existing PR and merging remain separately unauthorized unless the Product Owner explicitly authorizes those actions.
 
-For work that does not require a PR, `/finalize-work-on-issue <number>` is still the mandatory final audit. AI-SDT reconciles evidence and verifies Issue Status and Issue state, but never closes the Issue or changes Issue Status. If configured automation does not close the Issue or transition its Issue Status for the approved delivery path, report the required Product Owner action and do not claim finalization Complete.
+For work that does not require a PR, `/finalize-work-on-issue <number>` is still the mandatory final audit. AI-SDT reconciles evidence and verifies Issue Status and Issue state. If configured automation does not close the Issue or transition its Issue Status for the approved delivery path, report the required Product Owner action and do not claim finalization Complete.
 
 #### PR-readiness preflight
 
@@ -1100,15 +1095,15 @@ The Issue must record:
 
 An approved exception does not change the original gate outcome, make an unpassed gate appear passed, or imply that unresolved findings were corrected.
 
-Do not report work as normally complete when required completion criteria remain unsatisfied. AI-SDT never performs a Done transition or closes/reopens an Issue. If the user approves an alternative outcome, record the explicit exception, its rationale, accepted risks, and required follow-up; report the actual automation-managed Issue Status and GitHub Issue state.
+Do not report work as normally complete when required completion criteria remain unsatisfied. If the user approves an alternative outcome, record the explicit exception, its rationale, accepted risks, and required follow-up; report the actual automation-managed Issue Status and GitHub Issue state.
 
 An accepted exception does not change the original quality-gate outcome or authorize consequential Git operations.
 
 ### 13.4 GitHub Issue closure and automation verification
 
-AI-SDT never closes or reopens a GitHub Issue. Configured GitHub automation may close an Issue when a merged PR contains an appropriate closing reference such as `Closes #N`; the Product Owner may close an Issue directly when necessary. For no-PR work, closure must be performed by configured automation or the Product Owner, not AI-SDT.
+Configured GitHub automation may close an Issue when a merged PR contains an appropriate closing reference such as `Closes #N`; the Product Owner may close an Issue directly when necessary. For no-PR work, closure must be performed by configured automation or the Product Owner.
 
-The EM and finalizer verify the actual GitHub Issue state and closing reason independently from the Issue Status field. If an expected automation transition did not occur, report the discrepancy and request Product Owner intervention. Do not retry the transition through an AI-SDT tool or treat an open Issue as closed.
+The EM and finalizer verify the actual GitHub Issue state and closing reason independently from the Issue Status field. If an expected automation transition did not occur, report the discrepancy and request Product Owner intervention. Do not treat an open Issue as closed.
 
 Normal completion evidence requires:
 
@@ -1165,8 +1160,8 @@ For managed work, the GitHub Issue body is the current operational summary; Issu
 - Reconcile every approved acceptance criterion against actual implementation, criterion-level QA outcomes, relevant ICR findings, and correction/reassessment evidence. Check only fully satisfied criteria supported by evidence. Keep partial, unmet, unverified, deferred, and not-applicable criteria unchecked; preserve concise dispositions and evidence pointers. An accepted exception does not convert an unmet criterion into a met one. Do not change approved criteria without Product Owner approval.
 - For every existing Completion Evidence field, record actual evidence or an explicit Pending, Not Performed (with reason), or Not Applicable (with reason) disposition. Do not leave a required field blank when its stage is reported complete, use Pending for overdue work, or use Not Applicable to conceal missing work.
 - Before each Issue-body write, re-read the Issue and compare it with the audit snapshot. If concurrent activity or a changed body is detected, reconstruct the audit or stop. Re-read after every write and verify the result. If safe concurrent modification cannot be ruled out, do not write; GitHub writes may not provide an atomic compare-and-swap guard.
-- The execution workflow never changes Issue Status or GitHub Issue state; GitHub automation owns transitions. It posts applicable milestone comments after events actually occur. If a required event is verified but its comment is missing, the finalizer may add a clearly labeled retrospective record that states it is being recorded during finalization; never backdate it or imply it existed earlier. If the event itself is unverified, do not create the record.
-- Do not change Issue Status or GitHub Issue state. After post-delivery finalization and local cleanup, verify whether GitHub automation produced the expected closed Issue and terminal Issue Status. If either is incomplete, blocked, or unverified, report the discrepancy and do not claim finalization Complete.
+- GitHub automation owns Issue Status transitions and configured Issue closure. The execution workflow posts applicable milestone comments after events actually occur. If a required event is verified but its comment is missing, the finalizer may add a clearly labeled retrospective record that states it is being recorded during finalization; never backdate it or imply it existed earlier. If the event itself is unverified, do not create the record.
+- After post-delivery finalization and local cleanup, verify whether GitHub automation produced the expected closed Issue and terminal Issue Status. If either is incomplete, blocked, or unverified, report the discrepancy and do not claim finalization Complete.
 
 **Consolidated milestone comments**
 
@@ -1177,7 +1172,7 @@ The EM posts one concise, consolidated comment for each applicable milestone. Sp
 3. **Review findings and correction plan:** When formal QA/ICR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
 4. **Pull request opened:** After the PR is actually created, record its title and URL, branch, base, commit SHA, changed paths, and the observed status of CI/checks and requested or submitted reviews. Do not claim checks passed when they are pending or absent.
 5. **PR delivery inspection complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the inspection disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
-6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, durable QA/ICR assessment references and outcomes, verification evidence, documentation updates, remaining follow-up, and the observed GitHub Issue state and Issue Status. Do not imply that AI-SDT changed either status.
+6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, durable QA/ICR assessment references and outcomes, verification evidence, documentation updates, remaining follow-up, and the observed GitHub Issue state and Issue Status.
 
 Do not post comments for every command, routine file edit, or minor status movement. Avoid duplicate milestone comments; inspect existing comments before creating one. Correct factual errors without erasing meaningful history. Material blockers may be reported promptly rather than waiting for the next milestone.
 
@@ -1228,7 +1223,7 @@ When work is blocked, record in the Issue when one exists:
 - What decision, action, or dependency is needed.
 - Who is responsible for the next step.
 
-Do not invent a Blocked Issue Status or change Issue Status to represent a blocker. GitHub automation owns transitions. Read and report the actual Issue Status, record the blocker and required next action in the Issue, and communicate it to the user. Do not hard-code assumed status values or attempt to move the Issue to another value.
+Do not invent a Blocked Issue Status. Read and report the actual Issue Status, record the blocker and required next action in the Issue, and communicate it to the user. Do not hard-code assumed status values.
 
 Do not change approved scope or bypass an authorization requirement merely to remove a blocker.
 
