@@ -723,11 +723,11 @@ Before starting a milestone:
 
 GitHub Issues are the authoritative operational records for individually tracked work. The GitHub Project organizes and displays that work, including its status, type, priority, size, and relationships.
 
-Implementation authorization must be explicitly recorded in the relevant Issue before implementation begins. An Issue's Ready status does not independently authorize implementation. Parent Issue authorization does not authorize independently managed child Issues.
+Implementation authorization must be explicitly recorded in the relevant Issue before implementation begins. Issue Status does not independently authorize implementation; GitHub automation manages its transitions. Parent Issue authorization does not authorize independently managed child Issues.
 
 Not every implementation step requires a separate Issue. Work that does not need durable ownership, scheduling, acceptance criteria, findings, or cross-session coordination may be handled through the approved adaptive workflow. Do not create Issues for every routine task or handoff.
 
-Managed implementation work must follow the approved workflow for planning, authorization, implementation, independent quality gates, findings, correction cycles, and completion. The Engineering Manager coordinates the Issue and Project records and overall work status. Specialists provide progress reports, findings, and verification evidence through their handoffs.
+Managed implementation work must follow the approved workflow for planning, authorization, implementation, independent quality gates, findings, correction cycles, and completion. The Engineering Manager coordinates Issue records and verifies automation-managed Issue Status and GitHub Issue state. Specialists provide progress reports, findings, and verification evidence through their handoffs.
 
 Milestone documents remain authoritative for milestone scope and completion criteria. GitHub Issues do not redefine milestone scope, and the GitHub Project is not a replacement for this roadmap.
 

@@ -45,7 +45,7 @@ The three Product Owner-controlled native Issue Fields are:
 | **Implementation Auth** | Not Authorized / Authorized | Authorizes implementation of the current published plan for this Issue. |
 | **Delivery Auth** | Not Authorized / Authorized | Authorizes the bounded branch, stage, commit, push, and one-PR sequence. |
 
-Agents may read these fields but must never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values are equivalent to Not Approved or Not Authorized. Do not infer authorization from Issue text, comments, labels, Project Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
+Agents may read these fields but must never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values are equivalent to Not Approved or Not Authorized. Do not infer authorization from Issue text, comments, labels, Issue Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
 
 Plan publication requires explicit approval of the exact plan in chat and Plan Approval = Approved. Plan Version and Independent Plan Review remain as the only plan-specific metadata in the Issue body. Plan approval authorizes publication only.
 
@@ -61,9 +61,9 @@ It does **not** authorize:
 - Implementing or editing application code, tests, or implementation configuration.
 - Treating plan approval or publication as implementation authorization.
 - Setting, updating, clearing, or resetting any authorization Issue Field.
-- Assigning the Issue or changing GitHub Project Status or any authorization Issue Field.
+- Assigning the Issue or changing Issue Status or any authorization Issue Field.
 - Creating or switching branches; staging, committing, or pushing changes.
 - Creating, updating, or merging pull requests.
 - Deploying, releasing, publishing, or performing other consequential actions.
 
-Keep the Issue unassigned and in its existing Project status while implementation authorization is pending. Do not begin implementation after publishing the approved plan; wait for separate explicit authorization for that Issue and scope.
+Keep the Issue unassigned while implementation authorization is pending. Read and report the current automation-managed Issue Status. Do not begin implementation after publishing the approved plan; wait for separate explicit authorization for that Issue and scope.

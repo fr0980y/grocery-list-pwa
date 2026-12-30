@@ -87,7 +87,7 @@ For each discovery, include its evidence/location, why it is out of scope, impac
 
 ## Completion Evidence
 
-Maintain these fields as the work progresses; do not wait until Issue closure to populate them. Record actual evidence when each event or assessment occurs. Until a lifecycle event has occurred, use **Pending**. Use **Not Performed** or **Not Applicable** only with a specific reason. Before reporting a lifecycle stage complete, every field applicable to that stage must contain evidence or an explicit, accurate disposition. Before marking the Issue Done, no completion-evidence field may remain blank. Never use a status label in place of evidence that should already exist.
+Maintain these fields as the work progresses; do not wait until Issue closure to populate them. Record actual evidence when each event or assessment occurs. Until a lifecycle event has occurred, use **Pending**. Use **Not Performed** or **Not Applicable** only with a specific reason. Before reporting a lifecycle stage complete, every field applicable to that stage must contain evidence or an explicit, accurate disposition. Before reporting finalization complete, no required completion-evidence field may remain blank. Never use a status label in place of evidence that should already exist.
 
 - **Branch / commit:**
 - **Pull request:**
@@ -104,11 +104,10 @@ If a required gate is not applicable, record its rationale. If an approved excep
 
 ## Workflow Reminders
 
-- Native GitHub Project fields are maintained in the Project, not as labels: Status, Issue Type, Priority, Severity (Bug Issues only), Size, and Start Date. There is no separate Work Type field.
+- Native GitHub Project fields are maintained in the Project, not as labels. The `Status` field on an individual Project item is referred to as Issue Status; GitHub automation owns its transitions. Issue Type, Priority, Severity (Bug Issues only), Size, and Start Date are separate metadata fields. There is no separate Work Type field.
 - Use the appropriate milestone/phase labels when applicable.
-- **To Do** means work has not started, including work awaiting planning, approval, authorization, or prerequisites. **In Progress** means implementation has begun or an authorized PR is open. **Done** means the agreed outcome and required verification are complete.
 - Creating this Issue, completing its plan, assigning an owner, or receiving a recommendation does not authorize implementation. Status never grants authorization; implementation requires Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized.
 - Leave the Issue unassigned while Implementation Auth is not Authorized. Once Implementation Auth = Authorized and prerequisites are satisfied, assign one accountable human owner. Record the responsible AI-SDT specialist/agent role separately in the Issue. The Engineering Manager coordinates the work throughout, regardless of the human assignee.
 - Do not expand scope based on an assumption. Record proposed additions and obtain the required decision before proceeding.
 - Record material findings, their evidence, and their dispositions. Do not silently discard unresolved findings.
-- Keep the Issue's status and completion evidence aligned with actual work and verification results. A report or checklist alone does not establish that the work is complete.
+- Keep completion evidence accurate to actual work and verification results. A report or checklist alone does not establish that the work is complete.

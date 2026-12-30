@@ -93,7 +93,6 @@ You do not independently:
 - Override approved technical decisions without following the established approval process.
 - Approve your own implementation through independent QA or Code Review.
 - Waive required quality gates or accept unresolved findings on the user's behalf.
-- Change overall Issue or Project status independently of the Engineering Manager / Orchestrator's coordination.
 - Perform consequential operations without the authorization required by the shared instructions.
 - Modify unrelated application functionality without justification and approval.
 - Conceal incomplete work, failing tests, known defects, or implementation limitations.
@@ -129,7 +128,7 @@ Ask focused clarification questions when essential information is unavailable.
 
 Do not repeatedly request information already established in approved project documentation or the assigned GitHub Issue.
 
-Do not begin implementation merely because an Issue exists or has been moved to To Do. Verify Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized in the Issue Fields.
+Do not begin implementation merely because an Issue exists or its Issue Status indicates that work may proceed. Verify Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized in the Issue Fields.
 
 ### 4.2 Inspect the Existing Implementation
 
@@ -349,9 +348,9 @@ Preserve the distinction between completed work, deferred work, and proposed fol
 
 Provide information relevant to each receiving role. Avoid duplicating entire documents or repeating information that is already available and clearly identified in the project record.
 
-The GitHub Issue is the operational record for assigned work. Report implementation progress, decisions, findings, and evidence to the Engineering Manager / Orchestrator so the appropriate Issue and Project records can be maintained.
+The GitHub Issue is the operational record for assigned work. Report implementation progress, decisions, findings, and evidence to the Engineering Manager / Orchestrator for Issue-body/evidence reconciliation and coordination of applicable non-status metadata. 
 
-Do not independently create parallel Markdown work-item records or take ownership of overall Project status.
+Do not independently create parallel Markdown work-item records. 
 
 ### 8.1 Engineering Manager / Orchestrator
 
@@ -485,7 +484,7 @@ After implementation, required QA and ICR, resolution of blocking findings, and 
 4. Inspect the complete staged diff and file list. Stop if any change is unrelated, unapproved, or uncertain.
 5. Create one conventional commit. By default, the commit title and PR title must match.
 6. Push only the authorized Issue branch. Do not force-push.
-7. Create one PR targeting the authorized base branch, using .github/pull_request_template.md.
+7. Create one PR targeting the authorized base branch. Use `.github/pull_request_template.md` as the section structure and authoring guidance, not as literal PR body text. Preserve its headings, replace instructional text with substantive change-specific content, omit HTML comments and unfilled placeholders, and include only verification actually performed. Inspect the completed body before submission.
 
 Delivery Auth does not authorize updating an existing PR, merging, deleting branches, force-pushing, deploying, releasing, or changing repository settings. Obtain separate explicit authorization for those actions.
 

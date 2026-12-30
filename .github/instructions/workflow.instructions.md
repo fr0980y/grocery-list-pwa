@@ -26,7 +26,7 @@ The EM must:
 - Select agents according to their responsibilities and the actual needs of the assignment.
 - Ensure agents receive relevant context, instructions, scope boundaries, authority, and expected deliverables.
 - Coordinate dependencies, parallel work, handoffs, reviews, and revisions.
-- Maintain accurate lifecycle and Project status for tracked work.
+- Read and verify the automation-managed Issue Status and GitHub Issue state for tracked work; report discrepancies.
 - Keep high-level roadmap and milestone documentation aligned with approved scope, dependencies, sequencing, and verified milestone outcomes; operational progress remains in GitHub Issues and the Project.
 - Consolidate findings, evidence, decisions, and recommendations for the user.
 - Identify decisions and consequential actions requiring user approval or authorization.
@@ -174,7 +174,7 @@ A typical managed workflow follows this sequence, adjusted to the assignment:
 9. Consolidation and disposition of findings by the EM.
 10. Corrections and reassessment when required.
 11. Final verification of acceptance criteria and deliverables.
-12. Appropriate Issue and Project status updates.
+12. Verify the automation-managed Issue Status and GitHub Issue state; report discrepancies.
 13. Delivery report and, when applicable, presentation of a PR-ready package to the user.
 14. Verify Delivery Auth = Authorized before the bounded delivery sequence; all excluded consequential actions remain separately unauthorized.
 
@@ -213,7 +213,7 @@ The three native GitHub Issue Fields are the sole authorization controls:
 | **Implementation Auth** | Not Authorized / Authorized | Implementation of the currently published plan for this Issue. |
 | **Delivery Auth** | Not Authorized / Authorized | Branch creation, staging, committing, pushing, and creation of one PR for this Issue, subject to safeguards. |
 
-The Product Owner alone sets and changes these fields. Agents may read them but must never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values are equivalent to Not Approved or Not Authorized. Never infer authorization from Issue body text, comments, labels, Project Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
+The Product Owner alone sets and changes these fields. Agents may read them but must never set, update, clear, or reset them. Missing, unset, unreadable, or unrecognized values are equivalent to Not Approved or Not Authorized. Never infer authorization from Issue body text, comments, labels, Issue Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
 
 Plan publication requires both explicit Product Owner approval of the exact complete plan in chat and Plan Approval = Approved. If either is absent or does not match the plan version, do not publish. Plan Version and Independent Plan Review are plan-specific metadata and may remain in the Issue body; do not recreate authorization fields as prose metadata.
 
@@ -265,13 +265,9 @@ The EM:
 - Maintains Issue scope, acceptance criteria, dependencies, and relevant coordination details.
 - Determines applicable quality checks.
 - Reads and verifies the three authorization Issue Fields at their respective gates; never modifies them.
-- Owns overall lifecycle coordination and Project status.
+- Coordinates lifecycle work and verifies automation-managed Issue Status and GitHub Issue state.
 - Consolidates findings and tracks their disposition.
-- Verifies completion before closing the Issue.
-
-Specialists may contribute technical findings, evidence, implementation results, and correction details. They must not independently change overall lifecycle status or Project status unless explicitly authorized by the EM or user.
-
-The user may directly override status, ownership, priority, or other Project decisions.
+- Verifies completion evidence and reports whether GitHub automation or the Product Owner has closed the Issue.
 
 ### 4.3 Issue content
 
@@ -309,14 +305,14 @@ Use the existing native GitHub Project and Issue fields. Do not create duplicate
 
 | Field | Configured values or use |
 |---|---|
-| **Status** | To Do, In Progress, Done |
+| **Issue Status** (the `Status` field on an individual GitHub Project item) | Read the live configured value; transitions are automation-managed |
 | **Issue Type** | Bug, Enhancement, Feature, Technical Debt, Documentation |
 | **Priority** | Critical, High, Medium, Low |
 | **Severity** | Critical, High, Medium, Low; use only for Bug Issues |
 | **Size** | XS, S, M, L, XL |
 | **Start Date** | Date implementation actually begins |
 
-The three authorization fields are separate from operational Status. The Product Owner controls them; agents may read but must never modify them.
+The three authorization fields are separate from Issue Status. The Product Owner controls them; agents may read but must never modify them.
 
 Field meanings:
 - **Issue Type** classifies the nature of the Issue; there is no separate Work Type field.
@@ -324,23 +320,32 @@ Field meanings:
 - **Severity** expresses defect impact and is used only for Bug Issues.
 - **Size** estimates implementation effort.
 - **Start Date** is the date implementation actually begins.
-- **Status** describes progress only and never grants approval or authorization.
+- **Issue Status** describes progress only and never grants approval or authorization.
 
-When creating an Issue, apply appropriate existing labels and milestone. Set other native Project fields directly when supported. If a field cannot be set, add one top-level comment titled **Project fields to set manually** listing only Issue Type, Priority, Size, and Severity for Bug Issues. Do not include Status, Start Date, Assignee, or authorization fields. Do not duplicate values already set.
+When creating an Issue, apply appropriate existing labels and milestone. Set only non-status metadata fields directly when supported. If a field cannot be set, add one top-level comment titled **Project fields to set manually** listing only Issue Type, Priority, Size, and Severity for Bug Issues. Never include Issue Status, Start Date, Assignee, or authorization fields. Do not duplicate values already set.
 
 Keep Issues unassigned while Implementation Auth is not Authorized. After that field is Authorized and prerequisites are satisfied, assign one accountable human owner. Record the AI-SDT specialist/agent role separately. The EM coordinates throughout.
 
-### 4.5 Status ownership and meaning
+### 4.5 Automation-managed Issue Status and GitHub Issue state
 
-The EM owns overall Status coordination. The configured values are:
+GitHub automation owns transitions of the Issue Status field on each GitHub Project item. Configured GitHub automation (including PR closing references such as `Closes #N`) owns the corresponding automated Issue-closing behavior. The Product Owner may act directly when automation is unavailable or requires correction.
 
-- **To Do:** Work not yet started, including work awaiting planning, approval, authorization, prerequisites, or a decision. Keep the Issue To Do while awaiting Implementation Auth. A blocked Issue remains at its last accurate progress Status.
-- **In Progress:** Implementation has begun, or an authorized PR is open and awaiting review/merge. Keep it In Progress through correction and required verification.
-- **Done:** The agreed outcome has been delivered and the mandatory `/finalize-work-on-issue <number>` post-delivery audit, Issue-body reconciliation, required local cleanup, and Project/Issue Done updates have all succeeded and been re-read successfully.
+AI-SDT is strictly read-only for both:
+- Never set, update, clear, or otherwise change an Issue's Status field.
+- Never close or reopen a GitHub Issue.
+- Never ask a specialist or another agent to perform either action.
+- Never describe an attempted status or closure write as an acceptable fallback.
 
-Status describes progress only. It never grants plan approval, implementation authorization, delivery authorization, or permission to advance a workflow gate. Do not invent additional statuses. Record blockers, deferrals, cancellation, or duplicate relationships in the Issue and close it when appropriate without inventing Status values.
+Read the current Issue Status from the individual Project item and the GitHub Issue state (Open/Closed) independently. Do not infer one from the other. Refer to the Project item's field as **Issue Status**, not Project Status; reserve **Project Status** for the status of the overall Grocery List PWA project.
 
-Do not mark an Issue Done merely because implementation is complete or a PR has been created. Applicable completion criteria must be satisfied.
+Read the live configured Issue Status options and current value when needed. Do not assume a fixed set of values or use stale labels such as `To Do` when the configured option is `Todo`. The current field value is evidence to report, not an instruction to modify it.
+
+When the observed Issue Status or Issue state does not match the expected automation outcome:
+1. Report the exact observed values and the expected automation transition.
+2. Identify the relevant GitHub automation or closing reference that should have produced the transition, when verifiable.
+4. Leave the workflow outcome Incomplete, Blocked, or Unverified as appropriate until the Product Owner or configured automation resolves the discrepancy.
+
+Issue Status describes progress only. It never grants plan approval, implementation authorization, delivery authorization, or permission to advance a workflow gate.
 
 ### 4.6 Issue Field authorization checks
 
@@ -368,13 +373,13 @@ Required unresolved findings prevent normal completion. Non-blocking findings ma
 
 ### 4.8 Future considerations
 
-Use the future-consideration label for ideas retained for later evaluation. They normally remain To Do and are not approved implementation work.
+Use the future-consideration label for ideas retained for later evaluation. They are not approved implementation work. GitHub automation determines their Issue Status.
 
 A future consideration is not approved scope or a commitment. When actionable, promote it through an appropriately scoped implementation Issue with its own plan approval and implementation authorization fields. Do not infer authorization from the proposal Issue or its parent.
 
 ### 4.9 Deferred and canceled work
 
-Preserve Issues and their history when work is deferred, superseded, or canceled. Record the reason, decision, and follow-up reference. Close an Issue when its disposition is clear; do not invent Project Status values to represent non-delivery.
+Preserve Issues and their history when work is deferred, superseded, or canceled. Record the reason, decision, and follow-up reference. GitHub automation or the Product Owner may close an Issue when its disposition is clear.
 
 A closed Issue is not necessarily completed work. Its closing reason and final disposition must accurately communicate whether it was delivered, superseded, deferred, canceled, or duplicated.
 
@@ -402,7 +407,7 @@ For a meaningful discovery that is not being handled as an in-scope finding or i
 
 When a separate Issue is justified, the EM prepares a proposed title, rationale, bounded scope, acceptance criteria, dependencies, and suggested tracking metadata. **Creating the follow-up Issue requires explicit Product Owner approval of the proposed Issue content.** Until that approval is given, keep the proposal in the originating Issue's discovery record or present it in chat; do not create a draft Issue, add a placeholder Issue, or treat a specialist recommendation as approval.
 
-After approval, create the Issue using the appropriate template and project conventions, link it to the originating Issue, and verify the new Issue and the originating Issue's follow-up reference. Leave the new Issue in To Do, unassigned, and without implementation authorization. Use `future-consideration` when it is retained for later evaluation rather than ready to be planned as implementation work. Do not set or infer any authorization Issue Field. The new Issue must pass its own planning, approval, and implementation authorization gates before work begins.
+After approval, create the Issue using the appropriate template and project conventions, link it to the originating Issue, and verify the new Issue and the originating Issue's follow-up reference. Leave the new Issue unassigned and without implementation authorization. Read and verify its automation-managed Issue Status. Use `future-consideration` when it is retained for later evaluation rather than ready to be planned as implementation work. Do not set or infer any authorization Issue Field. The new Issue must pass its own planning, approval, and implementation authorization gates before work begins.
 
 Creating or recording a follow-up does not expand, pause, or change the approved scope of the originating Issue unless the Product Owner explicitly directs that change. Authorization of the originating Issue never transfers to a follow-up Issue.
 
@@ -527,7 +532,7 @@ Implementation may begin only when all of the following are true:
 - Dependencies, prerequisites, ownership, and required decisions are satisfied.
 - The implementation scope remains covered by the approved plan and authorization.
 
-The EM and agents must read current Issue Field values before assigning or beginning implementation. The Product Owner alone changes the fields. Chat statements, Issue body text, comments, Project Status, assignee, parent Issue, or previous authorization are not substitutes.
+The EM and agents must read current authorization Issue Field values before assigning or beginning implementation. The Product Owner alone changes those authorization fields. Chat statements, Issue body text, comments, Issue Status, assignee, parent Issue, or previous authorization are not substitutes.
 
 Implementation authorization permits in-scope file modifications, tests, documentation, local verification, and normal coordination. It does not authorize branch creation, staging, committing, pushing, PR creation or modification, merging, deployment, release, or other consequential external actions unless separately authorized by Delivery Auth.
 
@@ -554,7 +559,7 @@ If the working tree or change set is unrelated, untracked, ambiguous, or cannot 
 
 The Product Owner alone may set, change, or reset Plan Approval, Implementation Auth, and Delivery Auth. AI-SDT agents may read these fields but must never modify them, including when recording a decision made in chat.
 
-Treat missing, unset, unreadable, or unrecognized field values as Not Approved or Not Authorized. Do not fall back to Issue body metadata, comments, labels, Project Status, assignment, chat history, parent/sibling Issue values, or Copilot permission settings.
+Treat missing, unset, unreadable, or unrecognized field values as Not Approved or Not Authorized. Do not fall back to Issue body metadata, comments, labels, Issue Status, assignment, chat history, parent/sibling Issue values, or Copilot permission settings.
 
 If a field cannot be read or its value is ambiguous, deny the affected action, explain the blocker, and ask the Product Owner to inspect or change the field. Do not use another channel or tool to bypass the gate.
 
@@ -709,7 +714,7 @@ For managed work, use this handoff structure:
 9. Decisions or approvals needed.
 10. Suggested next action.
 
-Specialists provide structured handoffs but do not independently update overall Issue lifecycle status or Project status unless explicitly authorized.
+Specialists provide structured handoffs. GitHub automation owns Issue Status transitions; the EM verifies the current values.
 
 The EM must inspect actual artifacts and supporting evidence before recording completion or delegating the next stage. A planned or requested handoff is not presumed completed merely because it appears in the Issue.
 
@@ -867,6 +872,8 @@ Possible QA and ICR outcomes are:
 
 A blocked or incomplete review must not be represented as a pass.
 
+For managed work, preserve each final QA and ICR assessment in a durable source that a later EM/finalizer session can retrieve. The record must identify the reviewer role, reviewed revision/commit, gate outcome, criterion-level QA outcomes and evidence, ICR findings and severity/blocking disposition, correction-cycle references, and final reassessment result. Use the originating Issue's milestone comments or another existing, accessible review artifact; link the source from Completion Evidence when appropriate. A transient agent handoff or chat-only summary is not sufficient durable evidence. Do not create unnecessary repository report files or exceed authorized changed-file scope merely to preserve a report. If the assessment cannot be retrieved later, report it as Unverified rather than inferring its contents.
+
 All applicable required QA and ICR gates must pass before the EM declares normally completed work.
 
 The user may explicitly approve an exception to an otherwise required outcome. The exception and its consequences must be documented. User acceptance does not change the original gate outcome or permit the EM to represent an unpassed gate as passed.
@@ -971,7 +978,7 @@ Do not create a persistent observation log, Markdown observation record, databas
 
 An observation that warrants independently actionable follow-up should be triaged under Section 4.10. The EM checks for duplicates, determines whether a separate Issue is justified, and obtains explicit Product Owner approval of the proposed Issue content before creating it.
 
-Use `future-consideration` when the opportunity is worth retaining for later evaluation rather than ready for implementation planning. Keep it To Do and do not treat it as approved scope or a commitment.
+Use `future-consideration` when the opportunity is worth retaining for later evaluation rather than ready for implementation planning. Read and verify its automation-managed Issue Status. Do not treat the future consideration as approved scope or a commitment.
 
 An observation that does not warrant an Issue may be included in a normal handoff or completion report. It does not need a permanent record.
 
@@ -1027,7 +1034,7 @@ Before reporting an assignment complete, the EM should verify, as applicable:
 For managed work, perform two distinct Issue reconciliations before reporting completion:
 
 1. **Acceptance-criteria reconciliation:** The finalizer compares every approved criterion with the implementation handoff, QA's criterion-by-criterion results, relevant Independent Code Review findings, and final correction/reassessment evidence. It checks a criterion's Issue checkbox only when the criterion is fully satisfied and that satisfaction is supported by verification evidence. It leaves partially met, unmet, unverified, deferred, or not-applicable criteria unchecked and records each criterion's final disposition and a concise evidence pointer in the Issue body or an accessible linked QA record. During execution, the EM verifies the underlying evidence and reports gaps but does not edit Issue checkboxes; a progress audit through the finalizer performs the Issue-body update. A checked box is a status marker, not a substitute for the evidence reference. A criterion that is fully met may be checked even when a separate non-blocking observation exists; record and disposition the observation separately. An accepted exception does not turn an unmet criterion into a met criterion. Do not change or remove approved criteria without Product Owner approval.
-2. **Completion-evidence reconciliation:** The finalizer maintains the existing Completion Evidence fields in the Issue body when it is invoked. For each field, record the actual reference/result or a precise state such as **Pending** (the relevant lifecycle event has not occurred), **Not Performed** (with reason), or **Not Applicable** (with reason). Do not use these labels to conceal missing evidence for a required, completed stage. Before the finalizer reports a lifecycle stage complete or marks an Issue Done, verify that every field applicable to that stage is populated or explicitly dispositioned. Execution-stage handoffs may report verified underlying activity and evidence, but must not claim that the Issue body has been reconciled. Before marking an Issue Done, reconcile every completion-evidence field against the final delivery state; no field may remain blank.
+2. **Completion-evidence reconciliation:** The finalizer maintains the existing Completion Evidence fields in the Issue body when it is invoked. For each field, record the actual reference/result or a precise state such as **Pending** (the relevant lifecycle event has not occurred), **Not Performed** (with reason), or **Not Applicable** (with reason). Do not use these labels to conceal missing evidence for a required, completed stage. Before the finalizer reports a lifecycle stage complete, verify that every field applicable to that stage is populated or explicitly dispositioned. The finalizer never marks an Issue Done. Execution-stage handoffs may report verified underlying activity and evidence, but must not claim that the Issue body has been reconciled. Before reporting finalization complete, reconcile every completion-evidence field against the final delivery state; no required field may remain blank.
 
 The EM owns both reconciliations, but all final acceptance-criteria and Completion Evidence updates to the Issue body are performed through `/finalize-work-on-issue <number>`. The execution workflow must not update the Issue description/body at progress checkpoints. Specialists supply underlying evidence in handoffs and actual evidence sources; their reports do not themselves update the Issue body or establish completion. The finalizer may run at any point to audit progress and report remaining work, then run again after delivery for final closeout.
 
@@ -1048,11 +1055,11 @@ Report work accurately using an appropriate outcome:
 
 For tracked work, the Issue must reflect the actual outcome and evidence.
 
-If a PR is part of the delivery process, the Issue remains **In Progress** while the PR is open and awaiting merge, and remains at an accurate non-Done status until `/finalize-work-on-issue <number>` completes after merge. Execution and PR inspection do not authorize Done. The finalizer verifies acceptance criteria, applicable checks, documentation, delivery evidence, milestone comments, safe local cleanup, and final Issue/Project writes before Done. Configured Project Status values are To Do, In Progress, and Done; do not use In Review unless that option is actually configured. Issue Type is a classification field, not a progress status.
+If a PR is part of the delivery process, read and verify the Issue Status while the PR is open and after merge. After merge, verify whether GitHub automation closed the Issue through its closing reference and transitioned Issue Status. The finalizer verifies acceptance criteria, applicable checks, documentation, delivery evidence, milestone comments, safe local cleanup, and final Issue-body/comment writes. If automation did not produce the expected terminal state, report the discrepancy and leave finalization incomplete. Read live Issue Status options rather than assuming fixed values. Issue Type is a classification field, not a progress status.
 
 Creating or updating a PR is not authorized by implementation approval. Delivery Auth = Authorized may permit branch creation, staging, committing, pushing, and creation of one PR under Section 6.4. Updating an existing PR and merging remain separately unauthorized unless the Product Owner explicitly authorizes those actions.
 
-For work that does not require a PR, `/finalize-work-on-issue <number>` is still the mandatory final audit and closure gate. It may move the Issue to **Done** only when acceptance criteria and applicable checks pass, all required deliverables are verified, and final Issue/Project records are successfully reconciled.
+For work that does not require a PR, `/finalize-work-on-issue <number>` is still the mandatory final audit. AI-SDT reconciles evidence and verifies Issue Status and Issue state. If configured automation does not close the Issue or transition its Issue Status for the approved delivery path, report the required Product Owner action and do not claim finalization Complete.
 
 #### PR-readiness preflight
 
@@ -1088,15 +1095,17 @@ The Issue must record:
 
 An approved exception does not change the original gate outcome, make an unpassed gate appear passed, or imply that unresolved findings were corrected.
 
-Do not mark work **Done** when required completion criteria remain unsatisfied. For managed work, the finalizer is the only normal workflow that may perform the Done transition. If the user approves an alternative outcome, record the explicit exception, its rationale, accepted risks, and required follow-up. Close or retain the Issue according to its actual disposition, but do not represent it as normally completed or fully verified.
+Do not report work as normally complete when required completion criteria remain unsatisfied. If the user approves an alternative outcome, record the explicit exception, its rationale, accepted risks, and required follow-up; report the actual automation-managed Issue Status and GitHub Issue state.
 
 An accepted exception does not change the original quality-gate outcome or authorize consequential Git operations.
 
-### 13.4 Issue closure
+### 13.4 GitHub Issue closure and automation verification
 
-The EM closes an Issue only after `/finalize-work-on-issue <number>` has verified that its final disposition is accurate. `start-work-on-issue` must never close the Issue or set Project Status to Done. Finalization is mandatory for both PR-based and no-PR managed work.
+Configured GitHub automation may close an Issue when a merged PR contains an appropriate closing reference such as `Closes #N`; the Product Owner may close an Issue directly when necessary. For no-PR work, closure must be performed by configured automation or the Product Owner.
 
-For normal delivery, **Done** requires:
+The EM and finalizer verify the actual GitHub Issue state and closing reason independently from the Issue Status field. If an expected automation transition did not occur, report the discrepancy and request Product Owner intervention. Do not treat an open Issue as closed.
+
+Normal completion evidence requires:
 
 - All required acceptance criteria satisfied.
 - All applicable required quality gates passed.
@@ -1151,8 +1160,8 @@ For managed work, the GitHub Issue body is the current operational summary; Issu
 - Reconcile every approved acceptance criterion against actual implementation, criterion-level QA outcomes, relevant ICR findings, and correction/reassessment evidence. Check only fully satisfied criteria supported by evidence. Keep partial, unmet, unverified, deferred, and not-applicable criteria unchecked; preserve concise dispositions and evidence pointers. An accepted exception does not convert an unmet criterion into a met one. Do not change approved criteria without Product Owner approval.
 - For every existing Completion Evidence field, record actual evidence or an explicit Pending, Not Performed (with reason), or Not Applicable (with reason) disposition. Do not leave a required field blank when its stage is reported complete, use Pending for overdue work, or use Not Applicable to conceal missing work.
 - Before each Issue-body write, re-read the Issue and compare it with the audit snapshot. If concurrent activity or a changed body is detected, reconstruct the audit or stop. Re-read after every write and verify the result. If safe concurrent modification cannot be ruled out, do not write; GitHub writes may not provide an atomic compare-and-swap guard.
-- The execution workflow keeps the Project at its accurate non-Done status and posts applicable milestone comments after events actually occur. The finalizer reports missing historical comments; it must not fabricate retroactive milestone events. A clearly labeled finalization-audit record may report missing records when appropriate.
-- Do not mark the Issue or Project Done until post-delivery finalization, required local cleanup, and all final Issue/Project writes have succeeded and been re-read. If any requirement is incomplete, blocked, or unverified, retain the accurate non-Done status and report remaining work.
+- GitHub automation owns Issue Status transitions and configured Issue closure. The execution workflow posts applicable milestone comments after events actually occur. If a required event is verified but its comment is missing, the finalizer may add a clearly labeled retrospective record that states it is being recorded during finalization; never backdate it or imply it existed earlier. If the event itself is unverified, do not create the record.
+- After post-delivery finalization and local cleanup, verify whether GitHub automation produced the expected closed Issue and terminal Issue Status. If either is incomplete, blocked, or unverified, report the discrepancy and do not claim finalization Complete.
 
 **Consolidated milestone comments**
 
@@ -1163,7 +1172,7 @@ The EM posts one concise, consolidated comment for each applicable milestone. Sp
 3. **Review findings and correction plan:** When formal QA/ICR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
 4. **Pull request opened:** After the PR is actually created, record its title and URL, branch, base, commit SHA, changed paths, and the observed status of CI/checks and requested or submitted reviews. Do not claim checks passed when they are pending or absent.
 5. **PR delivery inspection complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the inspection disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
-6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, required QA/ICR outcomes, verification evidence, documentation updates, remaining follow-up, and final Issue/Project disposition.
+6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, durable QA/ICR assessment references and outcomes, verification evidence, documentation updates, remaining follow-up, and the observed GitHub Issue state and Issue Status.
 
 Do not post comments for every command, routine file edit, or minor status movement. Avoid duplicate milestone comments; inspect existing comments before creating one. Correct factual errors without erasing meaningful history. Material blockers may be reported promptly rather than waiting for the next milestone.
 
@@ -1171,7 +1180,13 @@ Comments created through a connected GitHub account are attributed by GitHub to 
 
 ### Post-merge local cleanup
 
-After the linked PR is verified merged, `/finalize-work-on-issue <number>` may perform safe local cleanup in the user's working repository. Verify repository root and `origin`, the actual PR head branch, a clean working tree (including untracked files), linked worktrees, and that the PR head commit is contained in the merged base branch. Stop if another session/person may be using the branch/worktree or if active use cannot be ruled out. Fetch the base branch, switch to it, fast-forward only (for example, `git pull --ff-only`), verify local base equals upstream and the tree is clean, then delete only the merged local Issue branch with `git branch -d`. Never use `-D`, reset, stash, clean, force-update, or delete the remote branch. If any safeguard or command fails, leave the branch intact, report the exact state, and do not report finalization Complete.
+After the linked PR is verified merged, `/finalize-work-on-issue <number>` may perform safe local cleanup in the user's working repository. Verify repository root and `origin`, the actual PR head branch and exact PR head SHA when the local branch exists, a clean working tree (including untracked files), linked worktrees, and the absence of concurrent use. If the local branch is already absent, record that fact and skip deletion. Fetch the merged base branch explicitly from `origin` using a refspec such as `git fetch origin refs/heads/main:refs/remotes/origin/main`; do not assume a local upstream is configured. Switch to the verified base branch, fast-forward only, and verify local base equals `origin/<base>` and the working tree is clean.
+
+Branch deletion requires one of two independent proofs:
+- **Merge commit/fast-forward:** the PR head commit is an ancestor of the synchronized base branch. Delete with `git branch -d`.
+- **Squash/rebase-equivalent merge:** the PR head branch's full tracked tree ID exactly equals the synchronized merged base branch's tree ID after fetch and fast-forward. This proves the branch snapshot has no tracked-file differences from the merged result. Only after all other safeguards pass may the local branch be deleted with `git branch -D`, because Git's ancestry-only safety check cannot recognize the squash-equivalent tree. This exception is local-only and must never be used when tree equality is absent or uncertain.
+
+Never delete the remote branch, reset, rebase, stash, clean, force-update, or discard changes. If the local Issue branch is already absent, record that fact and skip deletion. If any safeguard or command fails, leave the branch intact, report the exact state, and do not report finalization Complete.
 
 ## 14. Blockers, Conflicts, and Escalation
 
@@ -1208,7 +1223,7 @@ When work is blocked, record in the Issue when one exists:
 - What decision, action, or dependency is needed.
 - Who is responsible for the next step.
 
-The Project has no **Blocked** status. Retain the current lifecycle status that accurately reflects the work's last valid stage, record the blocker and required next action in the Issue, and communicate it to the user. For example, work awaiting refinement or authorization remains **To Do**; authorized work not yet started remains **To Do**; active implementation remains **In Progress**; and an open PR remains **In Progress**.
+Do not invent a Blocked Issue Status. Read and report the actual Issue Status, record the blocker and required next action in the Issue, and communicate it to the user. Do not hard-code assumed status values.
 
 Do not change approved scope or bypass an authorization requirement merely to remove a blocker.
 
