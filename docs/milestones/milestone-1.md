@@ -519,7 +519,7 @@ This plan defines the milestone baseline. GitHub Issues are the operational reco
 6. Ensure that the relevant GitHub Issue defines the work's objective, bounded scope, acceptance criteria, accountable owner, and dependencies.
 7. Confirm that explicit implementation authorization has been recorded for that Issue before implementation begins.
 
-A `Todo` Issue Status is an automation-managed reflection that work is sufficiently defined, dependencies are satisfied, and explicit implementation authorization has been recorded; the value itself does not replace the authorization record. GitHub automation owns Issue Status transitions, and AI-SDT only reads and reports them. Each independently manageable Issue or child Issue requires its own explicit authorization. Authorization of a parent Issue does not authorize its children.
+A `Todo` Issue Status is an automation-managed reflection that work is sufficiently defined, dependencies are satisfied, and explicit implementation authorization has been recorded; the value itself does not replace the authorization record. Each independently manageable Issue or child Issue requires its own explicit authorization. Authorization of a parent Issue does not authorize its children.
 
 ### During implementation
 
