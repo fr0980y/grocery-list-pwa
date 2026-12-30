@@ -77,7 +77,7 @@ Audit applicable activities:
 - PR delivery inspection and its milestone comment.
 - Merge state and merge commit.
 - Post-merge verification and documentation updates.
-- GitHub Issue state and Issue Status (read-only), plus relevant non-status Project fields.
+- GitHub Issue state and Issue Status, plus relevant non-status Project fields.
 - Work-complete milestone comment, when applicable.
 
 For each check, use one disposition:
