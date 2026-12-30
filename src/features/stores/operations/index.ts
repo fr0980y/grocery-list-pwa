@@ -12,10 +12,19 @@ export type {
 export {
   listGroceryItems,
   getGroceryItem,
+  createGroceryItem,
   GroceryCatalogRetrievalError,
+  GroceryCatalogCreationError,
+  INVALID_GROCERY_ITEM_NAME,
+  INVALID_CATEGORY_ID,
+  INVALID_DEFAULT_QUANTITY,
+  INVALID_DEFAULT_UNIT,
+  GROCERY_ITEM_NAME_CONFLICT,
 } from "./grocery-items";
 export type {
   GroceryCatalogRetrievalErrorCode,
+  CreateGroceryItemInput,
+  GroceryCatalogCreationErrorCode,
 } from "./grocery-items";
 export * from "./associations";
 export * from "./shopping-list-entries";
