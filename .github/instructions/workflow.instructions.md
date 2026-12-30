@@ -1185,7 +1185,7 @@ Comments created through a connected GitHub account are attributed by GitHub to 
 
 ### Post-merge local cleanup
 
-After the linked PR is verified merged, `/finalize-work-on-issue <number>` may perform safe local cleanup in the user's working repository. Verify repository root and `origin`, the actual PR head branch and exact PR head SHA, a clean working tree (including untracked files), linked worktrees, and the absence of concurrent use. Fetch the merged base branch explicitly from `origin` using a refspec such as `git fetch origin refs/heads/main:refs/remotes/origin/main`; do not assume a local upstream is configured. Switch to the verified base branch, fast-forward only, and verify local base equals `origin/<base>` and the working tree is clean.
+After the linked PR is verified merged, `/finalize-work-on-issue <number>` may perform safe local cleanup in the user's working repository. Verify repository root and `origin`, the actual PR head branch and exact PR head SHA when the local branch exists, a clean working tree (including untracked files), linked worktrees, and the absence of concurrent use. If the local branch is already absent, record that fact and skip deletion. Fetch the merged base branch explicitly from `origin` using a refspec such as `git fetch origin refs/heads/main:refs/remotes/origin/main`; do not assume a local upstream is configured. Switch to the verified base branch, fast-forward only, and verify local base equals `origin/<base>` and the working tree is clean.
 
 Branch deletion requires one of two independent proofs:
 - **Merge/rebase:** the PR head commit is an ancestor of the synchronized base branch. Delete with `git branch -d`.

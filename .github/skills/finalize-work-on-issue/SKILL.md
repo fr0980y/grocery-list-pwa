@@ -171,7 +171,7 @@ Use local terminal/execute capability. A GitHub remote branch API is not a subst
 
 Before cleanup:
 1. Verify repository root and origin remote match the Issue repository.
-2. Verify the target Issue branch is the actual PR head branch and its local head SHA matches the PR head SHA. Do not infer the branch from the Issue number or a naming guess.
+2. If the local Issue branch exists, verify it is the actual PR head branch and its local head SHA matches the PR head SHA. If it is already absent, record that fact and skip local branch deletion. Do not infer the branch from the Issue number or a naming guess.
 3. Inspect `git status --porcelain=v1 --branch` (including untracked files) and `git worktree list --porcelain`.
 4. Require a clean working tree. Confirm the target branch is not checked out in another worktree. If it is the current branch, switch away only after all other safeguards pass.
 5. If the local Issue branch is already absent, record that fact and skip deletion. Never delete a branch that has advanced beyond the verified PR head.
