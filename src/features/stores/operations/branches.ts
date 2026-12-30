@@ -14,6 +14,7 @@ import {
   getDatabaseReadiness,
   type GroceryListDatabase,
   type StoreBranchRecord,
+  type StoreRecord,
 } from "../../../shared/persistence";
 import { isConstraintError, isValidId } from "./shared";
 import { toShoppingList } from "./shopping-lists";
@@ -35,11 +36,20 @@ export interface CreateBranchResult {
   shoppingList: ShoppingList;
 }
 
+/** Input for renaming an existing store branch. */
+export interface UpdateBranchInput {
+  /** Branch display name. Leading and trailing whitespace is trimmed. */
+  name: string;
+}
+
 export type BranchOperationErrorCode =
+  | "INVALID_STORE_BRANCH_ID"
+  | "STORE_BRANCH_NOT_FOUND"
+  | "INVALID_STORE_BRANCH"
   | "INVALID_STORE_ID"
   | "STORE_NOT_FOUND"
+  | "INVALID_STORE"
   | "INVALID_BRANCH_NAME"
-  | "INVALID_STORE_BRANCH"
   | "BRANCH_NAME_CONFLICT";
 
 /**
@@ -93,6 +103,28 @@ export function isValidStoreBranchRecord(
     typeof record.normalizedName === "string" &&
     normalizeName(record.name) === record.normalizedName &&
     isNullableAisleNumber(record.lastUsedAisleNumber) &&
+    isValidTimestamp(record.createdAt) &&
+    isValidTimestamp(record.updatedAt)
+  );
+}
+
+/**
+ * Validates a persisted Store and verifies that it owns the supplied branch.
+ *
+ * @param record Persisted Store candidate.
+ * @param expectedId Owning Store identifier referenced by the branch.
+ * @returns True only when the Store identity, name, normalization, and
+ * timestamps satisfy the persisted Store contract.
+ */
+function isValidStoreRecord(record: StoreRecord, expectedId: string): boolean {
+  return (
+    isValidId(record.id) &&
+    record.id === record.id.trim() &&
+    record.id === expectedId &&
+    isValidName(record.name) &&
+    record.name === record.name.trim() &&
+    typeof record.normalizedName === "string" &&
+    normalizeName(record.name) === record.normalizedName &&
     isValidTimestamp(record.createdAt) &&
     isValidTimestamp(record.updatedAt)
   );
@@ -277,4 +309,123 @@ export async function createBranch(
     throw error;
   }
 };
+
+/**
+ * Renames an existing store branch without changing its identity or unrelated data.
+ *
+ * @param branchId Existing StoreBranch identifier.
+ * @param input Branch display-name update input.
+ * @param database Optional database instance; defaults to the singleton.
+ * @returns The unchanged or updated public StoreBranch value.
+ * @throws Throws BranchOperationError for invalid identifiers or names, missing
+ * or malformed branches and Stores, and normalized-name conflicts. Passes
+ * through database readiness and unrelated persistence failures unchanged.
+ * @remarks An exact trimmed-name match performs no write. Capitalization-only
+ * changes persist while preserving the normalized name and uniqueness scope.
+ */
+export async function updateBranch(
+  branchId: string,
+  input: UpdateBranchInput,
+  database: GroceryListDatabase = db,
+): Promise<StoreBranch> {
+  if (!isValidId(branchId)) {
+    throw new BranchOperationError(
+      "INVALID_STORE_BRANCH_ID",
+      "Store branch id must be a non-empty string.",
+    );
+  }
+  if (!isValidName(input?.name)) {
+    throw new BranchOperationError(
+      "INVALID_BRANCH_NAME",
+      "Branch name must be a non-empty string.",
+    );
+  }
+
+  await getDatabaseReadiness(database);
+
+  const existing = await database.storeBranches.get(branchId);
+  if (!existing) {
+    throw new BranchOperationError(
+      "STORE_BRANCH_NOT_FOUND",
+      "The store branch could not be found.",
+    );
+  }
+  if (
+    existing.id !== branchId ||
+    !isValidStoreBranchRecord(existing)
+  ) {
+    throw new BranchOperationError(
+      "INVALID_STORE_BRANCH",
+      "The persisted store branch record is invalid.",
+    );
+  }
+
+  const store = await database.stores.get(existing.storeId);
+  if (!store) {
+    throw new BranchOperationError(
+      "STORE_NOT_FOUND",
+      "The store could not be found.",
+    );
+  }
+  if (!isValidStoreRecord(store, existing.storeId)) {
+    throw new BranchOperationError(
+      "INVALID_STORE",
+      "The persisted store record is invalid.",
+    );
+  }
+
+  const name = input.name.trim();
+  if (name === existing.name) {
+    return toStoreBranch(existing);
+  }
+
+  const normalizedName = normalizeName(name);
+  if (normalizedName !== existing.normalizedName) {
+    const duplicate = await database.storeBranches
+      .where("[storeId+normalizedName]")
+      .equals([existing.storeId, normalizedName])
+      .first();
+    if (duplicate && duplicate.id !== existing.id) {
+      throw new BranchOperationError(
+        "BRANCH_NAME_CONFLICT",
+        "A branch with this name already exists in the store.",
+      );
+    }
+  }
+
+  const updated: StoreBranchRecord = {
+    ...existing,
+    name,
+    normalizedName,
+    updatedAt: createTimestamp(),
+  };
+
+  try {
+    await database.storeBranches.put(updated);
+  } catch (error: unknown) {
+    if (isConstraintError(error)) {
+      try {
+        const conflictingBranch = await database.storeBranches
+          .where("[storeId+normalizedName]")
+          .equals([existing.storeId, normalizedName])
+          .first();
+        if (conflictingBranch && conflictingBranch.id !== existing.id) {
+          throw new BranchOperationError(
+            "BRANCH_NAME_CONFLICT",
+            "A branch with this name already exists in the store.",
+            error,
+          );
+        }
+      } catch (lookupError: unknown) {
+        if (lookupError instanceof BranchOperationError) {
+          throw lookupError;
+        }
+      }
+      throw error;
+    }
+    throw error;
+  }
+
+  return toStoreBranch(updated);
+}
 

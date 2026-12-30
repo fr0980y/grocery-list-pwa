@@ -80,6 +80,8 @@ Implement the domain and persistence operations needed to demonstrate the approv
 - Update applicable records.
 - Remove an individual shopping-list entry while preserving its branch association and global grocery item.
 
+**Branch-name update scope:** Milestone 1 includes the foundational persisted StoreBranch name-update domain operation and its validation and test coverage. Milestone 2 reserves the Store and branch management user interface and the user-facing branch rename workflow.
+
 Milestone 1 does not implement deletion of stores, branches, global grocery items, or branch associations. Those relationship-aware lifecycle operations belong with the later milestones that introduce their management workflows. Do not add cascade-deletion behavior or infer unapproved deletion semantics in this milestone. The foundational entry-removal operation must follow the data model and must not affect the related global item or branch association.
 
 **Shopping-list operations**

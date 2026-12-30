@@ -2,11 +2,13 @@ export * from "./stores";
 export {
   listStoreBranches,
   createBranch,
+  updateBranch,
   BranchOperationError,
 } from "./branches";
 export type {
   CreateBranchInput,
   CreateBranchResult,
+  UpdateBranchInput,
   BranchOperationErrorCode,
 } from "./branches";
 export {
