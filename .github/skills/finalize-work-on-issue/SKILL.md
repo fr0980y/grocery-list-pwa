@@ -193,7 +193,7 @@ If local terminal is unavailable, the working tree is dirty, the branch is activ
 
 The Issue Status field on an individual GitHub Project item and the GitHub Issue's Open/Closed state are separate records. GitHub automation owns configured transitions. Read and verify both independently. Do not call the individual Issue's field "Project Status"; reserve that term for the status of the overall project.
 
-The Product Owner may intervene directly when necessary. All AI-SDT roles follow this shared policy; the finalizer verifies the observed values and reports discrepancies.
+The Product Owner may intervene directly when necessary. The finalizer verifies observed values and reports discrepancies.
 
 Read the live Issue Status value and configured options. Do not hard-code a status list or assume the field has only a subset of configured options. Issue Status is descriptive progress information only; it never grants approval or authorization.
 
