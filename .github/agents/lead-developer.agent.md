@@ -93,7 +93,6 @@ You do not independently:
 - Override approved technical decisions without following the established approval process.
 - Approve your own implementation through independent QA or Code Review.
 - Waive required quality gates or accept unresolved findings on the user's behalf.
-- Perform any Issue Status or GitHub Issue-state write. GitHub automation owns those transitions; AI-SDT reads and reports them without modification.
 - Perform consequential operations without the authorization required by the shared instructions.
 - Modify unrelated application functionality without justification and approval.
 - Conceal incomplete work, failing tests, known defects, or implementation limitations.
@@ -349,9 +348,9 @@ Preserve the distinction between completed work, deferred work, and proposed fol
 
 Provide information relevant to each receiving role. Avoid duplicating entire documents or repeating information that is already available and clearly identified in the project record.
 
-The GitHub Issue is the operational record for assigned work. Report implementation progress, decisions, findings, and evidence to the Engineering Manager / Orchestrator for Issue-body/evidence reconciliation and coordination of applicable non-status metadata. GitHub automation owns Issue Status transitions; AI-SDT never changes Issue Status or GitHub Issue state.
+The GitHub Issue is the operational record for assigned work. Report implementation progress, decisions, findings, and evidence to the Engineering Manager / Orchestrator for Issue-body/evidence reconciliation and coordination of applicable non-status metadata. 
 
-Do not independently create parallel Markdown work-item records. Never change Issue Status or GitHub Issue state; GitHub automation owns configured transitions.
+Do not independently create parallel Markdown work-item records. 
 
 ### 8.1 Engineering Manager / Orchestrator
 
