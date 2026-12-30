@@ -176,7 +176,7 @@ Before cleanup:
 4. Require a clean working tree. Confirm the target branch is not checked out in another worktree. If it is the current branch, switch away only after all other safeguards pass.
 5. If the local Issue branch is already absent, record that fact and skip deletion. Never delete a branch that has advanced beyond the verified PR head.
 6. If another session/person may be using the branch or worktree, stop cleanup. If active use cannot be ruled out, leave the branch intact and report the limitation.
-7. Fetch the base branch explicitly from origin. Do not assume a local upstream is configured or rely on `@{upstream}`. Verify the remote-tracking ref exists. Fast-forward the local base only; if it is ahead, diverged, or cannot be safely fast-forwarded, stop. Do not reset, rebase, stash, clean, or discard changes.
+7. Fetch the base branch explicitly from origin using a refspec such as `git fetch origin refs/heads/main:refs/remotes/origin/main`. Do not assume a local upstream is configured or rely on `@{upstream}`. Verify the remote-tracking ref exists. Fast-forward the local base only; if it is ahead, diverged, or cannot be safely fast-forwarded, stop. Do not reset, rebase, stash, clean, or discard changes.
 
 When all checks pass:
 1. Switch to the verified base branch (normally main).
@@ -184,7 +184,7 @@ When all checks pass:
 3. Verify local base HEAD equals `origin/<base>` and the working tree remains clean.
 4. Establish one of these proofs before deletion:
    - **Merge/rebase:** the PR head SHA is an ancestor of the synchronized base branch. Use `git branch -d <verified-branch>`.
-   - **Squash merge:** the PR head branch's full tracked tree ID exactly equals the synchronized base branch's tree ID (`git rev-parse <branch>^{tree}` equals `git rev-parse <base>^{tree}`). This proves the branch snapshot has no tracked-file differences from the merged result. Because Git's ancestry-only check cannot recognize this proof, `git branch -D <verified-branch>` is permitted only after every preceding safeguard passes and exact tree equality is verified. This exception is local-only; never use it if tree equality is absent or uncertain.
+   - **Squash/rebase-equivalent merge:** the PR head branch's full tracked tree ID exactly equals the synchronized base branch's tree ID (`git rev-parse <branch>^{tree}` equals `git rev-parse <base>^{tree}`). This proves the branch snapshot has no tracked-file differences from the merged result. Because Git's ancestry-only check cannot recognize this proof, `git branch -D <verified-branch>` is permitted only after every preceding safeguard passes and exact tree equality is verified. This exception is local-only; never use it if tree equality is absent or uncertain.
 5. Verify the branch is absent locally, the remote branch was not modified or deleted, the active branch is the synchronized base, and the working tree is clean.
 
 If local terminal is unavailable, the working tree is dirty, the branch is active elsewhere, the base cannot be safely synchronized, the PR head cannot be matched, neither ancestry nor exact squash-tree equivalence is proven, or any command fails, stop cleanup without destructive work. Report the exact state. Do not claim finalization Complete while required cleanup remains unresolved. Never delete the remote branch.
