@@ -541,7 +541,7 @@ A `Todo` Issue Status is an automation-managed reflection that work is sufficien
 - Address required review findings before considering the affected work complete.
 - Record findings and their dispositions in the originating GitHub Issue. Create a separate linked correction Issue only when the follow-up work is independently manageable.
 - Record unresolved issues explicitly rather than silently accepting them.
-- GitHub automation owns Issue Status transitions and configured Issue closure. The Engineering Manager verifies the observed Issue Status and GitHub Issue state, reports discrepancies, and determines whether applicable completion conditions have been met; AI-SDT never changes either.
+- The Engineering Manager verifies the observed Issue Status and GitHub Issue state, reports discrepancies, and determines whether applicable completion conditions have been met.
 
 A phase being planned or its Issue being marked Todo does not establish that the phase has been implemented or verified. Phase and milestone completion must reflect actual deliverables and evidence.
 
@@ -601,4 +601,4 @@ The completed foundation becomes the dependency for Milestone 2.
 
 Milestone 2 will introduce the application shell, store and branch management workflows, and the persisted `AppSettings` record, including theme and Undo-duration preferences. Those additions must use controlled schema evolution and preserve existing Milestone 1 data.
 
-Completing this plan does not itself mean that Milestone 1 implementation has started or that the milestone is complete. GitHub automation manages Issue Status transitions; AI-SDT reads and verifies the current Issue Status and GitHub Issue state without changing either. Milestone completion must reflect verified repository work.
+Completing this plan does not itself mean that Milestone 1 implementation has started or that the milestone is complete. Milestone completion must reflect verified repository work.
