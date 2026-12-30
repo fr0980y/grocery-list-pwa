@@ -18,7 +18,7 @@ This Skill is independent and repeatable. It may run in the same or a different 
 - Reconcile the Issue body only after gathering and verifying current evidence.
 - Report missing, incomplete, failed, blocked, and unverified work distinctly.
 - Perform post-delivery verification and safe local cleanup only after a PR is merged and cleanup safeguards pass.
-- Read and verify the automation-managed Issue Status and GitHub Issue state independently. Never change either, and never close or reopen the Issue.
+- Read and verify the automation-managed Issue Status and GitHub Issue state independently.
 
 This Skill audits, documents, and reports. It does **not** perform unfinished implementation, run QA/ICR in place of independent agents, correct findings, create/update/merge a PR, deploy, release, change approved scope, or change authorization fields. Report the next action so the user can resume through **/start-work-on-issue <number>** or the appropriate planning workflow.
 
@@ -28,7 +28,7 @@ The Product Owner alone controls Plan Approval, Implementation Auth, and Deliver
 
 Use exactly one overall outcome:
 
-- **Complete:** All applicable work, independent gates, delivery and post-delivery verification, Issue-body reconciliation, required lifecycle records, and local cleanup are verified. Fresh reads confirm GitHub automation produced the expected terminal GitHub Issue state and Issue Status. The finalizer itself never changes either.
+- **Complete:** All applicable work, independent gates, delivery and post-delivery verification, Issue-body reconciliation, required lifecycle records, and local cleanup are verified. Fresh reads confirm GitHub automation produced the expected terminal GitHub Issue state and Issue Status.
 - **Incomplete:** Required activities remain, but next actions and dependencies are sufficiently clear.
 - **Blocked:** Work cannot safely continue because of missing authorization, unresolved decision, active concurrent work, unavailable capability, unsafe repository state, or another blocker.
 - **Unverified:** Evidence is insufficient to establish whether required activities occurred or succeeded.
@@ -126,7 +126,7 @@ Preserve existing Issue template structure and Completion Evidence field names. 
 
 Do not leave a required field blank when its lifecycle stage is reported complete. Do not use Pending for overdue work or Not Applicable to conceal missing work. Do not invent URLs, commit SHAs, test results, review outcomes, dates, or milestone comments.
 
-The finalizer owns Issue-body updates for acceptance-criteria and Completion Evidence reconciliation. start-work-on-issue and specialists must not edit the Issue description/body as a progress-tracking substitute. They preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments). No AI-SDT role changes Issue Status or GitHub Issue state; GitHub automation owns configured transitions. The finalizer reads and verifies both independently while consolidating verified information into the Issue body.
+The finalizer owns Issue-body updates for acceptance-criteria and Completion Evidence reconciliation. start-work-on-issue and specialists must not edit the Issue description/body as a progress-tracking substitute. They preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments). GitHub automation owns configured transitions. The finalizer reads and verifies both independently while consolidating verified information into the Issue body.
 
 Before writing, preserve unrelated Issue content, approved criteria, plan metadata, findings, and decisions; make the smallest complete update supported by evidence; keep next action, blockers, PR reference, and evidence accurate; do not copy authorization values into prose; and re-read immediately before writing using Section 2 concurrency safeguards.
 
@@ -139,7 +139,7 @@ If an Issue-body write presents an interactive confirmation form, wait for the u
 If implementation is underway, assessments are outstanding, findings remain, delivery is not authorized, a PR is open, or other required work remains:
 - Reconcile only evidence and criteria that can currently be established.
 - Record future evidence as Pending and applicable-but-missing evidence as Not Performed or Unverified with a reason.
-- Read and report the current Issue Status and GitHub Issue state; never change either.
+- Read and report the current Issue Status and GitHub Issue state.
 - Do not perform implementation, corrections, QA/ICR, PR operations, or other unfinished work.
 - Report the last verified milestone and an ordered list of remaining tasks, each with dependency, responsible role, authorization requirement, and verification needed.
 - Identify the exact next action a new EM session should perform.
@@ -157,11 +157,11 @@ Then:
 4. Verify applicable QA/ICR gates passed, findings have valid dispositions, and no required work remains.
 5. Verify applicable lifecycle comments. Add a retrospective milestone record only under Section 5, or perform and record a current PR delivery inspection when needed.
 6. Perform safe local cleanup under Section 8 when a local workspace is available.
-7. Re-read the GitHub Issue and its Project item. Verify the GitHub Issue state (including closing reason) and Issue Status independently. Confirm that configured GitHub automation produced the expected terminal state. Never write either value.
+7. Re-read the GitHub Issue and its Project item. Verify the GitHub Issue state (including closing reason) and Issue Status independently. Confirm that configured GitHub automation produced the expected terminal state.
 8. Only after every other completion condition and the automation-managed terminal state are verified, post the Work complete finalization comment if it is genuinely missing. Verify that it was created.
 9. Re-read the Issue, comments, Project item, and repository state. Confirm the final Issue body, required lifecycle records, GitHub Issue state, Issue Status, and local cleanup result.
 
-If an expected automation transition has not occurred, report the exact observed values, the missing transition, and the required Product Owner/automation follow-up. Do not close/reopen the Issue or change Issue Status. Return Incomplete, Blocked, or Unverified as appropriate; never claim Complete while the expected terminal state is absent.
+If an expected automation transition has not occurred, report the exact observed values, the missing transition, and the required Product Owner/automation follow-up. Return Incomplete, Blocked, or Unverified as appropriate; never claim Complete while the expected terminal state is absent.
 
 ## 8. Safe post-merge local cleanup
 
@@ -193,7 +193,7 @@ If local terminal is unavailable, the working tree is dirty, the branch is activ
 
 The Issue Status field on an individual GitHub Project item and the GitHub Issue's Open/Closed state are separate records. GitHub automation owns configured transitions. Read and verify both independently. Do not call the individual Issue's field "Project Status"; reserve that term for the status of the overall project.
 
-AI-SDT never sets, updates, clears, or otherwise changes Issue Status, and never closes or reopens a GitHub Issue. This restriction applies to the EM, specialists, start-work, finalization, and all other skills. The Product Owner may intervene directly when necessary.
+The Product Owner may intervene directly when necessary. All AI-SDT roles follow this shared policy; the finalizer verifies the observed values and reports discrepancies.
 
 Read the live Issue Status value and configured options. Do not hard-code a status list or assume the field has only a subset of configured options. Issue Status is descriptive progress information only; it never grants approval or authorization.
 
@@ -205,7 +205,7 @@ A finalization outcome may be **Complete** only when:
 - Required local cleanup is complete or safely not applicable.
 - Fresh reads confirm the GitHub Issue is in the expected terminal state and Issue Status reflects the expected automation outcome.
 
-If the Issue remains open or Issue Status has not reached the expected terminal value, report the exact observed state and automation discrepancy. Do not close the Issue, change Issue Status, or claim Complete. For no-PR work, identify whether configured automation or Product Owner action is required to establish the final GitHub state.
+If the Issue remains open or Issue Status has not reached the expected terminal value, report the exact observed state and automation discrepancy. Do not claim Complete. For no-PR work, identify whether configured automation or Product Owner action is required to establish the final GitHub state.
 
 An approved exception does not qualify unmet criteria or unpassed gates as complete. Follow the workflow's exception rules without reporting normal completion.
 
