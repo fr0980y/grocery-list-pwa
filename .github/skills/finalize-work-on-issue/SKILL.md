@@ -46,7 +46,7 @@ An open PR is not delivered work. Do not report Complete merely because implemen
 7. Inspect implementation handoffs, QA and ICR reports, correction history, test output, workflow runs, and linked evidence.
 8. If a required record cannot be read, report the limitation and mark the affected item Unverified. Do not fill gaps from memory or agent claims.
 
-If the Issue is closed, determine whether it was delivered, canceled, superseded, deferred, or otherwise closed. Do not reopen it or change its disposition without explicit Product Owner direction.
+If the Issue is closed, determine whether it was delivered, canceled, superseded, deferred, or otherwise closed. AI-SDT must not reopen it or change its disposition. If a change is required, report the need for direct Product Owner action.
 
 ## 2. Concurrent work and stale records
 
@@ -113,7 +113,7 @@ Inspect existing comments before deciding whether a milestone comment is present
 3. **Review findings and correction plan:** formal QA/ICR findings required coordinated correction; comment identifies source, evidence, blocking/non-blocking status, correction, cycle, and owner.
 4. **Pull request opened:** PR was created; comment records PR URL/title, branch/base, commit, changed paths, and observed checks/review state.
 5. **PR delivery inspection complete:** EM inspected the PR; comment records inspection disposition, findings, and readiness for the user's merge decision.
-6. **Work complete:** PR merged when required, post-merge verification completed, and final disposition established; comment records merge commit, acceptance and quality outcomes, evidence, documentation, follow-up, and Issue/Project disposition.
+6. **Work complete:** PR merged when required, post-merge verification completed, and final disposition established; comment records merge commit, acceptance and quality outcomes, durable assessment evidence, documentation, follow-up, and the observed GitHub Issue state and Issue Status.
 
 A missing milestone comment is a missing record, but it does not prevent an accurate later record when the underlying event can be verified. If direct evidence establishes that an applicable event occurred but its comment is absent, add a clearly labeled **Retrospective milestone record — [milestone]**. State that the record is being added during finalization, identify the event and its evidence, and use only a historical event date that is independently verified. The GitHub comment timestamp remains the actual posting time; never backdate it or imply the comment existed earlier. If the event itself cannot be verified, do not create a retrospective record; report it as Unverified. If PR delivery inspection was not previously performed, the finalizer may perform the read-only inspection during this run and record it as completed during finalization. The Work complete comment is a current finalization record and may be posted only after all other completion conditions, including automation-managed Issue state and Issue Status, are verified. Avoid duplicate comments.
 
@@ -130,7 +130,7 @@ The finalizer owns Issue-body updates for acceptance-criteria and Completion Evi
 
 Before writing, preserve unrelated Issue content, approved criteria, plan metadata, findings, and decisions; make the smallest complete update supported by evidence; keep next action, blockers, PR reference, and evidence accurate; do not copy authorization values into prose; and re-read immediately before writing using Section 2 concurrency safeguards.
 
-If an Issue-body write presents an interactive confirmation form, wait for the user's submission and the actual tool result. An unsubmitted form or pending confirmation is not a successful write; do not retry, claim success, or proceed to Done while it remains pending. After writing, re-read the Issue and verify every changed section. If the update cannot be verified, finalization remains Incomplete, Blocked, or Unverified.
+If an Issue-body write presents an interactive confirmation form, wait for the user's submission and the actual tool result. An unsubmitted form or pending confirmation is not a successful write; do not retry, claim success, or report finalization Complete while it remains pending. After writing, re-read the Issue and verify every changed section. If the update cannot be verified, finalization remains Incomplete, Blocked, or Unverified.
 
 ## 7. Progress audit and post-delivery finalization
 
@@ -222,7 +222,7 @@ Provide a self-contained report that can be handed to a different EM session:
 8. **Remaining work:** ordered tasks with responsible role, dependencies, authorization gate, and required evidence.
 9. **Blockers and uncertainty:** what prevents progress or could not be verified.
 10. **Repository cleanup:** active branch, synchronization result, local branch deletion result, proof used (ancestry or squash-tree equality), and remaining cleanup.
-11. **Records changed:** exact Issue and Project updates made and verified; explicitly state if none.
+11. **Records changed:** exact Issue-body updates, comments, and any authorized non-status Project metadata changes made and verified; explicitly state that Issue Status and GitHub Issue state were read-only observations.
 12. **Next action:** single next action and a ready-to-use handoff instruction for the next EM session.
 
 The handoff is a summary of verified state, not an authorization grant. A new session must independently re-read the current Issue, fields, repository, branch, and PR before acting. Do not claim success for an attempted but unverified action or hide missing work behind a general Complete statement.

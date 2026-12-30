@@ -877,6 +877,8 @@ Possible QA and ICR outcomes are:
 
 A blocked or incomplete review must not be represented as a pass.
 
+For managed work, preserve each final QA and ICR assessment in a durable source that a later EM/finalizer session can retrieve. The record must identify the reviewer role, reviewed revision/commit, gate outcome, criterion-level QA outcomes and evidence, ICR findings and severity/blocking disposition, correction-cycle references, and final reassessment result. Use the originating Issue's milestone comments or another existing, accessible review artifact; link the source from Completion Evidence when appropriate. A transient agent handoff or chat-only summary is not sufficient durable evidence. Do not create unnecessary repository report files or exceed authorized changed-file scope merely to preserve a report. If the assessment cannot be retrieved later, report it as Unverified rather than inferring its contents.
+
 All applicable required QA and ICR gates must pass before the EM declares normally completed work.
 
 The user may explicitly approve an exception to an otherwise required outcome. The exception and its consequences must be documented. User acceptance does not change the original gate outcome or permit the EM to represent an unpassed gate as passed.
@@ -1175,7 +1177,7 @@ The EM posts one concise, consolidated comment for each applicable milestone. Sp
 3. **Review findings and correction plan:** When formal QA/ICR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
 4. **Pull request opened:** After the PR is actually created, record its title and URL, branch, base, commit SHA, changed paths, and the observed status of CI/checks and requested or submitted reviews. Do not claim checks passed when they are pending or absent.
 5. **PR delivery inspection complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the inspection disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
-6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, required QA/ICR outcomes, verification evidence, documentation updates, remaining follow-up, and final Issue/Project disposition.
+6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, durable QA/ICR assessment references and outcomes, verification evidence, documentation updates, remaining follow-up, and the observed GitHub Issue state and Issue Status. Do not imply that AI-SDT changed either status.
 
 Do not post comments for every command, routine file edit, or minor status movement. Avoid duplicate milestone comments; inspect existing comments before creating one. Correct factual errors without erasing meaningful history. Material blockers may be reported promptly rather than waiting for the next milestone.
 
@@ -1183,7 +1185,7 @@ Comments created through a connected GitHub account are attributed by GitHub to 
 
 ### Post-merge local cleanup
 
-After the linked PR is verified merged, `/finalize-work-on-issue <number>` may perform safe local cleanup in the user's working repository. Verify repository root and `origin`, the actual PR head branch, a clean working tree (including untracked files), linked worktrees, and the absence of concurrent use. Fetch the merged base branch explicitly from `origin`; do not assume a local upstream is configured. Switch to the verified base branch, fast-forward only, and verify local base equals `origin/<base>` and the working tree is clean.
+After the linked PR is verified merged, `/finalize-work-on-issue <number>` may perform safe local cleanup in the user's working repository. Verify repository root and `origin`, the actual PR head branch and exact PR head SHA, a clean working tree (including untracked files), linked worktrees, and the absence of concurrent use. Fetch the merged base branch explicitly from `origin`; do not assume a local upstream is configured. Switch to the verified base branch, fast-forward only, and verify local base equals `origin/<base>` and the working tree is clean.
 
 Branch deletion requires one of two independent proofs:
 - **Merge/rebase:** the PR head commit is an ancestor of the synchronized base branch. Delete with `git branch -d`.
