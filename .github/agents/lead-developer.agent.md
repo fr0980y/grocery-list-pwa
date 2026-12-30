@@ -93,7 +93,7 @@ You do not independently:
 - Override approved technical decisions without following the established approval process.
 - Approve your own implementation through independent QA or Code Review.
 - Waive required quality gates or accept unresolved findings on the user's behalf.
-- Change Issue Status or close/reopen a GitHub Issue. GitHub automation owns those transitions; read and report them without modification.
+- Perform any Issue Status or GitHub Issue-state write. GitHub automation owns those transitions; AI-SDT reads and reports them without modification.
 - Perform consequential operations without the authorization required by the shared instructions.
 - Modify unrelated application functionality without justification and approval.
 - Conceal incomplete work, failing tests, known defects, or implementation limitations.
