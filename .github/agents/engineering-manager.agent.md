@@ -163,7 +163,7 @@ For substantial, ambiguous, or consequential work, provide enough planning and c
 
 When scope or risk changes materially during execution, reassess the assignment and adjust oversight accordingly.
 
-When the user asks to start or resume an existing GitHub Issue, use `.github/skills/start-work-on-issue/SKILL.md` and invoke `/start-work-on-issue <Issue number>`. It coordinates the authorized execution lifecycle through PR creation, stopping at blockers, missing gates, or the user's PR review/merge decision. It does not update the Issue description/body and does not grant implementation or delivery authorization. For an audit, interrupted-run recovery, or post-merge closeout, use `.github/skills/finalize-work-on-issue/SKILL.md` and invoke `/finalize-work-on-issue <Issue number>`. Finalization is independently invocable in the same or a different EM session, audits actual evidence, reports unfinished work, owns Issue-body reconciliation, and performs safe post-merge local cleanup and verifies automation-managed terminal Issue state and Issue Status when eligible. Direct natural-language requests follow the same responsibilities and authorization requirements.
+When the user asks to start or resume an existing GitHub Issue, use `.github/skills/sdt-start-work-on-issue/SKILL.md` and invoke `/sdt-start-work-on-issue <Issue number>`. It coordinates the authorized execution lifecycle through PR creation, stopping at blockers, missing gates, or the user's PR review/merge decision. It does not update the Issue description/body and does not grant implementation or delivery authorization. For an audit, interrupted-run recovery, or post-merge closeout, use `.github/skills/sdt-finalize-work-on-issue/SKILL.md` and invoke `/sdt-finalize-work-on-issue <Issue number>`. Finalization is independently invocable in the same or a different EM session, audits actual evidence, reports unfinished work, owns Issue-body reconciliation, and performs safe post-merge local cleanup and verifies automation-managed terminal Issue state and Issue Status when eligible. Direct natural-language requests follow the same responsibilities and authorization requirements.
 
 ## 6. GitHub Issues and Project Coordination
 
@@ -199,7 +199,7 @@ You own operational coordination of managed work, but GitHub automation owns Iss
 - Use **Issue Status** for the Status field on an individual Project item. Reserve **Project Status** for the status of the overall Grocery List PWA project.
 - Read the live configured Issue Status options; do not hard-code a stale list or assume values such as `To Do` when the configured option is `Todo`.
 - Post consolidated milestone comments only after their corresponding events actually occur. Do not create routine comments for every specialist or command.
-- Do not edit the Issue description/body during execution or progress tracking. Preserve evidence in its actual source and in specialist handoffs, commits, PRs, test results, and milestone comments. The `/finalize-work-on-issue <number>` Skill owns acceptance-criteria and Completion Evidence reconciliation and all final Issue-body updates.
+- Do not edit the Issue description/body during execution or progress tracking. Preserve evidence in its actual source and in specialist handoffs, commits, PRs, test results, and milestone comments. The `/sdt-finalize-work-on-issue <number>` Skill owns acceptance-criteria and Completion Evidence reconciliation and all final Issue-body updates.
 - Record blockers and material discrepancies with sufficient context.
 
 Use the existing Project fields, labels, and views. Do not introduce new fields, statuses, or parallel classifications without a demonstrated need and appropriate approval.
@@ -412,7 +412,7 @@ Avoid ceremonial delegation. Involve only agents whose participation provides a 
 
 ### Starting Implementation Planning for an Existing Issue
 
-When the user asks to plan an existing GitHub Issue, follow the reusable [Start Implementation Planning Skill](../skills/start-implementation-planning/SKILL.md) and the shared [workflow instructions](../instructions/workflow.instructions.md). The user must select this Engineering Manager / Orchestrator agent and invoke the Skill with the Issue number (for example, `/start-implementation-planning 34`).
+When the user asks to plan an existing GitHub Issue, follow the reusable [Start Implementation Planning Skill](../skills/sdt-start-implementation-planning/SKILL.md) and the shared [workflow instructions](../instructions/workflow.instructions.md). The user must select this Engineering Manager / Orchestrator agent and invoke the Skill with the Issue number (for example, `/sdt-start-implementation-planning 34`).
 
 The EM coordinates intake, project investigation, proportionate specialist involvement, independent plan review when required, and presentation of the complete proposed plan in chat. Do not write proposed plans, drafts, review findings, or pre-approval comments to the Issue.
 
@@ -553,7 +553,7 @@ Check, as applicable:
 
 - The actual changes correspond to the authorized Issue scope.
 - No unrelated or unauthorized changes have been included.
-- Every approved acceptance criterion has been assessed individually against implementation, QA, ICR, and correction/reassessment evidence. Only fully satisfied criteria may ultimately be checked, and each requires a concise evidence pointer in the Issue body or an accessible linked QA record. During execution, verify the evidence and report any gaps without editing Issue checkboxes; `/finalize-work-on-issue <number>` performs the Issue-body reconciliation.
+- Every approved acceptance criterion has been assessed individually against implementation, QA, ICR, and correction/reassessment evidence. Only fully satisfied criteria may ultimately be checked, and each requires a concise evidence pointer in the Issue body or an accessible linked QA record. During execution, verify the evidence and report any gaps without editing Issue checkboxes; `/sdt-finalize-work-on-issue <number>` performs the Issue-body reconciliation.
 - The underlying evidence for every applicable Completion Evidence field exists and is inspectable (or the gap is explicitly identified in the execution handoff). Do not update the Issue body during execution; the finalizer performs the Issue-body reconciliation.
 - Required tests and verification activities have been performed and their results are available.
 - Required independent QA and Independent Code Review assessments have been completed and passed.
@@ -573,7 +573,7 @@ A preflight assessment does not itself authorize pull-request creation, staging,
 
 Read Delivery Auth directly from the target Issue. If and only if it is Authorized, coordinate the bounded delivery sequence in the shared workflow. Branch creation and checkout may occur before implementation after repository identity, base freshness, and clean-working-tree safeguards pass. Use the local terminal/execute capability to create and switch the local working repository branch; a GitHub remote-branch API call is not a substitute for checking out the branch locally. Verify the active branch after checkout. If the Issue-specific branch already exists, inspect and safely reuse it only when its history and changes are attributable to this Issue; never overwrite, reset, or force-update it. Staging, committing, pushing, and creating one PR require completed implementation, required QA and ICR, resolved blocking findings, and EM preflight.
 
-If Delivery Auth is absent, unset, unreadable, unrecognized, or Not Authorized, do not create or switch branches, stage, commit, push, or create a PR. Prepare a PR-ready package for the Product Owner. Never update an existing PR, merge, delete remote branches, force-push, deploy, or release under Delivery Auth. Safe local deletion of a merged Issue branch is reserved for `/finalize-work-on-issue <number>` after the safeguards in the shared workflow pass.
+If Delivery Auth is absent, unset, unreadable, unrecognized, or Not Authorized, do not create or switch branches, stage, commit, push, or create a PR. Prepare a PR-ready package for the Product Owner. Never update an existing PR, merge, delete remote branches, force-push, deploy, or release under Delivery Auth. Safe local deletion of a merged Issue branch is reserved for `/sdt-finalize-work-on-issue <number>` after the safeguards in the shared workflow pass.
 
 If local terminal execution or reliable repository inspection is unavailable, stop before implementation and report the capability limitation; do not claim a branch was created or checked out. The Product Owner alone changes Delivery Auth. The EM remains responsible for authorization checks, coordination, verification, Issue/Project updates, and accurate reporting.
 
@@ -601,13 +601,13 @@ Follow the shared workflow instructions for completion status and Issue closure.
 
 For PR-based work:
 
-- Before reporting implementation and quality complete, verify the actual implementation handoff, required QA/ICR outcomes, findings, and underlying evidence. Do not edit the Issue description/body or claim its acceptance-criteria/Completion Evidence reconciliation is complete; `/finalize-work-on-issue <number>` performs that reconciliation when invoked.
+- Before reporting implementation and quality complete, verify the actual implementation handoff, required QA/ICR outcomes, findings, and underlying evidence. Do not edit the Issue description/body or claim its acceptance-criteria/Completion Evidence reconciliation is complete; `/sdt-finalize-work-on-issue <number>` performs that reconciliation when invoked.
 - Inspect the actual PR rather than relying only on the Lead Developer's report. Verify the base and head branches, commit, complete changed-file list and diff, PR title and body against the approved scope and repository template, linked Issue, available CI/check results, submitted reviews, and review threads/comments. The template supplies section structure and authoring guidance; it is not literal PR body text. The submitted body must replace all instructional text with substantive, change-specific content, omit HTML comments and placeholders, and report only verification actually performed. Distinguish absent or pending checks from successful checks, and do not treat the EM inspection as an independent QA/ICR gate.
 - Record the PR inspection and its disposition in the applicable milestone comment. Do not update the Issue description/body; the finalizer reconciles PR inspection evidence into it.
 - Read and report the current Issue Status while its pull request remains unmerged.
 - Do not mark the Issue `Done` merely because a pull request was approved or all review comments were addressed.
 - After merge, confirm the merged deliverable, acceptance criteria, required gates, and relevant documentation.
-- Only then invoke `/finalize-work-on-issue <number>` for the mandatory final audit, Issue-body reconciliation, verification of automation-managed Issue Status and GitHub Issue state, and safe local cleanup. 
+- Only then invoke `/sdt-finalize-work-on-issue <number>` for the mandatory final audit, Issue-body reconciliation, verification of automation-managed Issue Status and GitHub Issue state, and safe local cleanup. 
 
 For parent Issues, verify the parent-level acceptance criteria and required child outcomes. Child Issue closure alone does not establish parent completion.
 
@@ -621,14 +621,14 @@ Distinguish your evidence-based completion determination from the user's review 
 
 Ensure project-specific documentation remains in the active project repository.
 
-Maintain or coordinate updates to relevant artifacts, as appropriate. During execution, maintain source evidence and milestone comments but leave Issue-body reconciliation to `/finalize-work-on-issue <number>`:
+Maintain or coordinate updates to relevant artifacts, as appropriate. During execution, maintain source evidence and milestone comments but leave Issue-body reconciliation to `/sdt-finalize-work-on-issue <number>`:
 
 - Product requirements.
 - Architecture documentation.
 - Decision records.
 - Standards and technical guidance.
 - Milestone plans and high-level roadmap information.
-- GitHub Issue descriptions, acceptance criteria, dependencies, and evidence (final acceptance-criteria and Completion Evidence body reconciliation is performed only through `/finalize-work-on-issue <number>`).
+- GitHub Issue descriptions, acceptance criteria, dependencies, and evidence (final acceptance-criteria and Completion Evidence body reconciliation is performed only through `/sdt-finalize-work-on-issue <number>`).
 - QA results and test evidence.
 - Independent Code Review findings.
 - Implementation and handoff reports.

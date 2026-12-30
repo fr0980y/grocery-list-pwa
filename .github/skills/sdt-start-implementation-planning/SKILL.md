@@ -1,12 +1,12 @@
 ---
-name: start-implementation-planning
+name: sdt-start-implementation-planning
 description: "Prepare and refine an implementation plan for a GitHub Issue, obtain Product Owner approval in chat, and only then publish the approved plan to the Issue."
 disable-model-invocation: true
 argument-hint: GitHub Issue number (for example, 34)
 ---
 Start or resume implementation planning for a specific GitHub Issue in the active project repository.
 
-The user must provide the GitHub Issue number after invoking this skill (for example, `/start-implementation-planning 34`). Treat the supplied argument as the Issue number. If no Issue number is supplied, ask the user for it before proceeding.
+The user must provide the GitHub Issue number after invoking this skill (for example, `/sdt-start-implementation-planning 34`). Treat the supplied argument as the Issue number. If no Issue number is supplied, ask the user for it before proceeding.
 
 Follow the Engineering Manager / Orchestrator role in [engineering-manager.agent.md](../../agents/engineering-manager.agent.md) and the shared [workflow instructions](../../instructions/workflow.instructions.md). This skill requests **planning only**. Its default operating mode is **prepare and revise in chat; publish to the Issue only after explicit Product Owner approval**.
 
