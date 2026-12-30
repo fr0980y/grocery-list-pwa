@@ -212,7 +212,7 @@ Not every small maintenance task, routine step, or adaptive assignment requires 
 
 Parent Issues may describe larger outcomes and organize independently manageable child Issues. Each independently managed implementation assignment must have its own appropriate scope, acceptance criteria, ownership, and explicit implementation authorization.
 
-Issue status, including `Todo`, does not independently grant implementation authorization. Authorization must be explicitly provided and recorded in the Issue; `Todo` is used only after that authorization is recorded and dependencies are satisfied.
+The `Status` field on an individual GitHub Project item is referred to as Issue Status. GitHub automation owns its transitions; AI-SDT reads and verifies the value but never changes it. Issue Status does not grant implementation authorization, which is controlled by the explicit authorization Issue Fields.
 
 Repository documentation remains authoritative for product and technical decisions. Operational tracking must not silently redefine that baseline.
 

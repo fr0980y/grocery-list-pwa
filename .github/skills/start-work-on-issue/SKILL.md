@@ -43,6 +43,14 @@ Use the existing specialist agents for their assigned responsibilities. If imple
 
 Do not assume that an open Issue is authorized or ready for implementation.
 
+### Capability preflight
+
+Before substantive execution, inspect the tools actually available in this session for the operations this Issue may require: reading the Issue and comments; reading the Project item and Issue Status; updating the Issue body; adding comments; inspecting PRs, reviews, checks, and workflow runs; creating a PR; and local repository/terminal operations. Verify callable tools and their actual input requirements; wildcard permissions, tool names in documentation, or availability in another session do not establish capability.
+
+Identify missing capabilities early and report their impact before they become a delivery-stage surprise. Continue safe, authorized work that does not depend on the missing capability when useful. If PR creation is unavailable, implementation and independent quality work may still proceed when otherwise authorized, but the workflow must stop at the PR-creation boundary, provide a completed PR title/body and exact creation handoff, and report PR creation as pending. Never claim an unavailable action succeeded, and do not assume the `gh` CLI exists.
+
+
+
 ### 2. Reconstruct the actual state
 
 Treat the Issue body as the current operational summary and comments as the chronological milestone record. Compare them with current repository and PR evidence.
@@ -60,7 +68,7 @@ Inspect, as applicable:
 - Applicable QA/ICR outcomes, findings, dispositions, and correction-cycle history.
 - Existing PR state, changed files, checks, reviews, review threads, and merge/post-merge evidence.
 
-Project Status and assignment describe progress/ownership only; they never grant authorization. Read the current native Issue Fields directly. Missing, unset, unreadable, or unrecognized values deny the affected action. Never infer authorization from Issue text, comments, labels, Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
+Issue Status and assignment describe progress/ownership only; they never grant authorization. GitHub automation owns Issue Status transitions and configured Issue closure. Read the current Issue Status and GitHub Issue state independently; AI-SDT must never change either. Read the current native authorization Issue Fields directly. Missing, unset, unreadable, or unrecognized values deny the affected action. Never infer authorization from Issue text, comments, labels, Status, assignment, chat history, parent/sibling Issues, Copilot permissions, or tool availability.
 
 If Issue, Project, repository, or PR evidence conflicts, identify the discrepancy. Do not silently choose the most permissive interpretation; resolve it from authoritative evidence or ask the Product Owner.
 
@@ -115,12 +123,12 @@ The Product Owner alone changes Plan Approval, Implementation Auth, and Delivery
 
 Implementation Auth does not authorize branch creation or switching. Read Delivery Auth directly from the Issue and follow the shared workflow safeguards.
 
-Before implementation, inspect the actual local repository/worktree, current branch, verified base branch and freshness, and working-tree state. Use the local terminal/execute capability for Git operations; GitHub's remote branch API does not create or switch the user's local workspace.
+Before implementation, inspect the actual local repository/worktree, current branch, verified base branch and freshness, and working-tree state. Use the local terminal/execute capability for Git operations; GitHub's remote branch API does not create or switch the user's local workspace. For base freshness, fetch the explicit remote branch (for example, `git fetch origin main`), verify `refs/remotes/origin/<base>` exists, and compare the local base with that explicit remote-tracking ref. Do not rely on `@{upstream}` or `<base>@{upstream}` being configured. A missing local upstream configuration is not itself a blocker when the explicit remote ref is available; if the remote ref cannot be verified, stop.
 
 - Confirm the repository root and remote correspond to the verified Issue repository.
 - If already on a suitable Issue-specific branch, verify its base and current state, confirm its changes can be attributed to this Issue, and use it without creating another branch.
 - If on a different, non-base branch that is not the verified Issue-specific branch, do not switch away or repurpose it automatically; inspect and report the branch/worktree conflict.
-- If on the verified default/base branch, first confirm Delivery Auth = Authorized, the working tree is clean (including no untracked files), the base branch is current with its configured upstream, and no Issue-specific branch already exists locally or remotely. If freshness cannot be established or the base is behind/diverged, stop and report it rather than silently updating the base branch.
+- If on the verified default/base branch, first confirm Delivery Auth = Authorized, the working tree is clean (including no untracked files), the local base exactly matches the verified `origin/<base>` ref, and no Issue-specific branch already exists locally or remotely. If freshness cannot be established or the base is behind/diverged, stop and report it rather than silently updating the base branch.
 - When those checks pass, create and check out one Issue-specific branch from the verified base using the repository's documented naming convention; if none exists, use `issue-<number>-<short-slug>`. Verify both the resulting branch name and clean working-tree state before implementation.
 - If the Issue-specific branch already exists, do not overwrite, reset, or force-update it. Inspect its base, commits, and changes; switch to it only if it is safe, clearly attributable to this Issue, and the working tree is clean. Otherwise stop and report the conflict.
 - If Delivery Auth is not Authorized, do not create or switch branches. Stop before editing files and ask the Product Owner to authorize the delivery gate.
@@ -162,7 +170,9 @@ After implementation and applicable quality gates are complete, perform the EM p
 - Never infer Delivery Auth from Implementation Auth or other records. Creating a PR does not authorize updating an existing PR or merging it. Merging, deployment, release, and other consequential actions require separate explicit authorization.
 - When a PR exists, inspect its actual title/body, base/head, changed files/diff, linked Issue, checks, submitted reviews, and review threads when available. Distinguish absent or pending checks from passing checks; distinguish closed from merged.
 
-Maintain Project Status and applicable Project fields at meaningful workflow transitions when the capability is available. Post applicable consolidated milestone comments only after the corresponding event actually occurs, following the shared workflow. Do not edit or replace the Issue description/body for progress or completion-evidence reconciliation; `/finalize-work-on-issue <number>` owns those Issue-body updates. Preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments) so a later or separate EM session can audit it. Verify every comment and Project update after attempting it. A displayed confirmation form or attempted tool call is not proof of a successful write. If a required capability is unavailable or a write remains pending, report the limitation accurately and do not claim success.
+When creating the PR body, use `.github/pull_request_template.md` as the required section structure and content guidance, not as literal body text. Preserve its headings, but replace every visible instruction with concise, change-specific content. Omit HTML comments, instructional prose, and unfilled placeholders. Include only verification actually performed and use `Closes #<number>` only when merging this PR should close the Issue. Inspect the completed body before submission; never submit the template unchanged.
+
+Never change Issue Status or GitHub Issue state. GitHub automation owns configured Issue Status transitions and Issue closure; read both independently and report discrepancies without attempting a manual correction. Use the term Issue Status for the individual Project item's `Status` field, and reserve Project Status for the overall project. Post applicable consolidated milestone comments only after the corresponding event actually occurs, following the shared workflow. Do not edit or replace the Issue description/body for progress or completion-evidence reconciliation; `/finalize-work-on-issue <number>` owns those Issue-body updates. Preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments) so a later or separate EM session can audit it. Verify every comment and Issue-body update after attempting it. A displayed confirmation form or attempted tool call is not proof of a successful write. If a required capability is unavailable or a write remains pending, report the limitation accurately and do not claim success.
 
 ### 10. Stop conditions and escalation
 
@@ -189,7 +199,7 @@ Provide a concise, evidence-based report:
 1. **Issue:** Number, title, repository, URL, and current state.
 2. **Lifecycle position:** Verified current stage and supporting evidence.
 3. **Work performed:** Actions actually completed, delegated assignments, and verified results.
-4. **Issue/Project changes:** Exact Project field/status updates and milestone comments made and verified. State explicitly that the Issue description/body was not modified by this Skill; identify any pending or unavailable writes.
+4. **Issue records and automation state:** Exact Issue-body updates and milestone comments made and verified. Report the GitHub Issue state and Issue Status as independently read-only observations; AI-SDT never changes either. Identify any pending or unavailable writes.
 5. **Authorization:** Current Plan Approval, Implementation Auth, and Delivery Auth field values and any pending gate.
 6. **Quality/delivery:** Applicable QA/ICR outcomes, correction status, PR/check state, or why these stages have not been reached.
 7. **Blockers/risks:** Outstanding issues and limitations.
@@ -198,4 +208,4 @@ Provide a concise, evidence-based report:
 
 Use accurate outcome language: **Complete**, **Partially complete**, **Blocked**, **Pending Product Owner decision**, or **Unverified**. Do not describe a proposed next step as completed work.
 
-This Skill coordinates the authorized execution lifecycle through PR creation, but never through PR merge or final Issue closure. Verify each approval and authorization gate at the point of use. The Issue remains at an accurate non-Done status until `/finalize-work-on-issue <number>` completes its post-delivery audit and verifies all required records. Invoke finalization after interrupted/incomplete runs to identify the exact resumption point, and again after merge for post-delivery closeout.
+This Skill coordinates the authorized execution lifecycle through PR creation, but never through PR merge or final Issue closure. Verify each approval and authorization gate at the point of use. GitHub automation owns Issue Status transitions and configured Issue closure. `/finalize-work-on-issue <number>` verifies those outcomes after its post-delivery audit; it never changes Issue Status or closes/reopens the Issue. Invoke finalization after interrupted/incomplete runs to identify the exact resumption point, and again after merge for post-delivery closeout.

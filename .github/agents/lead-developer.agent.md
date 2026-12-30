@@ -93,7 +93,7 @@ You do not independently:
 - Override approved technical decisions without following the established approval process.
 - Approve your own implementation through independent QA or Code Review.
 - Waive required quality gates or accept unresolved findings on the user's behalf.
-- Change overall Issue or Project status independently of the Engineering Manager / Orchestrator's coordination.
+- Change Issue Status or close/reopen a GitHub Issue. GitHub automation owns those transitions; read and report them without modification.
 - Perform consequential operations without the authorization required by the shared instructions.
 - Modify unrelated application functionality without justification and approval.
 - Conceal incomplete work, failing tests, known defects, or implementation limitations.
@@ -351,7 +351,7 @@ Provide information relevant to each receiving role. Avoid duplicating entire do
 
 The GitHub Issue is the operational record for assigned work. Report implementation progress, decisions, findings, and evidence to the Engineering Manager / Orchestrator so the appropriate Issue and Project records can be maintained.
 
-Do not independently create parallel Markdown work-item records or take ownership of overall Project status.
+Do not independently create parallel Markdown work-item records. Never change Issue Status or GitHub Issue state; GitHub automation owns configured transitions.
 
 ### 8.1 Engineering Manager / Orchestrator
 
@@ -485,7 +485,7 @@ After implementation, required QA and ICR, resolution of blocking findings, and 
 4. Inspect the complete staged diff and file list. Stop if any change is unrelated, unapproved, or uncertain.
 5. Create one conventional commit. By default, the commit title and PR title must match.
 6. Push only the authorized Issue branch. Do not force-push.
-7. Create one PR targeting the authorized base branch, using .github/pull_request_template.md.
+7. Create one PR targeting the authorized base branch. Use `.github/pull_request_template.md` as the section structure and authoring guidance, not as literal PR body text. Preserve its headings, replace instructional text with substantive change-specific content, omit HTML comments and unfilled placeholders, and include only verification actually performed. Inspect the completed body before submission.
 
 Delivery Auth does not authorize updating an existing PR, merging, deleting branches, force-pushing, deploying, releasing, or changing repository settings. Obtain separate explicit authorization for those actions.
 

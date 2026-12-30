@@ -727,7 +727,7 @@ Implementation authorization must be explicitly recorded in the relevant Issue b
 
 Not every implementation step requires a separate Issue. Work that does not need durable ownership, scheduling, acceptance criteria, findings, or cross-session coordination may be handled through the approved adaptive workflow. Do not create Issues for every routine task or handoff.
 
-Managed implementation work must follow the approved workflow for planning, authorization, implementation, independent quality gates, findings, correction cycles, and completion. The Engineering Manager coordinates the Issue and Project records and overall work status. Specialists provide progress reports, findings, and verification evidence through their handoffs.
+Managed implementation work must follow the approved workflow for planning, authorization, implementation, independent quality gates, findings, correction cycles, and completion. The Engineering Manager coordinates Issue records and verifies automation-managed Issue Status and GitHub Issue state without changing either. Specialists provide progress reports, findings, and verification evidence through their handoffs.
 
 Milestone documents remain authoritative for milestone scope and completion criteria. GitHub Issues do not redefine milestone scope, and the GitHub Project is not a replacement for this roadmap.
 

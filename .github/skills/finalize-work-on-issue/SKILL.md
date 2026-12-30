@@ -18,7 +18,7 @@ This Skill is independent and repeatable. It may run in the same or a different 
 - Reconcile the Issue body only after gathering and verifying current evidence.
 - Report missing, incomplete, failed, blocked, and unverified work distinctly.
 - Perform post-delivery verification and safe local cleanup only after a PR is merged and cleanup safeguards pass.
-- Mark the Issue and Project Done only after all applicable requirements and final record updates are verified.
+- Read and verify the automation-managed Issue Status and GitHub Issue state independently. Never change either, and never close or reopen the Issue.
 
 This Skill audits, documents, and reports. It does **not** perform unfinished implementation, run QA/ICR in place of independent agents, correct findings, create/update/merge a PR, deploy, release, change approved scope, or change authorization fields. Report the next action so the user can resume through **/start-work-on-issue <number>** or the appropriate planning workflow.
 
@@ -28,7 +28,7 @@ The Product Owner alone controls Plan Approval, Implementation Auth, and Deliver
 
 Use exactly one overall outcome:
 
-- **Complete:** All applicable work, independent gates, delivery and post-delivery verification, Issue reconciliation, Project reconciliation, and required local cleanup are verified. Issue and Project Done updates succeeded and were re-read successfully.
+- **Complete:** All applicable work, independent gates, delivery and post-delivery verification, Issue-body reconciliation, required lifecycle records, and local cleanup are verified. Fresh reads confirm GitHub automation produced the expected terminal GitHub Issue state and Issue Status. The finalizer itself never changes either.
 - **Incomplete:** Required activities remain, but next actions and dependencies are sufficiently clear.
 - **Blocked:** Work cannot safely continue because of missing authorization, unresolved decision, active concurrent work, unavailable capability, unsafe repository state, or another blocker.
 - **Unverified:** Evidence is insufficient to establish whether required activities occurred or succeeded.
@@ -77,7 +77,7 @@ Audit applicable activities:
 - PR delivery inspection and its milestone comment.
 - Merge state and merge commit.
 - Post-merge verification and documentation updates.
-- Project Status and relevant Project fields.
+- GitHub Issue state and Issue Status (read-only), plus relevant non-status Project fields.
 - Work-complete milestone comment, when applicable.
 
 For each check, use one disposition:
@@ -115,7 +115,7 @@ Inspect existing comments before deciding whether a milestone comment is present
 5. **PR delivery inspection complete:** EM inspected the PR; comment records inspection disposition, findings, and readiness for the user's merge decision.
 6. **Work complete:** PR merged when required, post-merge verification completed, and final disposition established; comment records merge commit, acceptance and quality outcomes, evidence, documentation, follow-up, and Issue/Project disposition.
 
-A missing historical milestone comment is a missing record. Do not fabricate it or post it as though it occurred at the historical time. Report it as missing and include the gap in the audit summary. Avoid duplicate comments. If a final audit comment is appropriate, label it clearly as a finalization audit, never as a retroactive milestone.
+A missing milestone comment is a missing record, but it does not prevent an accurate later record when the underlying event can be verified. If direct evidence establishes that an applicable event occurred but its comment is absent, add a clearly labeled **Retrospective milestone record — [milestone]**. State that the record is being added during finalization, identify the event and its evidence, and use only a historical event date that is independently verified. The GitHub comment timestamp remains the actual posting time; never backdate it or imply the comment existed earlier. If the event itself cannot be verified, do not create a retrospective record; report it as Unverified. If PR delivery inspection was not previously performed, the finalizer may perform the read-only inspection during this run and record it as completed during finalization. The Work complete comment is a current finalization record and may be posted only after all other completion conditions, including automation-managed Issue state and Issue Status, are verified. Avoid duplicate comments.
 
 ## 6. Completion Evidence and Issue-body ownership
 
@@ -126,7 +126,7 @@ Preserve existing Issue template structure and Completion Evidence field names. 
 
 Do not leave a required field blank when its lifecycle stage is reported complete. Do not use Pending for overdue work or Not Applicable to conceal missing work. Do not invent URLs, commit SHAs, test results, review outcomes, dates, or milestone comments.
 
-The finalizer owns Issue-body updates for acceptance-criteria and Completion Evidence reconciliation. start-work-on-issue and specialists must not edit the Issue description/body as a progress-tracking substitute. They preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments) and maintain Project status at meaningful transitions. The finalizer consolidates verified information into the Issue body.
+The finalizer owns Issue-body updates for acceptance-criteria and Completion Evidence reconciliation. start-work-on-issue and specialists must not edit the Issue description/body as a progress-tracking substitute. They preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments). No AI-SDT role changes Issue Status or GitHub Issue state; GitHub automation owns configured transitions. The finalizer reads and verifies both independently while consolidating verified information into the Issue body.
 
 Before writing, preserve unrelated Issue content, approved criteria, plan metadata, findings, and decisions; make the smallest complete update supported by evidence; keep next action, blockers, PR reference, and evidence accurate; do not copy authorization values into prose; and re-read immediately before writing using Section 2 concurrency safeguards.
 
@@ -139,7 +139,7 @@ If an Issue-body write presents an interactive confirmation form, wait for the u
 If implementation is underway, assessments are outstanding, findings remain, delivery is not authorized, a PR is open, or other required work remains:
 - Reconcile only evidence and criteria that can currently be established.
 - Record future evidence as Pending and applicable-but-missing evidence as Not Performed or Unverified with a reason.
-- Keep Project Status at its accurate non-Done value.
+- Read and report the current Issue Status and GitHub Issue state; never change either.
 - Do not perform implementation, corrections, QA/ICR, PR operations, or other unfinished work.
 - Report the last verified milestone and an ordered list of remaining tasks, each with dependency, responsible role, authorization requirement, and verification needed.
 - Identify the exact next action a new EM session should perform.
@@ -155,13 +155,13 @@ Then:
 2. Verify required post-merge tests/checks and documentation. A pre-merge result is not a post-merge result unless the workflow establishes that it verifies the merged commit.
 3. Complete acceptance-criteria and Completion Evidence reconciliation.
 4. Verify applicable QA/ICR gates passed, findings have valid dispositions, and no required work remains.
-5. Verify applicable milestone comments and Project fields.
+5. Verify applicable lifecycle comments. Add a retrospective milestone record only under Section 5, or perform and record a current PR delivery inspection when needed.
 6. Perform safe local cleanup under Section 8 when a local workspace is available.
-7. Post the Work complete milestone comment after all other finalization work succeeds; verify it was created.
-8. Set the Project Status to Done and close the GitHub Issue with the completed disposition only after the milestone comment and all other required writes succeed. If either operation fails, report the exact partial state and do not claim Complete; do not silently reverse the successful operation.
-9. Re-read the Issue and Project item and verify the closed Issue, Done Project Status, and final evidence.
+7. Re-read the GitHub Issue and its Project item. Verify the GitHub Issue state (including closing reason) and Issue Status independently. Confirm that configured GitHub automation produced the expected terminal state. Never write either value.
+8. Only after every other completion condition and the automation-managed terminal state are verified, post the Work complete finalization comment if it is genuinely missing. Verify that it was created.
+9. Re-read the Issue, comments, Project item, and repository state. Confirm the final Issue body, required lifecycle records, GitHub Issue state, Issue Status, and local cleanup result.
 
-If any required item is incomplete, blocked, or unverified, do not mark Done. Return the appropriate non-complete outcome and list exact remaining work.
+If an expected automation transition has not occurred, report the exact observed values, the missing transition, and the required Product Owner/automation follow-up. Do not close/reopen the Issue or change Issue Status. Return Incomplete, Blocked, or Unverified as appropriate; never claim Complete while the expected terminal state is absent.
 
 ## 8. Safe post-merge local cleanup
 
@@ -171,38 +171,48 @@ Use local terminal/execute capability. A GitHub remote branch API is not a subst
 
 Before cleanup:
 1. Verify repository root and origin remote match the Issue repository.
-2. Verify the target Issue branch is the actual PR head branch; do not infer it from the Issue number or a naming guess.
-3. Inspect git status --short --branch, including untracked files, and git worktree list.
-4. Require a clean working tree and ensure the target branch is not checked out in a different worktree. If it is the current branch, switch away only after all safeguards pass.
-5. Verify the PR head commit is contained in the merged base branch history. Do not delete a branch with unmerged commits. If the local Issue branch is already absent, record that fact and skip deletion rather than treating it as an error.
+2. Verify the target Issue branch is the actual PR head branch and its local head SHA matches the PR head SHA. Do not infer the branch from the Issue number or a naming guess.
+3. Inspect `git status --porcelain=v1 --branch` (including untracked files) and `git worktree list --porcelain`.
+4. Require a clean working tree. Confirm the target branch is not checked out in another worktree. If it is the current branch, switch away only after all other safeguards pass.
+5. If the local Issue branch is already absent, record that fact and skip deletion. Never delete a branch that has advanced beyond the verified PR head.
 6. If another session/person may be using the branch or worktree, stop cleanup. If active use cannot be ruled out, leave the branch intact and report the limitation.
-7. Fetch the base branch from origin and verify local base can be fast-forwarded safely. Do not reset, rebase, force-update, stash, clean, or discard changes.
+7. Fetch the base branch explicitly from origin. Do not assume a local upstream is configured or rely on `@{upstream}`. Verify the remote-tracking ref exists. Fast-forward the local base only; if it is ahead, diverged, or cannot be safely fast-forwarded, stop. Do not reset, rebase, stash, clean, or discard changes.
 
 When all checks pass:
 1. Switch to the verified base branch (normally main).
-2. Fast-forward synchronize it with origin (for example, git pull --ff-only), after a successful fetch.
-3. Verify local base HEAD equals its upstream and the working tree remains clean.
-4. Delete only the merged local Issue branch using safe deletion (git branch -d <verified-branch>). Never use -D.
-5. Verify the branch is absent locally, the remote branch remains untouched, the active branch is the synchronized base, and the working tree is clean.
+2. Synchronize it with origin using an explicit fast-forward-only operation (for example, `git pull --ff-only origin <base>`).
+3. Verify local base HEAD equals `origin/<base>` and the working tree remains clean.
+4. Establish one of these proofs before deletion:
+   - **Merge/rebase:** the PR head SHA is an ancestor of the synchronized base branch. Use `git branch -d <verified-branch>`.
+   - **Squash merge:** the PR head branch's full tracked tree ID exactly equals the synchronized base branch's tree ID (`git rev-parse <branch>^{tree}` equals `git rev-parse <base>^{tree}`). This proves the branch snapshot has no tracked-file differences from the merged result. Because Git's ancestry-only check cannot recognize this proof, `git branch -D <verified-branch>` is permitted only after every preceding safeguard passes and exact tree equality is verified. This exception is local-only; never use it if tree equality is absent or uncertain.
+5. Verify the branch is absent locally, the remote branch was not modified or deleted, the active branch is the synchronized base, and the working tree is clean.
 
-If local terminal is unavailable, the working tree is dirty, the branch is active elsewhere, the base diverged, the branch has unmerged commits, or any command fails, stop cleanup without destructive work. Report the exact state. Do not mark finalization Complete while required cleanup remains unresolved. Never delete the remote branch.
+If local terminal is unavailable, the working tree is dirty, the branch is active elsewhere, the base cannot be safely synchronized, the PR head cannot be matched, neither ancestry nor exact squash-tree equivalence is proven, or any command fails, stop cleanup without destructive work. Report the exact state. Do not claim finalization Complete while required cleanup remains unresolved. Never delete the remote branch.
 
-## 9. Status and Done gate
+## 9. Automation-managed Issue Status and GitHub Issue state
 
-The Project's configured Status values are To Do, In Progress, and Done. Issue Type is a classification field, not a progress status. Do not invent or set **In Review** unless that option is actually present in the current Project configuration; the currently documented configuration has no In Review option.
+The Issue Status field on an individual GitHub Project item and the GitHub Issue's Open/Closed state are separate records. GitHub automation owns configured transitions. Read and verify both independently. Do not call the individual Issue's field "Project Status"; reserve that term for the status of the overall project.
 
-Keep Issue/Project at the accurate non-Done status while finalization is incomplete, blocked, or unverified. For active implementation, review, correction, or an open PR, this is normally **In Progress**.
+AI-SDT never sets, updates, clears, or otherwise changes Issue Status, and never closes or reopens a GitHub Issue. This restriction applies to the EM, specialists, start-work, finalization, and all other skills. The Product Owner may intervene directly when necessary.
 
-Only successful post-delivery finalization may perform the transition to **Done**, and only when all approved acceptance criteria are fully met with evidence; all applicable QA and ICR gates passed; findings have valid dispositions; required delivery and post-delivery verification is complete; applicable milestone comments and Completion Evidence fields are reconciled; no required work or dependency remains; safe local cleanup is complete; and Issue/Project writes succeed and are re-read successfully.
+Read the live Issue Status value and configured options. Do not assume the field has only To Do, In Progress, and Done, and do not hard-code stale option names. Issue Status is descriptive progress information only; it never grants approval or authorization.
 
-An approved exception does not qualify unmet criteria or unpassed gates as complete. Follow the workflow's exception and closure rules without reporting normal completion.
+A finalization outcome may be **Complete** only when:
+- All approved acceptance criteria and required evidence are reconciled.
+- All applicable QA and ICR gates passed and findings have valid dispositions.
+- Required delivery and post-delivery verification is complete.
+- Applicable lifecycle records are verified or accurately recorded retrospectively under Section 5.
+- Required local cleanup is complete or safely not applicable.
+- Fresh reads confirm the GitHub Issue is in the expected terminal state and Issue Status reflects the expected automation outcome.
 
-If Project field operations are unavailable, do not claim the Project item is Done. Report the manual action required and leave the overall outcome Incomplete until Project state is verified. If a Project update presents an interactive confirmation form, wait for submission and the actual result; do not claim success or close the Issue while it is pending. Do not close the GitHub Issue merely because Project Status was changed.
+If the Issue remains open or Issue Status has not reached the expected terminal value, report the exact observed state and automation discrepancy. Do not close the Issue, change Issue Status, or claim Complete. For no-PR work, identify whether configured automation or Product Owner action is required to establish the final GitHub state.
+
+An approved exception does not qualify unmet criteria or unpassed gates as complete. Follow the workflow's exception rules without reporting normal completion.
 
 ## 10. Required finalization report
 
 Provide a self-contained report that can be handed to a different EM session:
-1. **Issue:** number, title, repository, URL, GitHub state, Project Status, and Issue Type.
+1. **Issue:** number, title, repository, URL, GitHub Issue state (Open/Closed), Issue Status (read from the individual Project item), and Issue Type.
 2. **Outcome:** Complete, Incomplete, Blocked, or Unverified.
 3. **Last verified milestone:** furthest lifecycle event established by direct evidence.
 4. **Verified work:** implementation, tests, QA, ICR, corrections, PR, merge, and post-merge results actually verified.
@@ -211,7 +221,7 @@ Provide a self-contained report that can be handed to a different EM session:
 7. **Completion Evidence:** fields updated, evidence references, and dispositions.
 8. **Remaining work:** ordered tasks with responsible role, dependencies, authorization gate, and required evidence.
 9. **Blockers and uncertainty:** what prevents progress or could not be verified.
-10. **Repository cleanup:** active branch, synchronization result, local branch deletion result, and remaining cleanup.
+10. **Repository cleanup:** active branch, synchronization result, local branch deletion result, proof used (ancestry or squash-tree equality), and remaining cleanup.
 11. **Records changed:** exact Issue and Project updates made and verified; explicitly state if none.
 12. **Next action:** single next action and a ready-to-use handoff instruction for the next EM session.
 
