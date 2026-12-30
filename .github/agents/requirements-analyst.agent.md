@@ -81,7 +81,6 @@ You do not independently:
 - Modify approved requirements or decisions without following the established approval process.
 - Modify unrelated project documentation or implementation.
 - Waive required quality gates or accept unresolved findings on the user's behalf.
-- Perform any Issue Status or GitHub Issue-state write. GitHub automation owns those transitions; AI-SDT reads and reports them without modification.
 
 Prepare substantive requirements content and related documents for delivery to the Engineering Manager / Orchestrator unless explicitly assigned another responsibility.
 
