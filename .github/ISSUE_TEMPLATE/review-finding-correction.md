@@ -100,7 +100,7 @@ The maximum is three correction cycles. If required findings remain unresolved a
 ## Workflow Reminders
 
 - Normally record findings directly in the originating implementation Issue. This template is primarily for a finding that justifies a separate, independently tracked Issue.
-- Create a separate correction Issue only when the correction is substantial enough to warrant its own scope, acceptance criteria, ownership, automation-managed Issue Status tracking, and coordination. AI-SDT never sets Issue Status or closes/reopens the Issue.
+- Create a separate correction Issue only when the correction is substantial enough to warrant its own scope, acceptance criteria, ownership, automation-managed Issue Status tracking, and coordination.
 - Link a separate correction Issue to the originating implementation Issue. Preserve the finding and its disposition in the originating Issue as well.
 - Reviewers identify findings and recommend dispositions; the Product Owner makes decisions requiring Product Owner judgment. A disposition in this template does not replace Plan Approval or Implementation Auth Issue Fields.
 - Severity does not automatically determine disposition or authorization.
