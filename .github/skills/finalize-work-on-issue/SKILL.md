@@ -174,7 +174,7 @@ Before cleanup:
 2. If the local Issue branch exists, verify it is the actual PR head branch and its local head SHA matches the PR head SHA. If it is already absent, record that fact and skip local branch deletion. Do not infer the branch from the Issue number or a naming guess.
 3. Inspect `git status --porcelain=v1 --branch` (including untracked files) and `git worktree list --porcelain`.
 4. Require a clean working tree. Confirm the target branch is not checked out in another worktree. If it is the current branch, switch away only after all other safeguards pass.
-5. If the local Issue branch is already absent, record that fact and skip deletion. Never delete a branch that has advanced beyond the verified PR head.
+5. Never delete a branch that has advanced beyond the verified PR head.
 6. If another session/person may be using the branch or worktree, stop cleanup. If active use cannot be ruled out, leave the branch intact and report the limitation.
 7. Fetch the base branch explicitly from origin using a refspec such as `git fetch origin refs/heads/main:refs/remotes/origin/main`. Do not assume a local upstream is configured or rely on `@{upstream}`. Verify the remote-tracking ref exists. Fast-forward the local base only; if it is ahead, diverged, or cannot be safely fast-forwarded, stop. Do not reset, rebase, stash, clean, or discard changes.
 
