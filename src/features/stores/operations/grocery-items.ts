@@ -1,4 +1,4 @@
-/** Global grocery-catalog retrieval and creation operations. */
+/** Global grocery-catalog retrieval, creation, and update operations. */
 import Dexie from "dexie";
 import {
   createTimestamp,
@@ -43,6 +43,29 @@ export interface CreateGroceryItemInput {
   defaultUnit?: string | null;
 }
 
+/**
+ * Input for updating the global fields of an existing grocery-catalog item.
+ */
+export interface UpdateGroceryItemInput {
+  /** Optional display name. Omitted fields remain unchanged. */
+  name?: string;
+  /**
+   * Optional approved category identifier. Omitted preserves the value;
+   * null or blank whitespace explicitly clears it.
+   */
+  categoryId?: string | null;
+  /**
+   * Optional positive, cent-precision default quantity. Omitted preserves the
+   * value; null explicitly clears it.
+   */
+  defaultQuantity?: number | null;
+  /**
+   * Optional display unit. Omitted preserves the value; null or blank
+   * whitespace explicitly clears it.
+   */
+  defaultUnit?: string | null;
+}
+
 export type GroceryCatalogCreationErrorCode =
   | "INVALID_GROCERY_ITEM_NAME"
   | "INVALID_CATEGORY_ID"
@@ -61,6 +84,13 @@ export const INVALID_DEFAULT_UNIT = "INVALID_DEFAULT_UNIT" as const;
 /** Stable code for duplicate normalized grocery-item names. */
 export const GROCERY_ITEM_NAME_CONFLICT =
   "GROCERY_ITEM_NAME_CONFLICT" as const;
+/** Stable code for invalid grocery-item identifiers. */
+export const INVALID_GROCERY_ITEM_ID = "INVALID_GROCERY_ITEM_ID" as const;
+/** Stable code for updates with no explicitly supplied fields. */
+export const NO_GROCERY_ITEM_UPDATE_FIELDS =
+  "NO_GROCERY_ITEM_UPDATE_FIELDS" as const;
+/** Stable code for an absent grocery-catalog item. */
+export const GROCERY_ITEM_NOT_FOUND = "GROCERY_ITEM_NOT_FOUND" as const;
 
 /**
  * Typed error for invalid catalog-creation input or name conflicts.
@@ -85,6 +115,44 @@ export class GroceryCatalogCreationError extends Error {
   ) {
     super(message ?? code);
     this.name = "GroceryCatalogCreationError";
+    this.code = code;
+    this.cause = cause;
+  }
+}
+
+export type GroceryCatalogUpdateErrorCode =
+  | "INVALID_GROCERY_ITEM_ID"
+  | "NO_GROCERY_ITEM_UPDATE_FIELDS"
+  | "GROCERY_ITEM_NOT_FOUND"
+  | "INVALID_GROCERY_ITEM_NAME"
+  | "INVALID_CATEGORY_ID"
+  | "INVALID_DEFAULT_QUANTITY"
+  | "INVALID_DEFAULT_UNIT"
+  | "GROCERY_ITEM_NAME_CONFLICT";
+
+/**
+ * Typed error for invalid catalog-update input, missing items, or name conflicts.
+ */
+export class GroceryCatalogUpdateError extends Error {
+  /** Stable public catalog-update error code. */
+  readonly code: GroceryCatalogUpdateErrorCode;
+  /** Underlying persistence error for a constraint conflict, when available. */
+  readonly cause?: unknown;
+
+  /**
+   * Creates a grocery-catalog update error.
+   *
+   * @param code Stable public catalog-update error code.
+   * @param message Optional human-readable explanation.
+   * @param cause Optional underlying persistence or constraint error.
+   */
+  constructor(
+    code: GroceryCatalogUpdateErrorCode,
+    message?: string,
+    cause?: unknown,
+  ) {
+    super(message ?? code);
+    this.name = "GroceryCatalogUpdateError";
     this.code = code;
     this.cause = cause;
   }
@@ -308,6 +376,201 @@ export async function createGroceryItem(
       }
 
       return toGroceryItem(record);
+    },
+  );
+}
+
+/**
+ * Updates supplied global fields on one existing grocery-catalog item.
+ *
+ * @param id Grocery-item identifier.
+ * @param input Fields to update independently or together.
+ * @param database Optional database instance; defaults to the singleton.
+ * @returns The unchanged or updated public GroceryItem value.
+ * @throws Throws GroceryCatalogUpdateError for invalid IDs, omitted fields,
+ * invalid supplied values, missing records, or normalized-name conflicts.
+ * Malformed persisted records throw GroceryCatalogRetrievalError with
+ * INVALID_GROCERY_ITEM. Readiness and other persistence failures pass through.
+ * @remarks Omitted fields preserve existing values. Null or blank optional
+ * values clear category, quantity, and unit fields according to their
+ * established null semantics. The operation is scoped exclusively to the
+ * groceryItems table, performs at most one put for a real change, and does not
+ * alter shopping-list entries or associations.
+ */
+export async function updateGroceryItem(
+  id: string,
+  input: UpdateGroceryItemInput,
+  database: GroceryListDatabase = db,
+): Promise<GroceryItem> {
+  if (!isValidId(id)) {
+    throw new GroceryCatalogUpdateError(
+      INVALID_GROCERY_ITEM_ID,
+      "Grocery item id must be a non-empty string.",
+    );
+  }
+
+  const nameSupplied = input?.name !== undefined;
+  const categorySupplied = input?.categoryId !== undefined;
+  const quantitySupplied = input?.defaultQuantity !== undefined;
+  const unitSupplied = input?.defaultUnit !== undefined;
+  if (
+    !nameSupplied &&
+    !categorySupplied &&
+    !quantitySupplied &&
+    !unitSupplied
+  ) {
+    throw new GroceryCatalogUpdateError(
+      NO_GROCERY_ITEM_UPDATE_FIELDS,
+      "At least one grocery item update field must be supplied.",
+    );
+  }
+
+  let name: string | undefined;
+  let normalizedName: string | undefined;
+  if (nameSupplied) {
+    if (!isValidName(input.name)) {
+      throw new GroceryCatalogUpdateError(
+        INVALID_GROCERY_ITEM_NAME,
+        "Grocery item name must be a non-empty string.",
+      );
+    }
+    name = input.name.trim();
+    normalizedName = normalizeName(name);
+  }
+
+  let categoryId: string | null | undefined;
+  if (categorySupplied) {
+    const rawCategoryId: unknown = input.categoryId;
+    categoryId =
+      rawCategoryId === null ||
+      (typeof rawCategoryId === "string" &&
+        rawCategoryId.trim().length === 0)
+        ? null
+        : (rawCategoryId as string);
+    if (!isValidCategoryId(categoryId)) {
+      throw new GroceryCatalogUpdateError(
+        INVALID_CATEGORY_ID,
+        "Category id must be null or an approved grocery category.",
+      );
+    }
+  }
+
+  let defaultQuantity: number | null | undefined;
+  if (quantitySupplied) {
+    defaultQuantity =
+      input.defaultQuantity === null ? null : input.defaultQuantity;
+    if (!isValidQuantity(defaultQuantity)) {
+      throw new GroceryCatalogUpdateError(
+        INVALID_DEFAULT_QUANTITY,
+        "Default quantity must be null or a positive cent-precision number.",
+      );
+    }
+  }
+
+  let defaultUnit: string | null | undefined;
+  if (unitSupplied) {
+    const rawDefaultUnit: unknown = input.defaultUnit;
+    if (rawDefaultUnit === null) {
+      defaultUnit = null;
+    } else if (typeof rawDefaultUnit === "string") {
+      const trimmedUnit = rawDefaultUnit.trim();
+      defaultUnit = trimmedUnit.length === 0 ? null : trimmedUnit;
+    } else {
+      throw new GroceryCatalogUpdateError(
+        INVALID_DEFAULT_UNIT,
+        "Default unit must be null or a non-empty string.",
+      );
+    }
+    if (!isValidUnit(defaultUnit)) {
+      throw new GroceryCatalogUpdateError(
+        INVALID_DEFAULT_UNIT,
+        "Default unit must be null or a non-empty string.",
+      );
+    }
+  }
+
+  const trimmedId = id.trim();
+  await getDatabaseReadiness(database);
+
+  return database.transaction(
+    "rw",
+    [database.groceryItems],
+    async () => {
+      const record = await database.groceryItems.get(trimmedId);
+      if (!record) {
+        throw new GroceryCatalogUpdateError(
+          GROCERY_ITEM_NOT_FOUND,
+          "The grocery item could not be found.",
+        );
+      }
+
+      const existing = toGroceryItem(record);
+      if (record.id !== trimmedId) {
+        throw new GroceryCatalogRetrievalError(
+          "INVALID_GROCERY_ITEM",
+          "The persisted grocery item record is invalid.",
+        );
+      }
+
+      const nameChanged =
+        nameSupplied && name !== undefined && name !== existing.name;
+      if (
+        nameChanged &&
+        normalizedName !== undefined &&
+        normalizedName !== record.normalizedName
+      ) {
+        const duplicate = await database.groceryItems
+          .where("normalizedName")
+          .equals(normalizedName)
+          .first();
+        if (duplicate && duplicate.id !== record.id) {
+          throw new GroceryCatalogUpdateError(
+            GROCERY_ITEM_NAME_CONFLICT,
+            "A grocery item with this name already exists.",
+          );
+        }
+      }
+
+      const categoryChanged =
+        categorySupplied &&
+        categoryId !== undefined &&
+        categoryId !== existing.categoryId;
+      const quantityChanged =
+        quantitySupplied &&
+        defaultQuantity !== undefined &&
+        defaultQuantity !== existing.defaultQuantity;
+      const unitChanged =
+        unitSupplied &&
+        defaultUnit !== undefined &&
+        defaultUnit !== existing.defaultUnit;
+
+      if (
+        !nameChanged &&
+        !categoryChanged &&
+        !quantityChanged &&
+        !unitChanged
+      ) {
+        return existing;
+      }
+
+      const updated: GroceryItemRecord = {
+        ...record,
+        ...(nameChanged && name !== undefined
+          ? {
+              name,
+              normalizedName: normalizedName as string,
+            }
+          : {}),
+        ...(categoryChanged ? { categoryId: categoryId as string | null } : {}),
+        ...(quantityChanged
+          ? { defaultQuantity: defaultQuantity as number | null }
+          : {}),
+        ...(unitChanged ? { defaultUnit: defaultUnit as string | null } : {}),
+        updatedAt: createTimestamp(),
+      };
+
+      await database.groceryItems.put(updated);
+      return toGroceryItem(updated);
     },
   );
 }

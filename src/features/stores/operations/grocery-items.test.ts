@@ -12,6 +12,7 @@ import {
   GroceryCatalogCreationError,
   GroceryCatalogRetrievalError,
   listGroceryItems,
+  updateGroceryItem,
 } from "./index";
 
 const databases: GroceryListDatabase[] = [];
@@ -412,6 +413,417 @@ describe("grocery-item creation", () => {
       ...relatedPutSpies,
       ...relatedDeleteSpies,
     ]) {
+      expect(spy).not.toHaveBeenCalled();
+    }
+  });
+});
+
+describe("grocery-item updating", () => {
+  it("updates independent and combined fields while preserving omitted values", async () => {
+    const database = makeDatabase("grocery-item-update-independent");
+    await database.groceryItems.add({
+      ...makeItem("Item-A", "Milk"),
+      categoryId: "dairy-eggs",
+      defaultQuantity: 1.25,
+      defaultUnit: "carton",
+      createdAt: 10,
+      updatedAt: 10,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(100);
+
+    const nameOnly = await updateGroceryItem(
+      "  Item-A  ",
+      { name: "  2% Milk  " },
+      database,
+    );
+    expect(nameOnly).toMatchObject({
+      id: "Item-A",
+      name: "2% Milk",
+      categoryId: "dairy-eggs",
+      defaultQuantity: 1.25,
+      defaultUnit: "carton",
+      createdAt: 10,
+      updatedAt: 100,
+    });
+
+    const combined = await updateGroceryItem(
+      "Item-A",
+      {
+        categoryId: "pantry",
+        defaultQuantity: 2.5,
+        defaultUnit: "  bag  ",
+      },
+      database,
+    );
+    expect(combined).toEqual({
+      id: "Item-A",
+      name: "2% Milk",
+      categoryId: "pantry",
+      defaultQuantity: 2.5,
+      defaultUnit: "bag",
+      createdAt: 10,
+      updatedAt: 100,
+    });
+  });
+
+  it("preserves omitted fields and clears optional fields independently", async () => {
+    const database = makeDatabase("grocery-item-update-clear");
+    await database.groceryItems.add({
+      ...makeItem("Item-A", "Milk"),
+      categoryId: "dairy-eggs",
+      defaultQuantity: 2.5,
+      defaultUnit: "carton",
+      createdAt: 10,
+      updatedAt: 10,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(100);
+
+    const categoryCleared = await updateGroceryItem(
+      "Item-A",
+      { categoryId: null },
+      database,
+    );
+    expect(categoryCleared).toMatchObject({
+      categoryId: null,
+      defaultQuantity: 2.5,
+      defaultUnit: "carton",
+    });
+
+    const quantityCleared = await updateGroceryItem(
+      "Item-A",
+      { defaultQuantity: null },
+      database,
+    );
+    expect(quantityCleared).toMatchObject({
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: "carton",
+    });
+
+    const unitCleared = await updateGroceryItem(
+      "Item-A",
+      { defaultUnit: " \t " },
+      database,
+    );
+    expect(unitCleared).toMatchObject({
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+    });
+  });
+
+  it("normalizes blank category and explicit null unit values", async () => {
+    const database = makeDatabase("grocery-item-update-clear-normalization");
+    await database.groceryItems.add({
+      ...makeItem("Item-A", "Milk"),
+      categoryId: "dairy-eggs",
+      defaultUnit: "carton",
+      createdAt: 10,
+      updatedAt: 10,
+    });
+
+    const updated = await updateGroceryItem(
+      "Item-A",
+      {
+        categoryId: " \t ",
+        defaultUnit: null,
+      },
+      database,
+    );
+
+    expect(updated).toMatchObject({
+      categoryId: null,
+      defaultUnit: null,
+    });
+  });
+
+  it("performs exact no-op updates without a put or timestamp change", async () => {
+    const database = makeDatabase("grocery-item-update-noop");
+    await database.groceryItems.add({
+      ...makeItem("Item-A", "Milk"),
+      categoryId: "dairy-eggs",
+      defaultQuantity: 2.5,
+      defaultUnit: "carton",
+      createdAt: 10,
+      updatedAt: 10,
+    });
+    const putSpy = vi.spyOn(database.groceryItems, "put");
+    vi.spyOn(Date, "now").mockReturnValue(500);
+
+    const result = await updateGroceryItem(
+      "Item-A",
+      {
+        name: "  Milk  ",
+        categoryId: "dairy-eggs",
+        defaultQuantity: 2.5,
+        defaultUnit: " carton ",
+      },
+      database,
+    );
+
+    expect(result).toEqual({
+      id: "Item-A",
+      name: "Milk",
+      categoryId: "dairy-eggs",
+      defaultQuantity: 2.5,
+      defaultUnit: "carton",
+      createdAt: 10,
+      updatedAt: 10,
+    });
+    expect(putSpy).not.toHaveBeenCalled();
+  });
+
+  it("persists capitalization-only name changes and excludes the current item", async () => {
+    const database = makeDatabase("grocery-item-update-capitalization");
+    await database.groceryItems.add({
+      ...makeItem("Item-A", "Milk"),
+      createdAt: 10,
+      updatedAt: 10,
+    });
+    vi.spyOn(Date, "now").mockReturnValue(200);
+    const putSpy = vi.spyOn(database.groceryItems, "put");
+    const originalWhere = database.groceryItems.where.bind(database.groceryItems);
+    const whereSpy = vi.spyOn(database.groceryItems, "where");
+
+    const updated = await updateGroceryItem(
+      "Item-A",
+      { name: "milk" },
+      database,
+    );
+
+    expect(updated).toEqual({
+      id: "Item-A",
+      name: "milk",
+      categoryId: null,
+      defaultQuantity: null,
+      defaultUnit: null,
+      createdAt: 10,
+      updatedAt: 200,
+    });
+    expect(putSpy).toHaveBeenCalledTimes(1);
+    expect(whereSpy).not.toHaveBeenCalled();
+    await expect(database.groceryItems.get("Item-A")).resolves.toMatchObject({
+      name: "milk",
+      normalizedName: "milk",
+      id: "Item-A",
+      createdAt: 10,
+      updatedAt: 200,
+    });
+    whereSpy.mockImplementation(originalWhere);
+  });
+
+  it("rejects another item's normalized-name conflict without writing", async () => {
+    const database = makeDatabase("grocery-item-update-conflict");
+    await database.groceryItems.add(makeItem("Item-A", "Milk"));
+    await database.groceryItems.add(makeItem("Item-B", "Bread"));
+    const putSpy = vi.spyOn(database.groceryItems, "put");
+
+    await expect(
+      updateGroceryItem("Item-A", { name: "  BREAD " }, database),
+    ).rejects.toMatchObject({
+      code: "GROCERY_ITEM_NAME_CONFLICT",
+    });
+    expect(putSpy).not.toHaveBeenCalled();
+    await expect(database.groceryItems.get("Item-A")).resolves.toMatchObject({
+      name: "Milk",
+      normalizedName: "milk",
+      updatedAt: 1,
+    });
+  });
+
+  it("uses update validation precedence and stable error codes", async () => {
+    const database = makeDatabase("grocery-item-update-validation");
+
+    await expect(
+      updateGroceryItem("  ", { name: "", categoryId: "not-approved" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_GROCERY_ITEM_ID" });
+    await expect(
+      updateGroceryItem("Item-A", {}, database),
+    ).rejects.toMatchObject({ code: "NO_GROCERY_ITEM_UPDATE_FIELDS" });
+    await expect(
+      updateGroceryItem("Item-A", { name: "" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_GROCERY_ITEM_NAME" });
+    await expect(
+      updateGroceryItem("Item-A", { categoryId: "not-approved" }, database),
+    ).rejects.toMatchObject({ code: "INVALID_CATEGORY_ID" });
+    await expect(
+      updateGroceryItem("Item-A", { defaultQuantity: 0 }, database),
+    ).rejects.toMatchObject({ code: "INVALID_DEFAULT_QUANTITY" });
+    await expect(
+      updateGroceryItem("Item-A", { defaultQuantity: 1.001 }, database),
+    ).rejects.toMatchObject({ code: "INVALID_DEFAULT_QUANTITY" });
+    await expect(
+      updateGroceryItem("Item-A", { defaultUnit: 42 } as never, database),
+    ).rejects.toMatchObject({ code: "INVALID_DEFAULT_UNIT" });
+  });
+
+  it("throws for missing records and malformed existing records without a put", async () => {
+    const missingDatabase = makeDatabase("grocery-item-update-missing");
+    const putSpy = vi.spyOn(missingDatabase.groceryItems, "put");
+    await expect(
+      updateGroceryItem("missing", { name: "Milk" }, missingDatabase),
+    ).rejects.toMatchObject({ code: "GROCERY_ITEM_NOT_FOUND" });
+    expect(putSpy).not.toHaveBeenCalled();
+
+    const malformedDatabase = makeDatabase("grocery-item-update-malformed");
+    await malformedDatabase.groceryItems.add({
+      ...makeItem("Item-A", "Milk"),
+      normalizedName: "wrong",
+    });
+    const malformedPutSpy = vi.spyOn(
+      malformedDatabase.groceryItems,
+      "put",
+    );
+    await expect(
+      updateGroceryItem("Item-A", { name: "Bread" }, malformedDatabase),
+    ).rejects.toMatchObject({ code: "INVALID_GROCERY_ITEM" });
+    expect(malformedPutSpy).not.toHaveBeenCalled();
+  });
+
+  it("propagates generic read and write failures unchanged", async () => {
+    const readDatabase = makeDatabase("grocery-item-update-read-failure");
+    await readDatabase.groceryItems.add(makeItem("Item-A", "Milk"));
+    const readError = new Error("injected grocery-item read failure");
+    const readSpy = vi
+      .spyOn(readDatabase.groceryItems, "get")
+      .mockRejectedValueOnce(readError);
+
+    await expect(
+      updateGroceryItem("Item-A", { name: "Bread" }, readDatabase),
+    ).rejects.toBe(readError);
+    readSpy.mockRestore();
+
+    const writeDatabase = makeDatabase("grocery-item-update-write-failure");
+    await writeDatabase.groceryItems.add(makeItem("Item-A", "Milk"));
+    const writeError = new Error("injected grocery-item write failure");
+    vi.spyOn(writeDatabase.groceryItems, "put").mockRejectedValueOnce(
+      writeError,
+    );
+
+    await expect(
+      updateGroceryItem("Item-A", { name: "Bread" }, writeDatabase),
+    ).rejects.toBe(writeError);
+  });
+
+  it("performs one put for real updates and propagates put failures unchanged", async () => {
+    const database = makeDatabase("grocery-item-update-write-count");
+    await database.groceryItems.add(makeItem("Item-A", "Milk"));
+    vi.spyOn(Date, "now").mockReturnValue(200);
+    const groceryAdd = vi.spyOn(database.groceryItems, "add");
+    const groceryPut = vi.spyOn(database.groceryItems, "put");
+    const groceryDelete = vi.spyOn(database.groceryItems, "delete");
+
+    await updateGroceryItem(
+      "Item-A",
+      {
+        name: "Bread",
+        categoryId: "bakery",
+        defaultQuantity: 1.5,
+        defaultUnit: "loaf",
+      },
+      database,
+    );
+    expect(groceryAdd).not.toHaveBeenCalled();
+    expect(groceryPut).toHaveBeenCalledTimes(1);
+    expect(groceryDelete).not.toHaveBeenCalled();
+
+    const constraintDatabase = makeDatabase("grocery-item-update-put-constraint");
+    await constraintDatabase.groceryItems.add(makeItem("Item-B", "Milk"));
+    const constraint = new Dexie.ConstraintError("injected update constraint");
+    vi.spyOn(constraintDatabase.groceryItems, "put").mockRejectedValueOnce(
+      constraint,
+    );
+    const originalWhere = constraintDatabase.groceryItems.where.bind(
+      constraintDatabase.groceryItems,
+    );
+    const whereSpy = vi
+      .spyOn(constraintDatabase.groceryItems, "where")
+      .mockImplementation(originalWhere);
+
+    const error = await updateGroceryItem(
+      "Item-B",
+      { name: "Bread" },
+      constraintDatabase,
+    ).catch((caught: unknown) => caught);
+    expect(error).toBe(constraint);
+    expect(whereSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not modify shopping-list entries, associations, lists, stores, branches, or unrelated items", async () => {
+    const database = makeDatabase("grocery-item-update-related-records");
+    await database.groceryItems.add({
+      ...makeItem("Item-A", "Milk"),
+      createdAt: 10,
+      updatedAt: 10,
+    });
+    await database.groceryItems.add(makeItem("Item-B", "Bread"));
+    await database.storeItemAssociations.add({
+      id: "Assoc-A",
+      storeBranchId: "Branch-A",
+      groceryItemId: "Item-A",
+    } as never);
+    await database.shoppingListEntries.add({
+      id: "Entry-A",
+      shoppingListId: "List-A",
+      groceryItemId: "Item-A",
+      quantity: 3.5,
+      unit: "can",
+    } as never);
+    await database.storeBranches.add({ id: "Branch-A", storeId: "Store-A" } as never);
+    await database.shoppingLists.add({ id: "List-A", storeBranchId: "Branch-A" } as never);
+    await database.stores.add({ id: "Store-A", name: "Market" } as never);
+
+    const beforeAssociations = await database.storeItemAssociations.toArray();
+    const beforeEntries = await database.shoppingListEntries.toArray();
+    const beforeLists = await database.shoppingLists.toArray();
+    const beforeBranches = await database.storeBranches.toArray();
+    const beforeStores = await database.stores.toArray();
+    const beforeUnrelated = await database.groceryItems.get("Item-B");
+    vi.spyOn(Date, "now").mockReturnValue(200);
+
+    const putSpies = [
+      vi.spyOn(database.storeItemAssociations, "put"),
+      vi.spyOn(database.shoppingListEntries, "put"),
+      vi.spyOn(database.shoppingLists, "put"),
+      vi.spyOn(database.storeBranches, "put"),
+      vi.spyOn(database.stores, "put"),
+    ];
+    const addSpies = [
+      vi.spyOn(database.storeItemAssociations, "add"),
+      vi.spyOn(database.shoppingListEntries, "add"),
+      vi.spyOn(database.shoppingLists, "add"),
+      vi.spyOn(database.storeBranches, "add"),
+      vi.spyOn(database.stores, "add"),
+    ];
+    const deleteSpies = [
+      vi.spyOn(database.storeItemAssociations, "delete"),
+      vi.spyOn(database.shoppingListEntries, "delete"),
+      vi.spyOn(database.shoppingLists, "delete"),
+      vi.spyOn(database.storeBranches, "delete"),
+      vi.spyOn(database.stores, "delete"),
+    ];
+
+    await updateGroceryItem(
+      "Item-A",
+      {
+        name: "Whole Milk",
+        defaultQuantity: 4,
+        defaultUnit: "bottle",
+      },
+      database,
+    );
+
+    expect(await database.storeItemAssociations.toArray()).toEqual(
+      beforeAssociations,
+    );
+    expect(await database.shoppingListEntries.toArray()).toEqual(beforeEntries);
+    expect(await database.shoppingLists.toArray()).toEqual(beforeLists);
+    expect(await database.storeBranches.toArray()).toEqual(beforeBranches);
+    expect(await database.stores.toArray()).toEqual(beforeStores);
+    expect(await database.groceryItems.get("Item-B")).toEqual(beforeUnrelated);
+    await expect(database.shoppingListEntries.get("Entry-A")).resolves
+      .toMatchObject({ quantity: 3.5, unit: "can" });
+    for (const spy of [...putSpies, ...addSpies, ...deleteSpies]) {
       expect(spy).not.toHaveBeenCalled();
     }
   });

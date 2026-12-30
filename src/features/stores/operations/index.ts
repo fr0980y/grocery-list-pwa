@@ -13,18 +13,25 @@ export {
   listGroceryItems,
   getGroceryItem,
   createGroceryItem,
+  updateGroceryItem,
   GroceryCatalogRetrievalError,
   GroceryCatalogCreationError,
+  GroceryCatalogUpdateError,
   INVALID_GROCERY_ITEM_NAME,
   INVALID_CATEGORY_ID,
   INVALID_DEFAULT_QUANTITY,
   INVALID_DEFAULT_UNIT,
   GROCERY_ITEM_NAME_CONFLICT,
+  INVALID_GROCERY_ITEM_ID,
+  NO_GROCERY_ITEM_UPDATE_FIELDS,
+  GROCERY_ITEM_NOT_FOUND,
 } from "./grocery-items";
 export type {
   GroceryCatalogRetrievalErrorCode,
   CreateGroceryItemInput,
   GroceryCatalogCreationErrorCode,
+  UpdateGroceryItemInput,
+  GroceryCatalogUpdateErrorCode,
 } from "./grocery-items";
 export * from "./associations";
 export * from "./shopping-list-entries";
