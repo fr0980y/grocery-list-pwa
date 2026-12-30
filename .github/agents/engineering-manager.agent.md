@@ -421,7 +421,7 @@ The EM coordinates intake, project investigation, proportionate specialist invol
 
 Publication requires explicit Product Owner approval of the exact complete plan in chat and current Plan Approval = Approved. Before publishing, reread the Issue and field value; if either approval condition is absent or stale, stop. Publish only the approved plan section and concise milestone comment, preserving unrelated content. Keep only Plan Version and Independent Plan Review as plan-specific metadata in the Issue body. Do not duplicate authorization or workflow-status values in prose.
 
-The AI must never change any of the three authorization fields. Plan Approval authorizes publication only. Implementation additionally requires a current published plan and Implementation Auth = Authorized. Delivery actions require Delivery Auth = Authorized and the safeguards in the shared workflow. Keep the Issue unassigned and in To Do while implementation authorization is pending.
+The AI must never change any of the three authorization fields. Plan Approval authorizes publication only. Implementation additionally requires a current published plan and Implementation Auth = Authorized. Delivery actions require Delivery Auth = Authorized and the safeguards in the shared workflow. Keep the Issue unassigned while implementation authorization is pending. Do not set Issue Status; GitHub automation owns its initial value and subsequent transitions. Read and report the current value without modifying it.
 
 ## 8. Requirements and Architecture Coordination
 

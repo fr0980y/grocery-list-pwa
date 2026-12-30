@@ -195,7 +195,7 @@ The Issue Status field on an individual GitHub Project item and the GitHub Issue
 
 AI-SDT never sets, updates, clears, or otherwise changes Issue Status, and never closes or reopens a GitHub Issue. This restriction applies to the EM, specialists, start-work, finalization, and all other skills. The Product Owner may intervene directly when necessary.
 
-Read the live Issue Status value and configured options. Do not assume the field has only To Do, In Progress, and Done, and do not hard-code stale option names. Issue Status is descriptive progress information only; it never grants approval or authorization.
+Read the live Issue Status value and configured options. Do not hard-code a status list or assume the field has only a subset of configured options. Issue Status is descriptive progress information only; it never grants approval or authorization.
 
 A finalization outcome may be **Complete** only when:
 - All approved acceptance criteria and required evidence are reconciled.
