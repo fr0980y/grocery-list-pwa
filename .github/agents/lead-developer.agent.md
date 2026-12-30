@@ -129,7 +129,7 @@ Ask focused clarification questions when essential information is unavailable.
 
 Do not repeatedly request information already established in approved project documentation or the assigned GitHub Issue.
 
-Do not begin implementation merely because an Issue exists or has been moved to To Do. Verify Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized in the Issue Fields.
+Do not begin implementation merely because an Issue exists or its Issue Status indicates that work may proceed. Verify Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized in the Issue Fields.
 
 ### 4.2 Inspect the Existing Implementation
 
