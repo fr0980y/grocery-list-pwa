@@ -903,7 +903,7 @@ Use one of these explicit outcomes:
 
 Missing, truncated, contradictory, or unverifiable evidence is not presumed satisfactory. If PRR is required but unavailable or Blocked, do not treat the gate as passed and do not create the PR. Not applicable is an EM gate-selection disposition, not a PRR assessment outcome.
 
-Preserve the PRR handoff as durable Issue evidence. Record the reviewer role, pinned model, reviewed revision/commit and diff scope, outcome, findings and classifications, evidence, limitations, and dispositions. A transient handoff or chat-only summary is insufficient for managed work.
+Preserve the PRR handoff as durable project evidence. Record the reviewer role, pinned model, reviewed revision/commit and diff scope, outcome, findings and classifications, evidence, limitations, and dispositions in the originating Issue; when no Issue exists, preserve it in the PR discussion or another existing durable project record. A transient handoff or chat-only summary is insufficient for managed work.
 
 ### 10.5 QA responsibilities
 
