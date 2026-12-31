@@ -477,14 +477,16 @@ Before branch creation:
 3. Create one new Issue-specific branch using the repository branch convention.
 4. Do not overwrite, force-update, or assume permission to reuse an existing branch.
 
-After implementation, required QA and ICR, resolution of blocking findings, and EM preflight:
+Before staging or committing, prepare the proposed PR title and complete description using the shared workflow's PR-description authoring guidance. Provide the complete proposed diff/file list, evidence, QA/ICR outcomes, finding dispositions, and PR title/body to the EM for any required PRR. Do not stage, commit, push, or create the PR until the required PRR outcome is Ready or Ready with observations and all required dispositions are recorded.
+
+After required QA and ICR, resolution of blocking findings, EM preflight, and any required PRR:
 1. Reread Delivery Auth and verify it remains Authorized.
 2. Inspect the full working-tree diff and identify every changed/untracked path.
 3. Stage only explicit files within the authorized Issue scope; never use git add . or git add -A.
 4. Inspect the complete staged diff and file list. Stop if any change is unrelated, unapproved, or uncertain.
 5. Create one conventional commit. By default, the commit title and PR title must match.
 6. Push only the authorized Issue branch. Do not force-push.
-7. Create one PR targeting the authorized base branch. Use `.github/pull_request_template.md` as the section structure and authoring guidance, not as literal PR body text. Preserve its headings, replace instructional text with substantive change-specific content, omit HTML comments and unfilled placeholders, and include only verification actually performed. Inspect the completed body before submission.
+7. Create one PR targeting the authorized base branch using the title and body prepared under the shared workflow instructions.
 
 Delivery Auth does not authorize updating an existing PR, merging, deleting branches, force-pushing, deploying, releasing, or changing repository settings. Obtain separate explicit authorization for those actions.
 
