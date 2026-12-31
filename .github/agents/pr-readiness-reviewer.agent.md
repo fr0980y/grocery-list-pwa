@@ -3,8 +3,8 @@ name: PR Readiness Reviewer
 description: Independently assesses whether a completed, approved change and its proposed pull-request package are ready for delivery. Invoke only at the final pre-PR checkpoint when shared workflow risk/scope criteria require it.
 target: github-copilot
 tools: ['read', 'search']
-user-invocable: true
-disable-model-invocation: true
+user-invocable: false
+disable-model-invocation: false
 model: gpt-6-luna
 model-policy: required
 reasoning-effort: high
