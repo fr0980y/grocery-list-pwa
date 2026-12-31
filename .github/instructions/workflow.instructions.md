@@ -1174,14 +1174,13 @@ The preflight includes verifying, as applicable:
 - The actual changed files and complete diff have been inspected.
 - Required automated checks and verification have passed.
 - Required QA and ICR assessments have passed.
-- Required PRR has returned Ready or Ready with observations, or the EM has documented why PRR is not applicable.
 - Required findings have been resolved or have an explicitly approved disposition.
 - Relevant documentation and code documentation have been updated.
 - No unrelated or unapproved changes are included.
 - Known limitations and remaining risks are disclosed.
 - A clear PR title, description, implementation summary, and verification evidence are available.
 
-The EM's preflight is a coordination and completeness check, not a replacement for QA, ICR, or a required PRR. It is not an additional independent quality gate. A required PRR is a separate independent readiness gate. The EM must not characterize work as PR-ready when required checks remain incomplete, PRR is unavailable/blocked, or blocking findings remain unresolved.
+The EM's preflight is a coordination and completeness check, not a replacement for QA, ICR, or a required PRR. It is not an additional independent quality gate. After the preflight passes, the EM invokes PRR when Section 10.4 requires it. A required PRR is a separate independent readiness gate; the change is not PR-ready until it returns Ready or Ready with observations and all Should-fix findings have documented dispositions. The EM must not characterize work as PR-ready when required checks remain incomplete, PRR is unavailable/blocked, or blocking findings remain unresolved.
 
 The preflight and PRR do not themselves authorize PR creation or any other consequential Git operation. The EM may proceed with the narrowly listed delivery actions only when Delivery Auth = Authorized and every condition in Section 6.4 is satisfied.
 
