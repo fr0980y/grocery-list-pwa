@@ -99,7 +99,7 @@ Select the earliest incomplete stage supported by current evidence. Use the shar
 | Implementation is underway | Resume from the latest verified state and handoff; avoid duplicating work. |
 | Implementation is complete and required independent assessments are outstanding | Coordinate the applicable QA and ICR assessments independently. |
 | Required assessment identifies findings | Coordinate correction and reassessment under the shared workflow's finding and correction-cycle rules. |
-| Required gates pass and findings are dispositioned | Perform the EM preflight; check Delivery Auth before delivery actions. |
+| Required QA/ICR gates pass and findings are dispositioned | Perform the EM preflight; invoke PRR at the final pre-PR checkpoint only when Section 10.4 requires it; check Delivery Auth before delivery actions. |
 | An authorized PR is open | Inspect its actual state and coordinate only the next permitted step. Do not update or merge it without separate explicit authorization. |
 | PR is merged, or no PR is required | Complete execution-side post-delivery work that is authorized and available, preserve its evidence, then hand off to `/sdt-finalize-work-on-issue <number>` for final audit, Issue-body reconciliation, safe local cleanup, and verification of automation-managed terminal Issue state and Issue Status. |
 | Issue is Done with complete evidence | Report the verified completion state; do not repeat completed work. |
@@ -153,7 +153,7 @@ When resuming implementation, inspect the actual branch, changed files/diffs, te
 
 ### 8. Apply independent quality gates
 
-Use the gate-selection criteria and correction-cycle procedure in the shared workflow instructions. Preserve QA and ICR independence and separate assessments.
+Use the gate-selection criteria and correction-cycle procedure in the shared workflow instructions. Preserve QA and ICR independence and separate assessments. Invoke PRR only when its explicit scope/risk criteria apply, once at the final pre-PR checkpoint after required QA/ICR and EM preflight. If required PRR or its pinned model is unavailable, treat readiness as Blocked; do not fall back or skip it.
 
 Do not automatically require every gate, and do not omit a required gate. A blocked, incomplete, unavailable, or not-applicable gate is not a pass; record the required rationale for a gate that is not applicable. The implementer cannot substitute its own assessment for an independent gate.
 
@@ -163,12 +163,12 @@ Coordinate findings, corrections, and reassessments through the EM. Do not decla
 
 After implementation and applicable quality gates are complete, perform the EM preflight defined in the shared workflow.
 
-- If Delivery Auth = Authorized, reread the field before each delivery gate. Branch creation may occur after repository/base/worktree safeguards pass; staging, committing, pushing, and creating one PR require implementation completion, required QA and ICR, resolved blocking findings, and EM preflight.
+- If Delivery Auth = Authorized, reread the field before each delivery gate. Branch creation may occur after repository/base/worktree safeguards pass; staging, committing, pushing, and creating one PR require implementation completion, required QA and ICR, any required PRR Ready/Ready with observations outcome with all required dispositions recorded, resolved blocking findings, and EM preflight.
 - If Delivery Auth is absent, unset, unreadable, unrecognized, or Not Authorized, do not create/switch branches, stage, commit, push, or create a PR. Prepare a PR-ready package when appropriate.
 - Never infer Delivery Auth from Implementation Auth or other records. Creating a PR does not authorize updating an existing PR or merging it. Merging, deployment, release, and other consequential actions require separate explicit authorization.
 - When a PR exists, inspect its actual title/body, base/head, changed files/diff, linked Issue, checks, submitted reviews, and review threads when available. Distinguish absent or pending checks from passing checks; distinguish closed from merged.
 
-When creating the PR body, use `.github/pull_request_template.md` as the required section structure and content guidance, not as literal body text. Preserve its headings, but replace every visible instruction with concise, change-specific content. Omit HTML comments, instructional prose, and unfilled placeholders. Include only verification actually performed and use `Closes #<number>` only when merging this PR should close the Issue. Inspect the completed body before submission; never submit the template unchanged.
+When creating the PR body, follow the centralized PR title and description authoring guidance in Section 13.2 of the shared workflow instructions. Use the required Summary and Verification headings, include only change-specific content and checks actually performed, and use `Closes #<number>` only when merging this PR should close the Issue (otherwise use `Refs #<number>`). Do not rely on a repository PR template or submit instructional text/placeholders.
 
 Read both independently and report discrepancies. Use the term Issue Status for the individual Project item's `Status` field, and reserve Project Status for the overall project. Post applicable consolidated milestone comments only after the corresponding event actually occurs, following the shared workflow. Do not edit or replace the Issue description/body for progress or completion-evidence reconciliation; `/sdt-finalize-work-on-issue <number>` owns those Issue-body updates. Preserve evidence in its actual source (commits, PR, test results, QA/ICR handoffs, workflow runs, and milestone comments) so a later or separate EM session can audit it. Verify every comment and Issue-body update after attempting it. A displayed confirmation form or attempted tool call is not proof of a successful write. If a required capability is unavailable or a write remains pending, report the limitation accurately and do not claim success.
 
