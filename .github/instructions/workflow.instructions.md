@@ -173,10 +173,11 @@ A typical managed workflow follows this sequence, adjusted to the assignment:
 8. Applicable independent QA and ICR.
 9. Consolidation and disposition of findings by the EM.
 10. Corrections and reassessment when required.
-11. Final verification of acceptance criteria and deliverables.
-12. Verify the automation-managed Issue Status and GitHub Issue state; report discrepancies.
-13. Delivery report and, when applicable, presentation of a PR-ready package to the user.
-14. Verify Delivery Auth = Authorized before the bounded delivery sequence; all excluded consequential actions remain separately unauthorized.
+11. Engineering Manager preflight and, when required by Section 10.4, independent PR Readiness Review (PRR).
+12. Final verification of acceptance criteria and deliverables.
+13. Verify the automation-managed Issue Status and GitHub Issue state; report discrepancies.
+14. Delivery report and, when applicable, presentation of a PR-ready package to the user.
+15. Verify Delivery Auth = Authorized before the bounded delivery sequence; all excluded consequential actions remain separately unauthorized.
 
 The EM may simplify or combine activities when they are unnecessary, but must not omit required approval, authorization, independent review, or security safeguards.
 
@@ -203,6 +204,18 @@ The EM owns planning coordination and must:
 10. After the Product Owner explicitly approves the exact plan version presented in chat, reread the Issue and relevant comments to detect intervening changes. That explicit approval authorizes publication of that plan version only. Update only the existing Issue's `Implementation Plan` section (or add it if absent), preserving all unrelated content and decisions. Verify that the Plan Approval Issue Field is Approved before publishing. The Product Owner's explicit approval in chat and this field value must both correspond to the exact complete plan version being published. Record only Plan Version and Independent Plan Review as plan-specific metadata in the Issue body. Do not add textual copies of the three authorization fields or obsolete lifecycle status fields. The AI must never change an authorization field. Add one concise milestone comment summarizing the published plan version, independent-review disposition, and Product Owner approval; do not duplicate the complete plan. If intervening Issue changes make the approved plan stale, reconcile them in chat and obtain approval for any materially changed plan before writing. If a safe, minimal update cannot be made, do not write; report the limitation.
 11. Read the Issue body and comments again after the write. Publication is complete only when the exact approved plan version, plan-specific metadata, and milestone comment are present, and the Plan Approval Issue Field remains Approved. A tool invocation, displayed confirmation form, or unsubmitted form is not evidence of a successful write. If either write fails or cannot be verified, report the incomplete part and do not claim publication. Confirm the publication result to the Product Owner, including the Issue URL, plan version, review disposition, and remaining decisions. Do not begin implementation during plan publication. The implementation gate is evaluated separately from the current Issue Field values.
 
+### Plan versioning
+
+Use whole-number implementation-plan versions only:
+
+- The first complete proposed plan is Version 1.
+- Increment by one for each materially revised complete plan presented for Product Owner approval: Version 2, Version 3, and so on.
+- Do not use decimal, dotted, lettered, semantic, or date-based plan versions.
+- Continue from the latest version recorded for the same Issue; do not restart numbering when a planning session resumes.
+- Preserve historical version labels. Do not rewrite previously published Issue history merely to normalize it. If a legacy decimal-version plan is materially revised, assign the next whole number above its prior numeric value (for example, 2.1 becomes 3).
+- A purely editorial correction that does not change plan meaning may retain its current version. A material change to scope, approach, dependencies, verification, or deliverables requires the next version.
+- The Plan Version metadata in the Issue must match the exact complete plan version explicitly approved in chat and published.
+
 ### Plan publication and Issue Field authorization
 
 The three native GitHub Issue Fields are the sole authorization controls:
@@ -219,7 +232,7 @@ Plan publication requires both explicit Product Owner approval of the exact comp
 
 Implementation requires Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized for the same Issue. Plan approval authorizes publication only. Implementation authorization is separate and does not authorize delivery actions.
 
-Delivery authorization is independent of implementation authorization. Delivery Auth = Authorized permits only the bounded actions in Section 6.4: create an Issue-specific branch, and—after implementation, required QA and ICR, resolution of blocking findings, and EM preflight—stage approved files, commit, push that branch, and create one PR. It does not authorize updating an existing PR, merging, deleting branches, force-pushing, deployment, release, or repository settings changes.
+Delivery authorization is independent of implementation authorization. Delivery Auth = Authorized permits only the bounded actions in Section 6.4: create an Issue-specific branch, and—after implementation, required QA and ICR, any required PRR, resolution of blocking findings, and EM preflight—stage approved files, commit, push that branch, and create one PR. It does not authorize updating an existing PR, merging, deleting branches, force-pushing, deployment, release, or repository settings changes.
 
 All authorization is Issue-specific; parent and sibling Issues do not inherit it. If scope or the approved plan materially changes, stop affected work. The Product Owner must reset Plan Approval to Not Approved and both authorization fields to Not Authorized before approving the revised plan and reauthorizing subsequent stages. Agents must never perform these resets.
 
@@ -543,11 +556,11 @@ If Plan Approval or Implementation Auth is missing, unset, unreadable, unrecogni
 Delivery Auth = Authorized is the Product Owner's explicit, Issue-specific authorization for this bounded delivery sequence:
 
 1. Create and check out one new Issue-specific branch in the local working repository from the verified base branch. This may occur before implementation when Delivery Auth is Authorized and repository, base-freshness, and clean-working-tree safeguards are satisfied. Use the local terminal/execute capability; creating a remote branch through GitHub does not switch the user's local workspace. Verify the active local branch after checkout. If the Issue branch already exists, inspect and safely reuse it only when its history and changes are attributable to this Issue; never overwrite or force-update it.
-2. After implementation is complete, all required QA and ICR gates have passed, blocking findings are resolved, and EM preflight is complete, stage only approved paths.
+2. After implementation is complete, all required QA and ICR gates have passed, blocking findings are resolved, and EM preflight is complete, confirm that any required PRR has returned Ready or Ready with observations with all required finding dispositions recorded; only then stage approved paths.
 3. Inspect the staged file list and complete staged diff.
 4. Create one conventional commit.
 5. Push only the authorized branch; do not force-push.
-6. Create one PR targeting the authorized base branch, using the repository PR template. The commit title and PR title should match by default.
+6. Create one PR targeting the authorized base branch using the PR title and description prepared under Section 13.2. The commit title and PR title should match by default.
 
 Before each delivery action, reread Delivery Auth and verify it remains Authorized for this Issue. If missing, unset, unreadable, unrecognized, or Not Authorized, stop. Do not infer permission from Implementation Auth, plan approval, chat, Issue text/comments, Status, assignment, parent/sibling Issues, Copilot permissions, or tool availability.
 
@@ -774,14 +787,14 @@ QA and ICR are separate quality responsibilities. They are applied according to 
 
 The following baseline requirements apply:
 
-| Change category | QA | Independent Code Review |
-|---|---|---|
-| Application code changes | Required | Required |
-| Test code or test-infrastructure changes | Required | Required |
-| Architecture or technical design | As applicable | Required |
-| Product or process documentation | Content and consistency checks; independent QA when applicable | As applicable |
-| Security-sensitive changes | Required as applicable to the behavior | Required |
-| Minor administrative or formatting changes | Proportionate verification | Proportionate review |
+| Change category | QA | Independent Code Review | PR Readiness Review |
+|---|---|---|---|
+| Application code changes | Required | Required | Required only when Section 10.4 trigger criteria apply |
+| Test code or test-infrastructure changes | Required | Required | Required only when Section 10.4 trigger criteria apply |
+| Architecture or technical design | As applicable | Required | Required when Section 10.4 trigger criteria apply |
+| Product or process documentation | Content and consistency checks; independent QA when applicable | As applicable | Normally not required; apply Section 10.4 for consequential guidance |
+| Security-sensitive changes | Required as applicable to the behavior | Required | Required when Section 10.4 trigger criteria apply |
+| Minor administrative or formatting changes | Proportionate verification | Proportionate review | Normally not required |
 
 The EM determines the specific scope of applicable checks during planning and records the requirements and rationale in the Issue when work is tracked.
 
@@ -815,7 +828,7 @@ ICR must be independent of the implementation being reviewed. The implementer mu
 - Assign both when the work requires both.
 - Assign only the applicable gate or gates when the nature of the work does not warrant the others.
 - High-risk work receives all applicable independent assessments and safeguards.
-- QA and ICR may run in parallel when they can independently evaluate the completed work.
+- QA and ICR may run in parallel when they can independently evaluate the completed work. PRR runs at the final readiness checkpoint after required QA and ICR outcomes are available.
 - The implementer must not approve their own work in place of a required independent gate.
 - The EM coordinates reviews, consolidates findings, and tracks resolution.
 - Efficiency, small assignment size, or scheduling convenience must not be used to bypass a required gate.
@@ -824,7 +837,75 @@ The EM records applicable gates and their rationale during planning. A gate that
 
 An exception that materially weakens assurance or bypasses an otherwise required independent assessment requires explicit user approval and documentation.
 
-### 10.4 QA responsibilities
+### 10.4 PR Readiness Review requirements
+
+PR Readiness Review (PRR) is a separate, read-only independent gate that evaluates whether a completed change and its proposed pull-request package are ready to be presented for delivery. It complements QA and ICR; it does not repeat or replace either assessment.
+
+#### Invocation criteria
+
+The EM must require one PRR assessment for a proposed PR when the change has any of these characteristics:
+
+- High risk, regardless of assignment size.
+- Substantial scope or significant cross-layer integration.
+- Persistence, schema, migration, transaction, or data-integrity impact.
+- Material security or privacy implications.
+- Material reliability, compatibility, or failure-recovery implications.
+- Significant architectural change or public API/contract change.
+- Coordinated implementation across multiple specialist roles.
+- A material change to core workflow, authorization, or quality safeguards.
+- The Product Owner explicitly requests PRR.
+
+Evaluate the complete proposed PR, not each linked Issue independently. One PR containing multiple related Issues receives one PRR assessment scoped to the combined change.
+
+PRR is normally **not required** for adaptive low-risk work, work that will not produce a PR, documentation-only changes, formatting or administrative changes, or a small targeted correction that does not materially affect architecture, persistence, data integrity, security, privacy, reliability, compatibility, public contracts, or approved scope. The EM records a concise rationale when PRR is not required for managed work.
+
+#### Cost and invocation controls
+
+- Invoke PRR only at the final pre-PR readiness checkpoint, after implementation is complete, required QA and ICR have passed, blocking findings are resolved, and the EM preflight is complete.
+- Prepare the complete proposed diff/file list, approved Issue or explicit approved task scope, approved implementation plan when one was required, requirements/architecture context, verification evidence, final QA and ICR assessments (or documented Not applicable rationales), finding dispositions, and proposed PR title/body before invoking PRR.
+- Perform one initial assessment for each proposed PR that meets the trigger criteria. Do not invoke PRR during intake, planning, routine implementation progress, or merely to obtain a second opinion on unchanged work.
+- Do not invoke PRR separately for every Issue, sub-issue, commit, file, or minor correction. Reassess only after a correction materially changes the reviewed implementation or PR package.
+- Do not ask PRR to rerun the test suite, repeat QA's criterion-by-criterion functional verification, or reproduce ICR's code-quality review. It evaluates the evidence and performs its own readiness/scope/evidence reconciliation.
+- The PRR agent is pinned to gpt-6-luna with model-policy required and high reasoning effort. Do not substitute another model, use automatic model selection, or silently fall back. If the required model is unavailable, a required PRR is Blocked and PR creation must wait.
+- PRR is a conditional specialist, not a default participant in every managed workflow. The EM must apply these thresholds rather than invoking it reflexively.
+
+#### Review scope and independence
+
+The PRR independently evaluates the actual proposed change and delivery package against:
+
+- Approved Issue scope, acceptance criteria, published implementation plan, and relevant dependencies.
+- Applicable requirements, architecture, technical decisions, security constraints, and repository conventions.
+- The complete changed-file list and diff, including unintended, missing, or out-of-scope changes.
+- Implementation and documentation completeness, including required code documentation.
+- Verification evidence and whether claims accurately reflect checks actually performed.
+- Final QA and ICR outcomes, reviewed revision/commit, unresolved findings, and correction history.
+- Risks, known limitations, and whether each finding has an appropriate disposition.
+- Proposed PR title and description for accuracy, traceability, scope, and verification claims.
+
+The PRR must not repeat the detailed functional test design/execution assigned to QA or the detailed code-quality review assigned to ICR. It must identify material gaps or contradictions in those assessments and evidence rather than silently accepting unsupported claims.
+
+The PRR is read-only. It must not edit files, tests, Issues, Project fields, PR descriptions, or other records; implement or assign corrections; change requirements or scope; waive findings; approve exceptions; authorize delivery; or create/update/merge a PR. The EM coordinates all follow-up. The PRR must not represent its readiness outcome as Product Owner approval.
+
+#### Findings and outcomes
+
+Classify each finding as:
+
+- **Must-fix:** A material defect, scope/acceptance gap, missing required evidence or gate, unresolved blocker, material risk, or inaccurate PR claim that prevents PR readiness. Must-fix findings cannot be self-waived or dispositioned away by the PRR.
+- **Should-fix:** A meaningful concern that should be corrected or explicitly dispositioned before readiness. The EM records the rationale, impact, owner, and disposition. Obtain Product Owner direction when disposition would change approved scope, requirements, architecture, risk acceptance, or another reserved decision.
+- **Optional:** A non-blocking improvement or observation that does not prevent readiness and does not require a correction cycle.
+
+Use one of these explicit outcomes:
+
+- **Ready:** No Must-fix or unresolved Should-fix findings remain.
+- **Ready with observations:** No Must-fix findings remain and all Should-fix findings have documented dispositions; optional observations may remain.
+- **Requires revision:** One or more Must-fix findings or unresolved Should-fix findings require correction or disposition.
+- **Blocked:** Required inputs, evidence, reviewer capability, or the pinned model are unavailable or materially insufficient to complete a reliable assessment.
+
+Missing, truncated, contradictory, or unverifiable evidence is not presumed satisfactory. If PRR is required but unavailable or Blocked, do not treat the gate as passed and do not create the PR. Not applicable is an EM gate-selection disposition, not a PRR assessment outcome.
+
+Preserve the PRR handoff as durable project evidence. Record the reviewer role, pinned model, reviewed revision/commit and diff scope, outcome, findings and classifications, evidence, limitations, and dispositions in the originating Issue; when no Issue exists, preserve it in the PR discussion or another existing durable project record. A transient handoff or chat-only summary is insufficient for managed work.
+
+### 10.5 QA responsibilities
 
 The QA Engineer evaluates whether the implementation satisfies approved requirements and acceptance criteria.
 
@@ -840,7 +921,7 @@ Responsibilities include, as appropriate:
 
 QA findings must be supported by available evidence. The QA Engineer must distinguish tests actually executed from tests recommended but not performed. For managed work, provide a criterion-by-criterion assessment identifying each approved acceptance criterion, its outcome (fully met, partially met, not met, unverified, or genuinely not applicable), and the supporting verification evidence or reason. A general suite-level Pass is not a substitute for these individual results. Do not change approved criteria or treat an accepted exception as proof that a criterion was met.
 
-### 10.5 Independent Code Review responsibilities
+### 10.6 Independent Code Review responsibilities
 
 The Independent Code Reviewer evaluates implementation quality independently of the Developer.
 
@@ -856,7 +937,7 @@ Responsibilities include, as appropriate:
 
 The Code Reviewer should inspect the implementation and challenge assumptions rather than relying exclusively on the Developer's description or test results. For managed work, check that the implementation and the evidence presented are consistent with the approved scope and acceptance criteria; identify omitted criteria, unsupported completion claims, or discrepancies between the implementation, handoffs, and verification record. This review does not replace QA's independent criterion-by-criterion functional verification.
 
-### 10.6 Gate outcomes
+### 10.7 Gate outcomes
 
 Each required review must report a clear outcome and supporting findings.
 
@@ -874,28 +955,28 @@ A blocked or incomplete review must not be represented as a pass.
 
 For managed work, preserve each final QA and ICR assessment in a durable source that a later EM/finalizer session can retrieve. The record must identify the reviewer role, reviewed revision/commit, gate outcome, criterion-level QA outcomes and evidence, ICR findings and severity/blocking disposition, correction-cycle references, and final reassessment result. Use the originating Issue's milestone comments or another existing, accessible review artifact; link the source from Completion Evidence when appropriate. A transient agent handoff or chat-only summary is not sufficient durable evidence. Do not create unnecessary repository report files or exceed authorized changed-file scope merely to preserve a report. If the assessment cannot be retrieved later, report it as Unverified rather than inferring its contents.
 
-All applicable required QA and ICR gates must pass before the EM declares normally completed work.
+All applicable required QA and ICR gates must pass before the EM declares normally completed work. When PRR is required for a proposed PR, it must also return Ready or Ready with observations with all required finding dispositions recorded before the change is PR-ready.
 
 The user may explicitly approve an exception to an otherwise required outcome. The exception and its consequences must be documented. User acceptance does not change the original gate outcome or permit the EM to represent an unpassed gate as passed.
 
 ## 11. Correction Cycles
 
-When required QA or ICR assessments identify findings requiring revision, the EM coordinates their resolution.
+When required QA, ICR, or PRR assessments identify findings requiring revision, the EM coordinates their resolution.
 
-QA and ICR share a maximum of three formal correction cycles for the assignment.
+QA, ICR, and any required PRR share a maximum of three formal correction cycles for the assignment.
 
 ### 11.1 What counts as a revision cycle
 
-- Initial QA and ICR assessments do not count.
+- Initial QA, ICR, and PRR assessments do not count.
 - A formal correction assignment following initial assessment opens the first cycle.
-- All findings against the same submitted revision from multiple applicable gates belong in one cycle.
+- All findings against the same submitted revision from QA, ICR, and PRR belong in one cycle.
 - A cycle remains in progress until the revised work is reassessed by all applicable required gates.
 - An interrupted correction that has not been reassessed resumes the same cycle.
 - A cycle completes only when all required reassessments produce determinate outcomes.
 - A blocked or missing assessment is not a pass and does not complete the cycle.
 - If blockers remain after reassessment, the next formal correction assignment opens the next cycle.
 - Newly discovered findings against the same submitted revision belong in the current cycle.
-- Material implementation changes normally require both QA and ICR to reassess. A narrower reassessment must be justified by the EM and consistent with gate requirements.
+- Material implementation changes normally require all affected applicable gates to reassess. For changes to application code or test code/infrastructure, QA and ICR normally reassess; when PRR is required, it reassesses the corrected PR package after the applicable QA/ICR reassessments. A narrower reassessment must be justified by the EM and consistent with gate requirements.
 - Prior findings must be checked for actual resolution.
 - Do not reset the counter by splitting unchanged scope or changing gate ownership.
 - Materially new scope requires an explicit scope decision and, when independently manageable, a separate Issue.
@@ -1023,6 +1104,7 @@ Before reporting an assignment complete, the EM should verify, as applicable:
 - Tests and verification activities reported by agents have reliable supporting evidence.
 - Changed-file scope is appropriate and unrelated modifications are identified.
 - Required QA and ICR gates have passed.
+- When PRR was required for the proposed PR, it returned Ready or Ready with observations with all required dispositions recorded.
 - Documentation and cross-references are accurate and consistent.
 - Relevant code documentation follows `.github/standards/code-documentation.md`.
 - Known defects, limitations, deferred work, and unresolved findings are disclosed.
@@ -1061,14 +1143,29 @@ Creating or updating a PR is not authorized by implementation approval. Delivery
 
 For work that does not require a PR, `/sdt-finalize-work-on-issue <number>` is still the mandatory final audit. AI-SDT reconciles evidence and verifies Issue Status and Issue state. If configured automation does not close the Issue or transition its Issue Status for the approved delivery path, report the required Product Owner action and do not claim finalization Complete.
 
+#### Pull-request title and description authoring
+
+The Lead Developer prepares a proposed PR title and complete description for EM review before the final readiness checkpoint. The EM ensures the description is accurate and provides it to PRR when PRR is required.
+
+- Use a conventional-commit title. By default, the PR title matches the commit title.
+- Use exactly these two H2 headings in the PR body: **Summary** and **Verification**.
+- Under **Summary**, explain what changed and why, keep the description aligned with approved scope, and identify material behavior or implementation outcomes. Be specific to the PR; do not paste the Issue or implementation plan.
+- Under **Verification**, list only checks actually performed and their observed results. Include relevant focused/full tests, lint, type-check, build, or other checks as applicable. For documentation-only, configuration-only, or administrative changes, concise inspection/consistency results are sufficient. Never claim a check that was not run or imply absent/pending CI checks passed.
+- Link the related Issue on a separate final line when applicable. Use **Closes #N** only when merging this PR should close that Issue; otherwise use **Refs #N**. Omit the reference when there is no related Issue.
+- Do not include HTML comments, authoring instructions, unfilled placeholders, generic boilerplate, or unsupported claims.
+- Keep detailed acceptance-criteria evidence, QA/ICR/PRR reports, and correction history in the linked Issue or their durable source. Reference that evidence when useful; do not duplicate lengthy reports in the PR description.
+- Inspect the final title and body for accuracy, completeness, scope alignment, and consistency with actual verification before PR creation.
+
+This guidance replaces any repository PR description template. Do not create or retain a PR template file solely to repeat these instructions.
+
 #### PR-readiness preflight
 
-When presenting work as PR-ready, the EM performs a proportionate preflight based on the actual changes and available evidence.
+When presenting work as PR-ready, the EM performs a proportionate preflight based on the actual changes and available evidence. The EM then invokes PRR only when Section 10.4 requires it. PRR is a separate independent readiness gate, not a substitute for EM preflight, QA, or ICR.
 
 The preflight includes verifying, as applicable:
 
 - The proposed change satisfies its approved scope and acceptance criteria.
-- The actual changed files and diff have been inspected.
+- The actual changed files and complete diff have been inspected.
 - Required automated checks and verification have passed.
 - Required QA and ICR assessments have passed.
 - Required findings have been resolved or have an explicitly approved disposition.
@@ -1077,9 +1174,9 @@ The preflight includes verifying, as applicable:
 - Known limitations and remaining risks are disclosed.
 - A clear PR title, description, implementation summary, and verification evidence are available.
 
-The EM's preflight is a coordination and delivery check, not a replacement for QA or ICR and not an additional independent quality gate. The EM must not characterize work as PR-ready when required checks remain incomplete or blocking findings remain unresolved.
+The EM's preflight is a coordination and completeness check, not a replacement for QA, ICR, or a required PRR. It is not an additional independent quality gate. After the preflight passes, the EM invokes PRR when Section 10.4 requires it. A required PRR is a separate independent readiness gate; the change is not PR-ready until it returns Ready or Ready with observations and all Should-fix findings have documented dispositions. The EM must not characterize work as PR-ready when required checks remain incomplete, PRR is unavailable/blocked, or blocking findings remain unresolved.
 
-The preflight does not itself authorize PR creation or any other consequential Git operation. The EM may proceed with the narrowly listed delivery actions only when Delivery Auth = Authorized and every condition in Section 6.4 is satisfied.
+The preflight and PRR do not themselves authorize PR creation or any other consequential Git operation. The EM may proceed with the narrowly listed delivery actions only when Delivery Auth = Authorized and every condition in Section 6.4 is satisfied.
 
 ### 13.3 Accepted exceptions
 
@@ -1155,7 +1252,7 @@ For managed work, the GitHub Issue body is the current operational summary; Issu
 
 **Issue body ownership and finalization**
 
-- During execution, preserve evidence in its actual source: implementation handoffs, committed files, test results, QA/ICR reports, PR metadata/reviews/checks, and milestone comments. `sdt-start-work-on-issue` and specialists must not edit the Issue description/body to record progress or completion evidence.
+- During execution, preserve evidence in its actual source: implementation handoffs, committed files, test results, QA/ICR/PRR reports, PR metadata/reviews/checks, and milestone comments. `sdt-start-work-on-issue` and specialists must not edit the Issue description/body to record progress or completion evidence.
 - The EM owns final acceptance-criteria and Completion Evidence reconciliation through `/sdt-finalize-work-on-issue <number>`. The Skill may run at any point, including after an interrupted execution session, to audit verified progress, update the Issue body with supported facts, and report unfinished work. It may run again after delivery for final closeout.
 - Reconcile every approved acceptance criterion against actual implementation, criterion-level QA outcomes, relevant ICR findings, and correction/reassessment evidence. Check only fully satisfied criteria supported by evidence. Keep partial, unmet, unverified, deferred, and not-applicable criteria unchecked; preserve concise dispositions and evidence pointers. An accepted exception does not convert an unmet criterion into a met one. Do not change approved criteria without Product Owner approval.
 - For every existing Completion Evidence field, record actual evidence or an explicit Pending, Not Performed (with reason), or Not Applicable (with reason) disposition. Do not leave a required field blank when its stage is reported complete, use Pending for overdue work, or use Not Applicable to conceal missing work.
@@ -1169,10 +1266,11 @@ The EM posts one concise, consolidated comment for each applicable milestone. Sp
 
 1. **Implementation started:** Post when substantive implementation actually begins. Record the Issue scope, accountable human owner, responsible AI-SDT role(s), and start date. Include the new branch and base branch when one was created under Delivery Auth.
 2. **Implementation and quality complete:** Post only after implementation is complete, all required QA/ICR gates have passed, and blocking findings are resolved. Summarize the change and files, development verification, QA and ICR outcomes, correction-cycle count, material observations and their dispositions, and unresolved limitations. Do not duplicate authorization field values or call a blocked or unperformed gate a pass.
-3. **Review findings and correction plan:** When formal QA/ICR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
-4. **Pull request opened:** After the PR is actually created, record its title and URL, branch, base, commit SHA, changed paths, and the observed status of CI/checks and requested or submitted reviews. Do not claim checks passed when they are pending or absent.
-5. **PR delivery inspection complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the inspection disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
-6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, durable QA/ICR assessment references and outcomes, verification evidence, documentation updates, remaining follow-up, and the observed GitHub Issue state and Issue Status.
+3. **Review findings and correction plan:** When formal QA/ICR/PRR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
+4. **PR readiness review complete:** After the required PRR assessment actually occurs, record its reviewed revision, outcome, findings/classifications, dispositions, limitations, and model. If PRR is not required, do not create this comment; record the EM's gate-selection rationale in the normal handoff.
+5. **Pull request opened:** After the PR is actually created, record its title and URL, branch, base, commit SHA, changed paths, and the observed status of CI/checks and requested or submitted reviews. Do not claim checks passed when they are pending or absent.
+6. **PR delivery inspection complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the inspection disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
+7. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, durable QA/ICR and (when required) PRR assessment references and outcomes, verification evidence, documentation updates, remaining follow-up, and the observed GitHub Issue state and Issue Status.
 
 Do not post comments for every command, routine file edit, or minor status movement. Avoid duplicate milestone comments; inspect existing comments before creating one. Correct factual errors without erasing meaningful history. Material blockers may be reported promptly rather than waiting for the next milestone.
 
