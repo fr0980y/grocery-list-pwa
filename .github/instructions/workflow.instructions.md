@@ -232,7 +232,7 @@ Plan publication requires both explicit Product Owner approval of the exact comp
 
 Implementation requires Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized for the same Issue. Plan approval authorizes publication only. Implementation authorization is separate and does not authorize delivery actions.
 
-Delivery authorization is independent of implementation authorization. Delivery Auth = Authorized permits only the bounded actions in Section 6.4: create an Issue-specific branch, and—after implementation, required QA and ICR, resolution of blocking findings, and EM preflight—stage approved files, commit, push that branch, and create one PR. It does not authorize updating an existing PR, merging, deleting branches, force-pushing, deployment, release, or repository settings changes.
+Delivery authorization is independent of implementation authorization. Delivery Auth = Authorized permits only the bounded actions in Section 6.4: create an Issue-specific branch, and—after implementation, required QA and ICR, any required PRR, resolution of blocking findings, and EM preflight—stage approved files, commit, push that branch, and create one PR. It does not authorize updating an existing PR, merging, deleting branches, force-pushing, deployment, release, or repository settings changes.
 
 All authorization is Issue-specific; parent and sibling Issues do not inherit it. If scope or the approved plan materially changes, stop affected work. The Product Owner must reset Plan Approval to Not Approved and both authorization fields to Not Authorized before approving the revised plan and reauthorizing subsequent stages. Agents must never perform these resets.
 
@@ -1104,6 +1104,7 @@ Before reporting an assignment complete, the EM should verify, as applicable:
 - Tests and verification activities reported by agents have reliable supporting evidence.
 - Changed-file scope is appropriate and unrelated modifications are identified.
 - Required QA and ICR gates have passed.
+- When PRR was required for the proposed PR, it returned Ready or Ready with observations with all required dispositions recorded.
 - Documentation and cross-references are accurate and consistent.
 - Relevant code documentation follows `.github/standards/code-documentation.md`.
 - Known defects, limitations, deferred work, and unresolved findings are disclosed.
@@ -1272,10 +1273,10 @@ The EM posts one concise, consolidated comment for each applicable milestone. Sp
 
 1. **Implementation started:** Post when substantive implementation actually begins. Record the Issue scope, accountable human owner, responsible AI-SDT role(s), and start date. Include the new branch and base branch when one was created under Delivery Auth.
 2. **Implementation and quality complete:** Post only after implementation is complete, all required QA/ICR gates have passed, and blocking findings are resolved. Summarize the change and files, development verification, QA and ICR outcomes, correction-cycle count, material observations and their dispositions, and unresolved limitations. Do not duplicate authorization field values or call a blocked or unperformed gate a pass.
-3. **Review findings and correction plan:** When formal QA/ICR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
+3. **Review findings and correction plan:** When formal QA/ICR/PRR assessments identify findings requiring coordinated correction, post one consolidated comment for that revision cycle. Identify the source reviewer(s), evidence, blocking versus non-blocking observations, required corrections, current cycle number, and disposition owner. Do not create a separate comment for every finding or agent.
 4. **Pull request opened:** After the PR is actually created, record its title and URL, branch, base, commit SHA, changed paths, and the observed status of CI/checks and requested or submitted reviews. Do not claim checks passed when they are pending or absent.
 5. **PR delivery inspection complete:** After the EM inspects the actual PR metadata, diff, changed paths, description, checks, review submissions, and review threads, record the inspection disposition, any findings and their resolution, and whether the PR is ready for the user's merge decision. This is an EM delivery inspection, not an additional independent quality gate.
-6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, durable QA/ICR assessment references and outcomes, verification evidence, documentation updates, remaining follow-up, and the observed GitHub Issue state and Issue Status.
+6. **Work complete:** After merge and post-merge verification, record the merge commit, acceptance-criteria outcome, durable QA/ICR and (when required) PRR assessment references and outcomes, verification evidence, documentation updates, remaining follow-up, and the observed GitHub Issue state and Issue Status.
 
 Do not post comments for every command, routine file edit, or minor status movement. Avoid duplicate milestone comments; inspect existing comments before creating one. Correct factual errors without erasing meaningful history. Material blockers may be reported promptly rather than waiting for the next milestone.
 
