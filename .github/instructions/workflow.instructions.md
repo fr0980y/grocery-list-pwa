@@ -862,7 +862,7 @@ PRR is normally **not required** for adaptive low-risk work, work that will not 
 #### Cost and invocation controls
 
 - Invoke PRR only at the final pre-PR readiness checkpoint, after implementation is complete, required QA and ICR have passed, blocking findings are resolved, and the EM preflight is complete.
-- Prepare the complete proposed diff/file list, approved Issue or explicit approved task scope, current published plan when planning is required, requirements/architecture context, verification evidence, final QA and ICR assessments (or documented Not applicable rationales), finding dispositions, and proposed PR title/body before invoking PRR.
+- Prepare the complete proposed diff/file list, approved Issue or explicit approved task scope, approved implementation plan when one was required, requirements/architecture context, verification evidence, final QA and ICR assessments (or documented Not applicable rationales), finding dispositions, and proposed PR title/body before invoking PRR.
 - Perform one initial assessment for each proposed PR that meets the trigger criteria. Do not invoke PRR during intake, planning, routine implementation progress, or merely to obtain a second opinion on unchanged work.
 - Do not invoke PRR separately for every Issue, sub-issue, commit, file, or minor correction. Reassess only after a correction materially changes the reviewed implementation or PR package.
 - Do not ask PRR to rerun the test suite, repeat QA's criterion-by-criterion functional verification, or reproduce ICR's code-quality review. It evaluates the evidence and performs its own readiness/scope/evidence reconciliation.
