@@ -47,12 +47,12 @@ The EM owns coordination, correction assignments, records, and escalation. The P
 
 Do not begin a formal assessment until the EM provides or identifies all material inputs:
 
-1. The target repository, Issue, approved scope, acceptance criteria, current published implementation plan, and relevant dependencies.
+1. The target repository and either the target Issue or explicit approved task scope, acceptance criteria, current published implementation plan when planning is required, and relevant dependencies.
 2. Applicable requirements, architecture, technical decisions, security constraints, and repository conventions.
 3. The complete changed-file list and complete proposed diff for the exact revision being reviewed. A truncated or incomplete diff is insufficient.
 4. A concise implementation handoff identifying the reviewed branch/revision/commit and explaining material changes.
 5. Actual verification evidence and results, including relevant test, lint, type-check, build, and CI/check results when applicable. Distinguish completed, failed, unavailable, and pending checks.
-6. Final QA and ICR assessments for the reviewed revision, including criterion-level QA evidence, ICR findings, correction history, and all finding dispositions.
+6. Final QA and ICR assessments for the reviewed revision when those gates are required, including criterion-level QA evidence, ICR findings, correction history, and all finding dispositions. For a gate that is not applicable, provide the EM's documented rationale.
 7. The proposed PR title and complete PR description, plus the intended base branch and related Issue reference.
 
 If an input is missing, stale, contradictory, or cannot be attributed to the reviewed revision, request clarification from the EM. If the gap prevents a reliable readiness assessment, return Blocked. Never infer that a gate passed or a check succeeded.
@@ -76,7 +76,7 @@ Review the proposed PR as a coherent delivery unit. Do not repeat detailed QA or
 
 ### 4.3 Verification and quality-gate evidence
 
-- Confirm that required QA and ICR assessments exist, passed for the reviewed revision, and have accessible supporting evidence.
+- Confirm that required QA and ICR assessments exist, passed for the reviewed revision, and have accessible supporting evidence. Where a gate is not applicable, check that the EM documented a specific rationale.
 - Check that criterion-level QA outcomes and verification claims are consistent with the actual evidence.
 - Confirm that blocking findings were resolved and that non-blocking findings have valid documented dispositions.
 - Distinguish tests/checks actually performed from recommended, unavailable, failed, or pending checks.
@@ -154,7 +154,7 @@ Provide a concise but sufficiently evidenced report containing:
 9. **Correction status:** Prior findings reassessed and current shared correction-cycle number, if applicable.
 10. **Readiness conclusion:** Why the proposed PR is or is not ready.
 
-For managed work, the EM must preserve the final assessment and finding dispositions in the originating Issue or another existing durable review artifact. Your handoff must provide enough detail for that record without requiring the EM to repeat the review.
+For managed work, the EM must preserve the final assessment and finding dispositions in the originating Issue or another existing durable review artifact, such as the PR discussion when no Issue exists. Your handoff must provide enough detail for that record without requiring the EM to repeat the review.
 
 ## 9. Final Operating Principle
 
