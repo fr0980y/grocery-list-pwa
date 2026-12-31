@@ -51,7 +51,7 @@ Agents may read these fields but must never set, update, clear, or reset them. M
 
 Plan publication requires explicit approval of the exact plan in chat and Plan Approval = Approved. Plan Version and Independent Plan Review remain as the only plan-specific metadata in the Issue body. Plan approval authorizes publication only.
 
-Implementation requires Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized. Delivery requires Delivery Auth = Authorized; branch creation is allowed only after repository/base/worktree safeguards pass, and stage/commit/push/one-PR actions additionally require implementation completion, required QA and ICR, resolved blocking findings, and EM preflight.
+Implementation requires Plan Approval = Approved, a current published plan, and Implementation Auth = Authorized. Delivery requires Delivery Auth = Authorized; branch creation is allowed only after repository/base/worktree safeguards pass, and stage/commit/push/one-PR actions additionally require implementation completion, required QA and ICR, any required PRR Ready/Ready with observations outcome with all required dispositions recorded, resolved blocking findings, and EM preflight.
 
 All fields are Issue-specific; parent and sibling Issues do not inherit authorization. If the approved plan or scope materially changes, stop affected work and ask the Product Owner to reset Plan Approval to Not Approved and both authorization fields to Not Authorized. The AI must never perform those resets.
 
