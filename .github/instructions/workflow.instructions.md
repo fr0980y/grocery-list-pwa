@@ -863,8 +863,8 @@ PRR is normally **not required** for adaptive low-risk work, work that will not 
 
 - Invoke PRR only at the final pre-PR readiness checkpoint, after implementation is complete, required QA and ICR have passed, blocking findings are resolved, and the EM preflight is complete.
 - Prepare the complete proposed diff/file list, approved Issue and plan, requirements/architecture context, verification evidence, final QA and ICR assessments, finding dispositions, and proposed PR title/body before invoking PRR.
-- Invoke it once for the proposed PR package. Do not invoke it during intake, planning, routine implementation progress, or merely to obtain a second opinion on unchanged work.
-- Do not invoke PRR for every Issue, sub-issue, commit, file, or correction. Reassess only when a correction changes the reviewed implementation or materially changes the PR package.
+- Perform one initial assessment for each proposed PR that meets the trigger criteria. Do not invoke PRR during intake, planning, routine implementation progress, or merely to obtain a second opinion on unchanged work.
+- Do not invoke PRR separately for every Issue, sub-issue, commit, file, or minor correction. Reassess only after a correction materially changes the reviewed implementation or PR package.
 - Do not ask PRR to rerun the test suite, repeat QA's criterion-by-criterion functional verification, or reproduce ICR's code-quality review. It evaluates the evidence and performs its own readiness/scope/evidence reconciliation.
 - The PRR agent is pinned to gpt-6-luna with model-policy required and high reasoning effort. Do not substitute another model, use automatic model selection, or silently fall back. If the required model is unavailable, a required PRR is Blocked and PR creation must wait.
 - PRR is a conditional specialist, not a default participant in every managed workflow. The EM must apply these thresholds rather than invoking it reflexively.
