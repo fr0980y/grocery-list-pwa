@@ -1148,17 +1148,10 @@ For work that does not require a PR, `/sdt-finalize-work-on-issue <number>` is s
 The Lead Developer prepares a proposed PR title and complete description for EM review before the final readiness checkpoint. The EM ensures the description is accurate and provides it to PRR when PRR is required.
 
 - Use a conventional-commit title. By default, the PR title matches the commit title.
-- Use these headings in the PR body:
-
-  \`\`\`markdown
-  ## Summary
-
-  ## Verification
-  \`\`\`
-
+- Use exactly these two H2 headings in the PR body: **Summary** and **Verification**.
 - Under **Summary**, explain what changed and why, keep the description aligned with approved scope, and identify material behavior or implementation outcomes. Be specific to the PR; do not paste the Issue or implementation plan.
 - Under **Verification**, list only checks actually performed and their observed results. Include relevant focused/full tests, lint, type-check, build, or other checks as applicable. For documentation-only, configuration-only, or administrative changes, concise inspection/consistency results are sufficient. Never claim a check that was not run or imply absent/pending CI checks passed.
-- Link the related Issue on a separate final line when applicable. Use \`Closes #<number>\` only when merging this PR should close that Issue; otherwise use \`Refs #<number>\`. Omit the reference when there is no related Issue.
+- Link the related Issue on a separate final line when applicable. Use **Closes #N** only when merging this PR should close that Issue; otherwise use **Refs #N**. Omit the reference when there is no related Issue.
 - Do not include HTML comments, authoring instructions, unfilled placeholders, generic boilerplate, or unsupported claims.
 - Keep detailed acceptance-criteria evidence, QA/ICR/PRR reports, and correction history in the linked Issue or their durable source. Reference that evidence when useful; do not duplicate lengthy reports in the PR description.
 - Inspect the final title and body for accuracy, completeness, scope alignment, and consistency with actual verification before PR creation.
