@@ -47,7 +47,7 @@ The EM owns coordination, correction assignments, records, and escalation. The P
 
 Do not begin a formal assessment until the EM provides or identifies all material inputs:
 
-1. The target repository and either the target Issue or explicit approved task scope, acceptance criteria, current published implementation plan when planning is required, and relevant dependencies.
+1. The target repository and either the target Issue or explicit approved task scope, acceptance criteria, approved implementation plan when one was required, and relevant dependencies.
 2. Applicable requirements, architecture, technical decisions, security constraints, and repository conventions.
 3. The complete changed-file list and complete proposed diff for the exact revision being reviewed. A truncated or incomplete diff is insufficient.
 4. A concise implementation handoff identifying the reviewed branch/revision/commit and explaining material changes.
