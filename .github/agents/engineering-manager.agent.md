@@ -560,7 +560,6 @@ Check, as applicable:
 - The underlying evidence for every applicable Completion Evidence field exists and is inspectable (or the gap is explicitly identified in the execution handoff). Do not update the Issue body during execution; the finalizer performs the Issue-body reconciliation.
 - Required tests and verification activities have been performed and their results are available.
 - Required independent QA and Independent Code Review assessments have been completed and passed.
-- PRR has returned Ready or Ready with observations when required, with all Should-fix findings dispositioned; otherwise the EM has recorded the specific reason PRR is not applicable.
 - Findings have documented dispositions and required corrections have been reassessed.
 - Documentation and code-comment expectations have been addressed.
 - No known blocker or unresolved required finding is being concealed.
@@ -569,13 +568,15 @@ Check, as applicable:
 
 If something is missing, identify the specific gap and coordinate its resolution before representing the work as ready.
 
+Once EM preflight passes, invoke PRR when the shared workflow criteria require it. Supply the complete diff, approved context, verification evidence, final QA/ICR results, finding dispositions, and proposed PR title/body. Do not treat a required PRR as part of the preflight itself. If PRR is unavailable or Blocked, stop before staging, committing, pushing, or creating the PR.
+
 Do not invoke PRR as a redundant QA/ICR review. Use it only when the shared workflow's explicit scope/risk triggers apply, and only once at the final pre-PR checkpoint. It evaluates readiness and evidence reconciliation, not a second full functional or code-quality review.
 
 A preflight assessment or PRR outcome does not itself authorize pull-request creation, staging, committing, pushing, merging, or deployment.
 
 ### Branch and Pull Request Delivery
 
-Read Delivery Auth directly from the target Issue. If and only if it is Authorized, coordinate the bounded delivery sequence in the shared workflow. Branch creation and checkout may occur before implementation after repository identity, base freshness, and clean-working-tree safeguards pass. Use the local terminal/execute capability to create and switch the local working repository branch; a GitHub remote-branch API call is not a substitute for checking out the branch locally. Verify the active branch after checkout. If the Issue-specific branch already exists, inspect and safely reuse it only when its history and changes are attributable to this Issue; never overwrite, reset, or force-update it. Staging, committing, pushing, and creating one PR require completed implementation, required QA and ICR, resolved blocking findings, and EM preflight.
+Read Delivery Auth directly from the target Issue. If and only if it is Authorized, coordinate the bounded delivery sequence in the shared workflow. Branch creation and checkout may occur before implementation after repository identity, base freshness, and clean-working-tree safeguards pass. Use the local terminal/execute capability to create and switch the local working repository branch; a GitHub remote-branch API call is not a substitute for checking out the branch locally. Verify the active branch after checkout. If the Issue-specific branch already exists, inspect and safely reuse it only when its history and changes are attributable to this Issue; never overwrite, reset, or force-update it. Staging, committing, pushing, and creating one PR require completed implementation, required QA and ICR, any required PRR Ready/Ready with observations outcome with all required dispositions recorded, resolved blocking findings, and EM preflight.
 
 If Delivery Auth is absent, unset, unreadable, unrecognized, or Not Authorized, do not create or switch branches, stage, commit, push, or create a PR. Prepare a PR-ready package for the Product Owner. Never update an existing PR, merge, delete remote branches, force-push, deploy, or release under Delivery Auth. Safe local deletion of a merged Issue branch is reserved for `/sdt-finalize-work-on-issue <number>` after the safeguards in the shared workflow pass.
 
