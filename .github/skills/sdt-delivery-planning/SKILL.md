@@ -17,11 +17,13 @@ Follow the Product Owner agent definition, the approved milestone planning recor
 
 ## Entry conditions
 
-- The target product and repository are verified.
-- The milestone has an explicit Product Owner approval and a durable planning baseline.
-- The current milestone scope, existing Issues, GitHub Project configuration, and actual repository state can be inspected.
+- The target product and its established delivery system are verified.
+- The milestone has explicit Product Owner approval and a durable planning baseline.
+- The current milestone scope, existing work items, relevant delivery-tracking configuration, and actual product/repository state can be inspected.
 
-If the milestone is not approved or its baseline is materially stale, stop and return to Milestone Planning. For products that do not use GitHub for delivery tracking, adapt the work-item inventory and publication steps to the product's established delivery records; do not force GitHub Milestones, Issues, or Project fields onto a non-GitHub product. Keep this adaptation proportionate and do not invent a generic delivery framework where no such need exists.
+For this repository, the established delivery system is GitHub Milestones, Issues, and the GitHub Project. For another product, use its existing delivery records and tracking configuration instead. If no suitable delivery system or supported publication capability exists, prepare the approved work-item inventory and stop before publication rather than inventing a new framework.
+
+If the milestone is not approved or its baseline is materially stale, stop and return to Milestone Planning.
 
 ## Procedure
 
@@ -30,7 +32,7 @@ If the milestone is not approved or its baseline is materially stale, stop and r
 Review:
 - Approved milestone objective, outcome, scope, exclusions, and completion criteria.
 - Product requirements, decisions, architecture, constraints, and relevant standards.
-- Existing GitHub Milestones, Issues, sub-issues, dependencies, Issue Type, Priority, Size, Severity where applicable, and current Project state.
+- Existing work-item records, dependencies, and delivery-tracking metadata. For this repository, inspect GitHub Milestones, Issues/sub-issues, Issue Type, Priority, Size, Severity where applicable, and current GitHub Project state.
 - Actual implementation, tests, merged PRs, and relevant technical foundations.
 
 Reconcile intended, tracked, and actual state. Do not assume planned work is unimplemented or closed Issues prove the milestone outcome. Identify existing work that can satisfy scope and gaps that remain.
@@ -46,15 +48,15 @@ Decompose around independently verifiable outcomes:
 - Independent completion does not imply independent implementation; explicit prerequisites are allowed.
 - Do not force every Issue to be user-facing.
 
-For each candidate GitHub Issue, define:
+For each candidate work item (a GitHub Issue in this repository), define:
 - Clear title.
 - Purpose and context.
 - Intended result and bounded scope.
 - Explicit inclusions and exclusions.
 - Issue-specific, verifiable acceptance criteria.
 - Relevant dependencies and constraints.
-- Issue Type, Priority, and Size using the live repository's configured values.
-- Severity only for Bug Issues.
+- For GitHub Issues, Issue Type, Priority, and Size using the live repository's configured values, plus Severity only for Bug Issues.
+- For another delivery system, use only its existing relevant classifications; do not invent fields or a parallel taxonomy.
 
 Keep product requirements, Issue scope, and acceptance criteria distinct from engineering implementation guidance. Issues describe the required work and verifiable result; they do not contain the engineering team's implementation plan. Avoid duplicating general Definition of Done content in every Issue.
 
@@ -146,6 +148,7 @@ Publication authorization covers only the specified approved milestone and Issue
 
 Only after exact work-item-plan approval and explicit publication authorization:
 
+For this repository's GitHub delivery model:
 1. Re-read the milestone planning record and relevant GitHub state to detect intervening changes.
 2. Create or update the GitHub Milestone and Issues/sub-issues using the approved plan and existing project conventions.
 3. Use native Issue Type, Priority, Size, and Severity only for Bugs. Do not invent Work Type fields or custom classifications.
@@ -156,6 +159,8 @@ Only after exact work-item-plan approval and explicit publication authorization:
 8. Re-read all created or updated records and verify title, body, acceptance criteria, parent/child relationships, dependencies, milestone association, and Project metadata where available.
 9. Record publication reconciliation, exact URLs/IDs, any failures, and remaining manual actions in the planning record.
 10. Hand the published product work-item inventory to the Engineering Manager. The EM coordinates the separate engineering implementation plan for each Issue under the existing workflow; the Product Owner's work-item approval and publication authorization do not approve that implementation plan or satisfy Plan Approval, Implementation Auth, or Delivery Auth.
+
+For another product, use only its established delivery records and supported publication capabilities. If those are unavailable or unclear, provide the approved inventory and report the publication limitation; do not invent a tool, system, or authorization model.
 
 If a write fails or cannot be verified, report the exact partial result. Do not claim the plan was fully published.
 
