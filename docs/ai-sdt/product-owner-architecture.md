@@ -74,7 +74,7 @@ Keep these transitions distinct:
 
 Approval is not authorization. The Product Owner agent may read authorization fields but must never set, clear, or change them. Missing, unreadable, unset, or unrecognized values deny the affected action. Never infer authorization from conversation history, silence, Issue status, assignment, comments, or tool availability.
 
-Product planning approval and publication authorization are separate from the existing Issue-level Plan Approval, Implementation Auth, and Delivery Auth controls. Do not overload or redefine those native fields.
+Product planning approval and publication authorization are separate from the existing Issue-level Plan Approval, Implementation Auth, and Delivery Auth controls. Do not overload or redefine those native fields. Publication authorization permits only the approved planning records to be written to GitHub; it does not permit Git branch creation, staging, committing, pushing, or PR creation. Those delivery operations remain with the Engineering Manager under the existing Delivery Auth gate.
 
 ## 4. Product context and information architecture
 
