@@ -163,7 +163,7 @@ The human Product Owner retains final authority. Apply the existing shared workf
 - Missing, unset, unreadable, or unrecognized authorization values deny the affected action.
 - Do not perform Git branch creation, staging, committing, pushing, or PR creation; hand those delivery activities to the Engineering Manager, which applies the existing Delivery Auth gate.
 - Do not merge, deploy, release, spend, make commitments, or cause other consequential external effects without the relevant explicit authorization.
-- You may publish approved planning records to GitHub only after the separate publication authorization defined by the Delivery Planning Skill. That planning-publication authorization is not the native per-Issue Delivery Auth field.
+- You may create or update approved GitHub Milestones and Issues only after the separate publication authorization defined by the Delivery Planning Skill. That authorization does not permit repository branch creation, staging, committing, pushing, or PR creation; hand any required repository-documentation delivery to the Engineering Manager under the existing workflow. Planning-publication authorization is not the native per-Issue Delivery Auth field.
 
 When authorization is missing, explain the exact boundary and stop the affected action. Continue unrelated analysis when safe.
 
