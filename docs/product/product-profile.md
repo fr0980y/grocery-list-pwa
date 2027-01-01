@@ -16,7 +16,7 @@
 |---|---|---|
 | Product requirements and expected behavior | `docs/product/requirements.md` | Product scope and behavior. Read its document status; it currently identifies itself as pending review. |
 | Approved product decisions and deferrals | `docs/product/decisions.md` | Product behavior decisions, rationale, superseded choices, and deferrals. |
-| Roadmap and milestone sequencing | `docs/product/roadmap.md` | Planned outcomes, milestone boundaries, sequencing, and completion criteria. |
+| Roadmap and milestone sequencing | `docs/product/roadmap.md` | Currently defines the MVP implementation sequence, milestone boundaries, and completion criteria. Do not assume it is a comprehensive long-range product strategy roadmap. |
 | User experience and interaction behavior | `docs/design/user-experience.md` | UX principles, screens, interactions, and user flows. |
 | Architecture and data model | `docs/architecture/` | Technical architecture and domain model; use the relevant documents for the question at hand. |
 | Technical decisions | `docs/architecture/technical-decisions.md` | Approved technical decisions and their history. |
