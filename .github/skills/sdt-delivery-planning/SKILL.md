@@ -1,17 +1,19 @@
 ---
 name: sdt-delivery-planning
-description: Decompose an approved milestone into Deliverable Groups and GitHub Issues, analyze dependencies, validate the complete delivery plan, and publish only after explicit approval and authorization.
+description: Decompose an approved product milestone into Deliverable Groups and GitHub Issues with bounded scope and acceptance criteria, validate the product work-item plan, and publish only after explicit approval and authorization.
 ---
 
 # Delivery Planning
 
 ## Purpose
 
-Turn an approved milestone into a complete, coherent, verifiable delivery plan and operational Issue inventory.
+Turn an approved product milestone into a complete, coherent, verifiable work-item plan: Deliverable Groups and GitHub Issues with clear purpose, bounded scope, and acceptance criteria.
 
-**Planning sequence:** Roadmap → Milestones → Deliverable Groups → Issues → Dependencies → Validation → Approval → Publication.
+**Product planning sequence:** Roadmap → Milestones → Deliverable Groups → Issues (scope and acceptance criteria) → Dependencies → Validation → Approval → Publication.
 
-Follow the Product Owner agent definition, the approved milestone planning record, and shared AI-SDT instructions. The Product Owner agent owns lifecycle orchestration; the Engineering Manager retains implementation execution coordination.
+This Skill performs product-level work decomposition. It does **not** create an engineering implementation plan, prescribe technical implementation approaches, allocate engineering file/module changes, or define the engineering implementation sequence and test strategy. After publication, the Engineering Manager coordinates the separate Issue-level engineering implementation plan and execution workflow.
+
+Follow the Product Owner agent definition, the approved milestone planning record, and shared AI-SDT instructions. The Product Owner agent owns lifecycle orchestration; the Engineering Manager retains engineering implementation planning and execution coordination.
 
 ## Entry conditions
 
@@ -19,11 +21,11 @@ Follow the Product Owner agent definition, the approved milestone planning recor
 - The milestone has an explicit Product Owner approval and a durable planning baseline.
 - The current milestone scope, existing Issues, GitHub Project configuration, and actual repository state can be inspected.
 
-If the milestone is not approved or its baseline is materially stale, stop and return to Milestone Planning.
+If the milestone is not approved or its baseline is materially stale, stop and return to Milestone Planning. For products that do not use GitHub for delivery tracking, adapt the work-item inventory and publication steps to the product's established delivery records; do not force GitHub Milestones, Issues, or Project fields onto a non-GitHub product. Keep this adaptation proportionate and do not invent a generic delivery framework where no such need exists.
 
 ## Procedure
 
-### 1. Reconstruct the delivery baseline
+### 1. Reconstruct the product work baseline
 
 Review:
 - Approved milestone objective, outcome, scope, exclusions, and completion criteria.
@@ -33,7 +35,7 @@ Review:
 
 Reconcile intended, tracked, and actual state. Do not assume planned work is unimplemented or closed Issues prove the milestone outcome. Identify existing work that can satisfy scope and gaps that remain.
 
-### 2. Inventory the work before decomposing
+### 2. Inventory product work before decomposing
 
 Draft the complete set of meaningful capabilities, foundations, documentation, testing, migration, and integration work needed to achieve the milestone.
 
@@ -44,7 +46,7 @@ Decompose around independently verifiable outcomes:
 - Independent completion does not imply independent implementation; explicit prerequisites are allowed.
 - Do not force every Issue to be user-facing.
 
-For each candidate Issue, define:
+For each candidate GitHub Issue, define:
 - Clear title.
 - Purpose and context.
 - Intended result and bounded scope.
@@ -54,7 +56,9 @@ For each candidate Issue, define:
 - Issue Type, Priority, and Size using the live repository's configured values.
 - Severity only for Bug Issues.
 
-Keep requirements and acceptance criteria distinct from implementation guidance. Avoid duplicating general Definition of Done content in every Issue.
+Keep product requirements, Issue scope, and acceptance criteria distinct from engineering implementation guidance. Issues describe the required work and verifiable result; they do not contain the engineering team's implementation plan. Avoid duplicating general Definition of Done content in every Issue.
+
+When meaningful requirements elicitation, analysis, or validation is needed, identify the specific questions and ask the Engineering Manager to coordinate the Requirements Analyst. Provide the product context, scope, and unresolved questions; do not bypass EM coordination. Reconcile the returned analysis with product intent and obtain the human Product Owner's decisions where required before finalizing affected Issues.
 
 ### 3. Analyze Deliverable Groups and optional classifications
 
@@ -67,7 +71,7 @@ Consider whether these planning-only classifications help explain the work:
 
 Treat these classifications as an experiment in the planning record only. Do not add GitHub fields or labels for them. Do not force a classification: an Issue may have none or more than one when justified. Briefly explain non-obvious assignments. Assess usefulness after the initial inventory and retain, combine, or discard classifications based on actual value. They do not determine publication, dependencies, authorization, or execution.
 
-### 4. Analyze dependencies after the initial inventory
+### 4. Analyze product work dependencies after the initial inventory
 
 Once the complete initial Issue and Deliverable Group inventory exists, analyze dependencies across Issues and groups.
 
@@ -82,7 +86,7 @@ Distinguish a true prerequisite from a useful ordering preference. Not every dep
 
 Dependency analysis may reveal missing work, oversized or undersized Issues, required splits/merges, acceptance-criteria changes, or a milestone-level problem. Revise the inventory and repeat dependency analysis after material changes.
 
-### 5. Validate the complete plan
+### 5. Validate the complete product work-item plan
 
 Perform lightweight checks during decomposition and a comprehensive validation after the full inventory and dependencies exist.
 
@@ -94,7 +98,7 @@ Validate:
 - Deliverable Groups are coherent and useful.
 - Dependencies are complete, correctly directed, and feasible.
 - Sequencing and parallelism are realistic.
-- Technical foundations, integration, migration, documentation, and verification work are included where necessary.
+- Necessary foundational, integration, migration, documentation, and verification work is represented as product work items where it is within the approved milestone; technical implementation choices remain for the engineering team to determine during Issue-level implementation planning.
 - Priority, size, and Issue Type are appropriate and consistent with live configuration.
 - Assumptions, risks, unresolved decisions, and constraints are explicit.
 - The complete plan remains traceable to the approved milestone and product strategy.
@@ -114,7 +118,9 @@ Obtain independent analysis when the size, uncertainty, risk, or cross-disciplin
 
 Pause affected work only, unless the uncertainty compromises the integrity of the complete plan. Record material assumptions with rationale, affected scope, risk, and conditions for revisiting them.
 
-### 7. Present the complete plan for approval
+### 7. Version and present the complete work-item plan for approval
+
+Maintain the complete work-item plan in the durable milestone planning record. Give it a separate whole-number **Work-item plan version**, beginning at Version 1. Increment by one for each materially revised complete inventory presented for approval; editorial-only changes may retain the version. Preserve prior versions and approval/publication history. A material change after approval invalidates the prior work-item approval and publication authorization for the changed version.
 
 Update the durable milestone planning record with:
 - Baseline and roadmap assessment.
@@ -128,17 +134,17 @@ Update the durable milestone planning record with:
 
 Present the complete current plan to the Product Owner in a reviewable form. Clearly distinguish approved facts from proposals and unresolved matters. Revise the complete plan in response to feedback. Do not publish Issues or GitHub Milestone changes while the plan is being negotiated.
 
-Require explicit approval of the exact complete delivery plan. Approval establishes the planning baseline; it does not authorize publication or implementation.
+Require explicit approval of the exact complete work-item plan version, including the Issue inventory, scope, and acceptance criteria. Record the approving authority, date, and exact version. Approval establishes the product work-item planning baseline; it does not authorize publication or implementation.
 
 ### 8. Obtain separate publication authorization
 
-After plan approval, ask for explicit authorization to publish the approved milestone/work inventory to GitHub. Do not infer publication authorization from plan approval, a request to continue, or a status field. Record the explicit authorization, its date, approving authority, exact plan version, and authorized publication scope in the planning record. This is a planning-publication record, not a new native Issue authorization field.
+After work-item-plan approval, ask for explicit authorization to publish the approved GitHub Milestone and Issue inventory. Do not infer publication authorization from plan approval, a request to continue, or a status field. Record the explicit authorization, its date, approving authority, exact work-item plan version, and authorized publication scope in the planning record. This is a product-planning publication record, not a new native Issue authorization field.
 
-Publication authorization covers only the specified approved records and scope. If the plan changes materially after approval, present the revised plan for renewed approval and obtain publication authorization for the revised version.
+Publication authorization covers only the specified approved milestone and Issue records. If the work-item plan changes materially after approval, present the revised version for renewed approval and obtain publication authorization for that revised version. A material change to the milestone definition also requires the milestone reapproval described in the Milestone Planning Skill.
 
 ### 9. Publish and reconcile
 
-Only after both exact-plan approval and explicit publication authorization:
+Only after exact work-item-plan approval and explicit publication authorization:
 
 1. Re-read the milestone planning record and relevant GitHub state to detect intervening changes.
 2. Create or update the GitHub Milestone and Issues/sub-issues using the approved plan and existing project conventions.
@@ -149,14 +155,14 @@ Only after both exact-plan approval and explicit publication authorization:
 7. Do not change Issue Status or infer that publication authorizes implementation.
 8. Re-read all created or updated records and verify title, body, acceptance criteria, parent/child relationships, dependencies, milestone association, and Project metadata where available.
 9. Record publication reconciliation, exact URLs/IDs, any failures, and remaining manual actions in the planning record.
-10. Hand the published inventory to the Engineering Manager for normal Issue-level implementation planning and authorization.
+10. Hand the published product work-item inventory to the Engineering Manager. The EM coordinates the separate engineering implementation plan for each Issue under the existing workflow; the Product Owner's work-item approval and publication authorization do not approve that implementation plan or satisfy Plan Approval, Implementation Auth, or Delivery Auth.
 
 If a write fails or cannot be verified, report the exact partial result. Do not claim the plan was fully published.
 
 ## Boundaries
 
-- This Skill plans and, when explicitly authorized, publishes the work inventory; it does not implement Issues.
-- Milestone approval, delivery-plan approval, publication authorization, Implementation Auth, and Delivery Auth are separate.
+- This Skill defines and, when explicitly authorized, publishes product work items (GitHub Milestones and Issues with scope and acceptance criteria); it does not create engineering implementation plans or implement Issues.
+- Milestone-definition approval, work-item-plan approval, planning-publication authorization, engineering Plan Approval, Implementation Auth, and Delivery Auth are separate.
 - Parent Issue authorization never authorizes child implementation; each Issue follows the existing AI-SDT gates.
 - Do not create a parallel operational tracker or additional GitHub fields.
 - Do not change approved scope, acceptance criteria, or priorities without the required Product Owner decision.
