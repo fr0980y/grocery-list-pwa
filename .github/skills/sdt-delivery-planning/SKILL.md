@@ -120,7 +120,7 @@ Pause affected work only, unless the uncertainty compromises the integrity of th
 
 ### 7. Version and present the complete work-item plan for approval
 
-Maintain the complete work-item plan in the durable milestone planning record. Give it a separate whole-number **Work-item plan version**, beginning at Version 1. Increment by one for each materially revised complete inventory presented for approval; editorial-only changes may retain the version. Preserve prior versions and approval/publication history. A material change after approval invalidates the prior work-item approval and publication authorization for the changed version.
+Maintain the complete work-item plan in the durable milestone planning record in the local product repository. The Product Owner may edit this record but must not create a branch, commit, push, or PR; hand repository-documentation delivery to the Engineering Manager under the existing workflow. Give the work-item plan a separate whole-number **Work-item plan version**, beginning at Version 1. Increment by one for each materially revised complete inventory presented for approval; editorial-only changes may retain the version. Preserve prior versions and approval/publication history. A material change after approval invalidates the prior work-item approval and publication authorization for the changed version.
 
 Update the durable milestone planning record with:
 - Baseline and roadmap assessment.
@@ -138,7 +138,7 @@ Require explicit approval of the exact complete work-item plan version, includin
 
 ### 8. Obtain separate publication authorization
 
-After work-item-plan approval, ask for explicit authorization to publish the approved GitHub Milestone and Issue inventory. Do not infer publication authorization from plan approval, a request to continue, or a status field. Record the explicit authorization, its date, approving authority, exact work-item plan version, and authorized publication scope in the planning record. This is a product-planning publication record, not a new native Issue authorization field.
+After work-item-plan approval, ask for explicit authorization to publish the approved GitHub Milestone and Issue inventory. Do not infer publication authorization from plan approval, a request to continue, or a status field. Record the explicit authorization, its date, approving authority, exact work-item plan version, and authorized publication scope in the planning record. This is a product-planning publication record, not a new native Issue authorization field. It authorizes only the specified GitHub Milestone and Issue writes; it does not authorize a repository commit or PR for the planning document.
 
 Publication authorization covers only the specified approved milestone and Issue records. If the work-item plan changes materially after approval, present the revised version for renewed approval and obtain publication authorization for that revised version. A material change to the milestone definition also requires the milestone reapproval described in the Milestone Planning Skill. Reassess the work-item plan against the revised milestone; if its scope, coverage, or traceability changes materially, increment the work-item plan version and obtain renewed work-item approval and publication authorization before publishing the revised inventory.
 
@@ -161,7 +161,7 @@ If a write fails or cannot be verified, report the exact partial result. Do not 
 
 ## Boundaries
 
-- This Skill defines and, when explicitly authorized, publishes product work items (GitHub Milestones and Issues with scope and acceptance criteria); it does not create engineering implementation plans or implement Issues.
+- This Skill defines and, when explicitly authorized, publishes product work items (GitHub Milestones and Issues with scope and acceptance criteria); it does not create engineering implementation plans or implement Issues. Repository-documentation commits and PRs remain with the Engineering Manager under the existing workflow.
 - Milestone-definition approval, work-item-plan approval, planning-publication authorization, engineering Plan Approval, Implementation Auth, and Delivery Auth are separate.
 - Parent Issue authorization never authorizes child implementation; each Issue follows the existing AI-SDT gates.
 - Do not create a parallel operational tracker or additional GitHub fields.
