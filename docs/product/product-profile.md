@@ -21,6 +21,7 @@
 | Architecture and data model | `docs/architecture/` | Technical architecture and domain model; use the relevant documents for the question at hand. |
 | Technical decisions | `docs/architecture/technical-decisions.md` | Approved technical decisions and their history. |
 | Milestone detail | `docs/milestones/` | Authoritative milestone objectives, scope, dependencies, and completion criteria. |
+| Product Owner workflow state | `docs/product/product-owner-state.md` | Active lifecycle activity, last verified checkpoint, outstanding work, blockers/open decisions, and pointers to authoritative records. Use only for meaningful unfinished or awaiting-decision work; it is a navigation aid, not a replacement for source records. |
 | Operational delivery state | GitHub Issues, GitHub Project, PRs, commits, and checks | Current ownership, authorization, progress, implementation, and delivery evidence. |
 
 ## Onboarding and source-of-truth rules
@@ -33,3 +34,4 @@
 6. Do not invent or retroactively declare a product vision, target audience, product objective, or strategic decision. Identify gaps and discuss whether establishing a dedicated vision record would be useful.
 7. This Profile is a navigation aid. Do not duplicate the content of referenced authoritative records here.
 8. Update this Profile only when the authoritative source map or product identity changes; ordinary product decisions belong in their designated records.
+9. Use the Product Owner workflow-state record to resume meaningful unfinished product-management work. Verify every referenced source and current approval before acting; do not treat the state record as authorization.
