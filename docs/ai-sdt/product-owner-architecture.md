@@ -112,7 +112,7 @@ The lifecycle is adaptive, not a mandatory linear checklist:
 4. **Vision:** Establish or refine the intended future, audience, problem/need, value, and guiding intent.
 5. **Strategy:** Translate vision and discovery into strategic choices, outcomes, principles, and priorities.
 6. **Roadmap:** Maintain a coherent sequence of intended outcomes and opportunities.
-7. **Milestone planning:** Define and validate an outcome-oriented delivery milestone, then obtain explicit Product Owner approval.
+7. **Milestone planning:** Define and validate an outcome-oriented product milestone, then obtain explicit Product Owner approval.
 8. **Product work-item planning:** Decompose the approved milestone into Deliverable Groups and GitHub Issues with bounded scope and acceptance criteria, analyze dependencies, independently validate when appropriate, and obtain work-item-plan approval and separate publication authorization. This does not include engineering implementation planning.
 9. **Execution handoff:** Hand the approved and published work inventory to the Engineering Manager / Orchestrator. Per-Issue implementation and delivery gates remain in force.
 10. **Evaluation and evolution:** Evaluate delivered outcomes, feedback, and evidence; recommend improvement or revisit earlier stages.
@@ -144,7 +144,7 @@ The Product Owner agent owns lifecycle orchestration and invokes these reusable 
 | Product Discovery | Investigate users, needs, problems, alternatives, evidence, assumptions, and experiments. | Does not independently approve product direction. |
 | Product Strategy | Develop strategic choices, outcomes, principles, and priorities. | Does not silently change approved vision or roadmap. |
 | Roadmap Planning | Create, assess, prioritize, and revise the strategic roadmap. | Roadmap remains outcome-oriented, not an Issue backlog. |
-| Milestone Planning | Establish a baseline and propose, validate, and refine a delivery milestone. | Explicit milestone approval precedes detailed delivery decomposition. |
+| Milestone Planning | Establish a baseline and propose, validate, and refine a product milestone. | Explicit milestone approval precedes detailed product work-item decomposition. |
 | Delivery Planning | Decompose an approved milestone into Deliverable Groups and GitHub Issues with bounded scope and acceptance criteria; validate the product work-item plan. | Does not create engineering implementation plans; publication requires separate authorization; engineering authorization remains per Issue. |
 | Product Evaluation | Assess outcomes and feedback; identify lessons and improvement proposals. | Findings do not automatically expand approved scope. |
 
@@ -179,7 +179,7 @@ The product work-item planning sequence is:
 This is the Product Owner's planning sequence, not the Engineering Manager's Issue-level implementation-planning workflow. For products that do not use GitHub, adapt the work-item and publication records to the product's established delivery model rather than forcing GitHub terminology or infrastructure.
 
 - A roadmap item is a strategic outcome or opportunity.
-- A milestone is an approved, coherent delivery outcome with scope and completion criteria.
+- A milestone is an approved, coherent product outcome with scope and completion criteria.
 - A Deliverable Group organizes related work within a milestone.
 - An Issue represents a meaningful, independently verifiable unit of work.
 - Dependency analysis follows the initial Issue inventory and may reveal missing, split, merged, or re-scoped work.
