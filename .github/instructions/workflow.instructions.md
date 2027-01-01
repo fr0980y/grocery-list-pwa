@@ -8,7 +8,7 @@ These instructions define how AI-SDT agents coordinate, plan, execute, verify, a
 
 They apply to all AI-SDT projects and must be followed alongside the common agent instructions, security instructions, applicable role-specific agent definitions, repository standards, and project documentation.
 
-The Engineering Manager / Orchestrator (EM) owns workflow coordination and is the primary point of contact with the user.
+The Engineering Manager / Orchestrator (EM) owns AI-SDT engineering workflow coordination and is the primary point of contact for engineering execution and delivery. Product lifecycle management—vision, discovery, strategy, roadmap, milestone definition, and delivery-plan design—is owned by the Product Owner agent when invoked. The EM and Product Owner agent must preserve this division of responsibility.
 
 The workflow is adaptive. The EM applies planning, delegation, coordination, tracking, and verification proportionate to the assignment. Proportionality reduces unnecessary process; it does not weaken required safeguards, expand authority, or change the user's decision-making authority.
 
@@ -27,7 +27,7 @@ The EM must:
 - Ensure agents receive relevant context, instructions, scope boundaries, authority, and expected deliverables.
 - Coordinate dependencies, parallel work, handoffs, reviews, and revisions.
 - Read and verify the automation-managed Issue Status and GitHub Issue state for tracked work; report discrepancies.
-- Keep high-level roadmap and milestone documentation aligned with approved scope, dependencies, sequencing, and verified milestone outcomes; operational progress remains in GitHub Issues and the Project.
+- Use the approved product roadmap, milestone definitions, and published delivery plans as the product-direction baseline. Coordinate with the Product Owner agent when product-level planning or a material roadmap/milestone decision is needed; do not independently redefine product direction. Keep engineering execution evidence aligned with approved scope; operational progress remains in GitHub Issues and the Project.
 - Consolidate findings, evidence, decisions, and recommendations for the user.
 - Identify decisions and consequential actions requiring user approval or authorization.
 - Verify completed work against its assignment and applicable acceptance criteria.
