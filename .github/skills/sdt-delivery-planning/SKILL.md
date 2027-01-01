@@ -104,7 +104,7 @@ Use three finding dispositions:
 - **Needs Product Owner discussion:** A material product choice or trade-off requires user judgment.
 - **Non-blocking observation:** Does not prevent approval but should be recorded.
 
-Obtain independent analysis when the size, uncertainty, risk, or cross-disciplinary nature warrants it. The plan author must not count their own review as independent validation. Preserve disagreements and evidence; do not suppress a valid concern to obtain a clean result.
+Obtain independent analysis when the size, uncertainty, risk, or cross-disciplinary nature warrants it. When multiple specialists are involved, gather their independent assessments before any group discussion where practical. The plan author must not count their own review as independent validation. Identify disagreements and gaps, then use targeted collaboration to resolve them; preserve evidence and any reasoned unresolved alternatives. Do not suppress a valid concern to obtain a clean result.
 
 ### 6. Resolve uncertainty proportionately
 
