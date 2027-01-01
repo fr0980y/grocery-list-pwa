@@ -42,6 +42,10 @@ The following documents establish the primary product, design, and architecture 
 
 ### Product
 
+**`product/product-profile.md`**
+
+Provides the Product Owner agent with a discoverable index to product-specific authoritative knowledge and current-state sources. It does not duplicate or supersede those sources.
+
 **`product/requirements.md`**
 
 Defines the approved functional and nonfunctional requirements of the application.
