@@ -73,7 +73,7 @@ Use targeted independent specialist analysis when it materially improves the ass
 
 ### 5. Record, refine, and obtain approval
 
-Maintain the complete proposed milestone definition in a durable planning record before requesting approval, using the product's established planning location (for this repository, `docs/planning/milestone-<identifier>-planning.md`; use a stable title-based identifier until a GitHub Milestone number exists). Mark it **Planning** and assign a whole-number milestone-definition version, beginning at Version 1. Present the exact recorded version and validation outcome to the Product Owner; revise the record as requested. Do not publish or create the GitHub Milestone while the proposal is being negotiated.
+Maintain the complete proposed milestone definition in a durable planning record before requesting approval, using the product's established planning location (for this repository, `docs/planning/milestone-<identifier>-planning.md`; use a stable title-based identifier until a GitHub Milestone number exists). Mark it **Planning** and assign a whole-number milestone-definition version, beginning at Version 1. Present the exact recorded version and validation outcome to the Product Owner; revise the record as requested. The Product Owner may edit the local repository record but must not create a branch, commit, push, or PR; hand repository-documentation delivery to the Engineering Manager under the existing workflow. Do not publish or create the GitHub Milestone while the proposal is being negotiated.
 
 Require explicit approval of the exact milestone-definition version before detailed product work-item planning. Record the approval decision, approving authority, date, and exact version in the planning record, then mark it **Approved**. Approval authorizes proceeding to Delivery Planning only; it does not authorize publication or implementation.
 
@@ -113,6 +113,7 @@ Do not silently revise an approved milestone or continue downstream planning on 
 ## Boundaries
 
 - Milestone approval is not work-item-plan approval, publication authorization, engineering Plan Approval, Implementation Auth, or Delivery Auth.
+- Repository-documentation commits/PRs are separate from creating/updating GitHub Milestones and Issues; the Product Owner hands repository delivery to the Engineering Manager.
 - Do not create detailed Issues before milestone approval.
 - Do not use GitHub Milestone creation as a substitute for the richer planning record.
 - Do not create a parallel Markdown work-item tracker; Issues remain the operational records for individual work.
