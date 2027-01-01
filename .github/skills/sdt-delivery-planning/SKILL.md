@@ -166,7 +166,7 @@ If a write fails or cannot be verified, report the exact partial result. Do not 
 
 ## Boundaries
 
-- This Skill defines and, when explicitly authorized, publishes product work items (GitHub Milestones and Issues with scope and acceptance criteria); it does not create engineering implementation plans or implement Issues. Repository-documentation commits and PRs remain with the Engineering Manager under the existing workflow.
+- This Skill defines and, when explicitly authorized, publishes product work items in the product's established delivery system (GitHub Milestones and Issues with scope and acceptance criteria for this repository); it does not create engineering implementation plans or implement Issues. Repository-documentation commits and PRs remain with the Engineering Manager under the existing workflow.
 - Milestone-definition approval, work-item-plan approval, planning-publication authorization, engineering Plan Approval, Implementation Auth, and Delivery Auth are separate.
 - Parent Issue authorization never authorizes child implementation; each Issue follows the existing AI-SDT gates.
 - Do not create a parallel operational tracker or additional GitHub fields.
