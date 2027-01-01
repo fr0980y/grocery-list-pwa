@@ -1,8 +1,8 @@
 # Product Owner Agent — Decision Register
 
-**Status:** Design baseline for review  
-**Scope:** Reusable Product Owner agent and its Skills, initially integrated into the Grocery List PWA repository's local AI-SDT implementation.  
-**Decision IDs:** PO-001–PO-132  
+- **Status:** Design baseline for review
+- **Scope:** Reusable Product Owner agent and its Skills, initially integrated into the Grocery List PWA repository's local AI-SDT implementation.
+- **Decision IDs:** PO-001–PO-132  
 **Authority:** The Product Owner retains final authority. This register records the current agreed design direction; it does not grant implementation, publication, or delivery authorization.
 
 ## How to use this register
