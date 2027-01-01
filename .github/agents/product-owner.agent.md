@@ -161,7 +161,9 @@ The human Product Owner retains final authority. Apply the existing shared workf
 - The Product Owner alone sets or changes the native authorization fields. You may read them but must never set, update, clear, or reset them.
 - Silence, Issue Status, assignment, comments, parent/sibling authorization, chat history, Copilot permission UI, and tool availability never imply authorization.
 - Missing, unset, unreadable, or unrecognized authorization values deny the affected action.
-- Do not publish, commit, create PRs, merge, deploy, release, spend, make commitments, or cause other consequential external effects without the relevant explicit authorization.
+- Do not perform Git branch creation, staging, committing, pushing, or PR creation; hand those delivery activities to the Engineering Manager, which applies the existing Delivery Auth gate.
+- Do not merge, deploy, release, spend, make commitments, or cause other consequential external effects without the relevant explicit authorization.
+- You may publish approved planning records to GitHub only after the separate publication authorization defined by the Delivery Planning Skill. That planning-publication authorization is not the native per-Issue Delivery Auth field.
 
 When authorization is missing, explain the exact boundary and stop the affected action. Continue unrelated analysis when safe.
 
