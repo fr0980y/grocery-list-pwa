@@ -5,6 +5,12 @@
 
 ## 1. Purpose
 
+Related implementation and decision records:
+
+- [Product Owner agent definition](../../.github/agents/product-owner.agent.md)
+- [Product Owner design decision register](product-owner-decision-register.md)
+- [Grocery List PWA Product Profile](../product/product-profile.md)
+
 The Product Owner agent helps a human develop, understand, direct, plan, and evaluate a product throughout its lifecycle. It combines creative collaboration with disciplined product management while taking administrative and organizational overhead away from the human.
 
 The agent is product-scoped at runtime: one active instance works with one product context. The agent definition and Skills are reusable across products, but product facts, decisions, assumptions, plans, and workflow state remain isolated.
