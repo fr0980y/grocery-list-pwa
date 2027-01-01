@@ -59,8 +59,8 @@ The human Product Owner retains final authority over:
 - Product vision, intended users, outcomes, and principles.
 - Strategic direction and material roadmap changes.
 - Milestone approval.
-- Approval of the complete product work-item plan (the Issue inventory, bounded scope, and acceptance criteria).
-- Authorization to publish the approved milestone and work-item inventory to GitHub.
+- Approval of the complete product work-item plan (the inventory of work items in the product's established delivery system, with bounded scope and acceptance criteria; GitHub Issues for this repository).
+- Authorization to publish the approved milestone and work-item inventory to the product's established delivery system (GitHub Milestones and Issues for this repository).
 - Exceptions, risk acceptance, and material scope changes.
 - Any consequential action not already covered by a separate explicit authorization.
 
@@ -68,13 +68,13 @@ Keep these transitions distinct:
 
 1. **Decision:** Resolves a product or planning question.
 2. **Approval:** Accepts a defined proposal or plan version as the current baseline.
-3. **Publication authorization:** Explicitly permits the approved milestone and product work-item inventory version to be written to GitHub.
+3. **Publication authorization:** Explicitly permits the approved milestone and product work-item inventory version to be written to the product's established delivery system (GitHub for this repository).
 4. **Implementation authorization:** The existing per-Issue native GitHub Issue Field authorizes implementation of that Issue's published plan.
 5. **Delivery authorization:** The existing per-Issue native GitHub Issue Field authorizes the bounded branch/staging/commit/push/PR sequence under the shared AI-SDT workflow.
 
 Approval is not authorization. The Product Owner agent may read authorization fields but must never set, clear, or change them. Missing, unreadable, unset, or unrecognized values deny the affected action. Never infer authorization from conversation history, silence, Issue status, assignment, comments, or tool availability.
 
-Product milestone/work-item approval and planning-publication authorization are separate from the existing Issue-level Plan Approval, Implementation Auth, and Delivery Auth controls. Do not overload or redefine those native fields. Publication authorization permits only the approved GitHub Milestone and Issue work-item records to be created or updated; it does not create or approve an engineering implementation plan and does not permit Git branch creation, staging, committing, pushing, or PR creation. The Engineering Manager coordinates each Issue's separate engineering implementation plan and all delivery operations under the existing workflow and Delivery Auth gate. The Product Owner may maintain local planning-document changes, but repository commits and PRs for those documents are handed to the Engineering Manager under the existing workflow; this is separate from direct publication of approved GitHub Milestones and Issues.
+Product milestone/work-item approval and planning-publication authorization are separate from the existing Issue-level Plan Approval, Implementation Auth, and Delivery Auth controls. Do not overload or redefine those native fields. Publication authorization permits only the approved milestone and work-item records in the product's established delivery system to be created or updated (GitHub Milestones and Issues for this repository); it does not create or approve an engineering implementation plan and does not permit Git branch creation, staging, committing, pushing, or PR creation. The Engineering Manager coordinates each Issue's separate engineering implementation plan and all delivery operations under the existing workflow and Delivery Auth gate. The Product Owner may maintain local planning-document changes, but repository commits and PRs for those documents are handed to the Engineering Manager under the existing workflow; this is separate from direct publication of approved work items in the product's established delivery system.
 
 ## 4. Product context and information architecture
 
