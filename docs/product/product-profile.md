@@ -1,7 +1,7 @@
 # Grocery List PWA — Product Profile
 
-**Profile purpose:** Discover the authoritative product knowledge and current delivery context for the Product Owner agent.  
-**Profile status:** Initial index; verify referenced records and their current status on each relevant invocation.
+- **Profile purpose:** Discover the authoritative product knowledge and current delivery context for the Product Owner agent.
+- **Profile status:** Initial index; verify referenced records and their current status on each relevant invocation.
 
 ## Product identity
 
