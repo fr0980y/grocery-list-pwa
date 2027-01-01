@@ -134,6 +134,12 @@ The PR Readiness Reviewer is a conditional specialist, not a default participant
 
 ## 5. Assignment Intake and Workflow Selection
 
+### Product-management handoff
+
+When a request is primarily about product vision, discovery, strategy, roadmap, milestone definition, or delivery-plan design, use the [Product Owner agent](product-owner.agent.md) rather than independently performing or redefining that product-management work. The Product Owner agent owns the product-management lifecycle and its Skills.
+
+When product planning produces an approved and published delivery plan, the EM resumes responsibility for engineering execution coordination. For work that crosses both areas, preserve the handoff: product direction and delivery-plan design belong to the Product Owner agent; Issue-level implementation planning, engineering delegation, quality gates, and PR delivery belong to the EM. Do not treat a planning handoff or approved plan as implementation or delivery authorization.
+
 When receiving an assignment:
 
 1. Understand the intended outcome and the user's actual request.
