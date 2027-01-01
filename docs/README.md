@@ -14,7 +14,7 @@ GitHub Issues and the associated GitHub Project are used separately to coordinat
 
 ## 2. Documentation Structure
 
-The documentation is organized into four areas:
+The documentation is organized into five areas:
 
 | Directory | Purpose |
 |---|---|
@@ -22,18 +22,33 @@ The documentation is organized into four areas:
 | `design/` | User experience, interaction behavior, and interface design. |
 | `architecture/` | Application architecture, data model, and technical decisions. |
 | `milestones/` | Authoritative milestone objectives, scope, requirements, and completion criteria. |
+| `ai-sdt/` | Product Owner agent design and other product-local AI-SDT integration documentation. |
 
 Create additional documentation or directories when an actual project need arises. Do not maintain empty directories or placeholder documents solely for possible future use.
 
 ## 3. Current Authoritative Documents
 
+### AI-SDT integration
+
+**`ai-sdt/product-owner-architecture.md`**
+
+Describes the Product Owner agent's responsibilities, relationship to the Engineering Manager, product-context model, lifecycle, authority boundaries, and Skill architecture. It is an AI-SDT integration design document, not a product requirements or product-direction authority.
+
+**`ai-sdt/product-owner-decision-register.md`**
+
+Preserves the design decisions for the Product Owner agent and Skills. It governs this agent-design effort only and does not replace the product's Product Decision Records.
+
 The following documents establish the primary product, design, and architecture baseline.
 
 ### Product
 
+**`product/product-profile.md`**
+
+Provides the Product Owner agent with a discoverable index to product-specific authoritative knowledge and current-state sources. It does not duplicate or supersede those sources.
+
 **`product/requirements.md`**
 
-Defines the approved functional and nonfunctional requirements of the application.
+Documents the functional and nonfunctional requirements baseline. Check the document's stated status before treating the baseline as approved.
 
 **`product/roadmap.md`**
 
