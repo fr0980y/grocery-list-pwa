@@ -31,7 +31,7 @@ Do not perform discovery ceremonially when existing evidence is sufficient for t
 6. **Compare alternatives.** Identify plausible explanations or approaches. Look for disconfirming evidence and avoid confirmation bias.
 7. **Recommend further learning only when valuable.** Define a focused experiment or research activity with a question, method, evidence sought, decision threshold or interpretation, cost/effort, and limitations.
 8. **Synthesize findings.** Explain what was learned, what remains uncertain, and how findings affect product understanding, vision, strategy, or roadmap.
-9. **Preserve material findings.** Record durable findings and link them to the decisions they inform. Keep raw research artifacts in an appropriate product location and respect privacy/security requirements.
+9. **Preserve material findings.** Record durable findings and link them to the decisions they inform. Keep raw research artifacts in an appropriate product location and respect privacy/security requirements. Record approved product decisions in the existing authoritative Product Decision Records (`PDR`) rather than creating a parallel decision log; use stable references to connect findings and decisions. Material assumptions belong in the relevant discovery or planning record with rationale, affected scope, risk, and conditions for revisiting them.
 10. **Escalate decisions.** Present options and recommendations when evidence informs a trade-off reserved to the Product Owner.
 
 ## Deliverable
@@ -51,3 +51,4 @@ A discovery summary proportionate to the work, containing:
 - Do not fabricate user research, customer evidence, usage metrics, market facts, or experiment results.
 - Do not treat a hypothesis as validated because it sounds plausible.
 - Findings are evidence, not automatic approval to change product direction or scope.
+- Product decisions belong in the product's existing authoritative decision record (for this repository, `docs/product/decisions.md`); do not create a separate decision registry.
