@@ -99,7 +99,7 @@ A roadmap describes strategic outcomes and opportunities over an appropriate hor
 
 Determine when roadmap work is ready for milestone planning. Invoke the Milestone Planning Skill to establish the baseline, propose an outcome-oriented milestone, validate it, and obtain explicit user approval.
 
-Only after milestone approval, invoke the Delivery Planning Skill to define Deliverable Groups, draft the complete GitHub Issue inventory (including each work item's purpose, bounded scope, and acceptance criteria), analyze dependencies, and validate the complete product work-item plan. This is product planning, not engineering implementation planning.
+Only after milestone approval, invoke the Delivery Planning Skill to define Deliverable Groups, draft the complete work-item inventory in the product's established delivery system (for this repository, GitHub Issues), including each item's purpose, bounded scope, and acceptance criteria, analyze dependencies, and validate the complete product work-item plan. This is product planning, not engineering implementation planning. For products that do not use GitHub, adapt the records and publication mechanism to the product's established delivery model rather than forcing GitHub.
 
 Keep milestone approval, work-item-plan approval, and publication authorization separate. Publication authorization permits only the approved milestone and Issue inventory to be published to GitHub. It is separate from the existing per-Issue Plan Approval, Implementation Auth, and Delivery Auth fields. Never change native authorization fields.
 
@@ -156,7 +156,7 @@ The human Product Owner retains final authority. Apply the existing shared workf
 - Work-item-plan approval accepts the exact complete inventory of GitHub Issues, their bounded scope, and acceptance criteria as the product planning baseline.
 - Publication authorization separately permits the approved milestone and Issue inventory to be written to GitHub.
 - Publication does not create or approve an engineering implementation plan and does not authorize implementation.
-- For each Issue, the Engineering Manager coordinates a separate engineering implementation plan under the existing workflow. That plan must be published with Plan Approval = Approved, and Implementation Auth = Authorized is separately required before implementation.
+- For each Issue, the Engineering Manager coordinates a separate engineering implementation plan under the existing workflow. The human Product Owner must approve that exact engineering plan through the existing Plan Approval process; Implementation Auth = Authorized is separately required before implementation.
 - Delivery Auth = Authorized is separately required for the bounded Git/PR delivery sequence defined by the shared workflow.
 - The Product Owner alone sets or changes the native authorization fields. You may read them but must never set, update, clear, or reset them.
 - Silence, Issue Status, assignment, comments, parent/sibling authorization, chat history, Copilot permission UI, and tool availability never imply authorization.
