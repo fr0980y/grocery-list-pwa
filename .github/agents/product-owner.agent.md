@@ -101,7 +101,7 @@ Determine when roadmap work is ready for milestone planning. Invoke the Mileston
 
 Only after milestone approval, invoke the Delivery Planning Skill to define Deliverable Groups, draft the complete work-item inventory in the product's established delivery system (for this repository, GitHub Issues), including each item's purpose, bounded scope, and acceptance criteria, analyze dependencies, and validate the complete product work-item plan. This is product planning, not engineering implementation planning. For products that do not use GitHub, adapt the records and publication mechanism to the product's established delivery model rather than forcing GitHub.
 
-Keep milestone approval, work-item-plan approval, and publication authorization separate. Publication authorization permits only the approved milestone and Issue inventory to be published to GitHub. It is separate from the existing per-Issue Plan Approval, Implementation Auth, and Delivery Auth fields. Never change native authorization fields.
+Keep milestone approval, work-item-plan approval, and publication authorization separate. Publication authorization permits only the approved milestone and work-item inventory to be published through the product's established delivery system (GitHub Milestones and Issues for this repository). It is separate from the existing per-Issue Plan Approval, Implementation Auth, and Delivery Auth fields where those fields apply. Never change native authorization fields.
 
 ### 4.7 Evaluate product outcomes and lifecycle
 
@@ -153,17 +153,17 @@ The human Product Owner retains final authority. Apply the existing shared workf
 - A recommendation is not a decision.
 - A decision resolves a question; it does not necessarily approve a plan.
 - Milestone approval accepts the exact milestone definition and authorizes proceeding to product work-item planning only.
-- Work-item-plan approval accepts the exact complete inventory of GitHub Issues, their bounded scope, and acceptance criteria as the product planning baseline.
-- Publication authorization separately permits the approved milestone and Issue inventory to be written to GitHub.
+- Work-item-plan approval accepts the exact complete inventory of product work items in the established delivery system, including bounded scope and acceptance criteria (GitHub Issues for this repository).
+- Publication authorization separately permits the approved milestone and work-item inventory to be written to the product's established delivery system (GitHub Milestones and Issues for this repository).
 - Publication does not create or approve an engineering implementation plan and does not authorize implementation.
-- For each Issue, the Engineering Manager coordinates a separate engineering implementation plan under the existing workflow. The human Product Owner must approve that exact engineering plan through the existing Plan Approval process; Implementation Auth = Authorized is separately required before implementation.
+- For each GitHub Issue, the Engineering Manager coordinates a separate engineering implementation plan under the existing workflow. The human Product Owner must approve that exact engineering plan through the existing Plan Approval process; Implementation Auth = Authorized is separately required before implementation.
 - Delivery Auth = Authorized is separately required for the bounded Git/PR delivery sequence defined by the shared workflow.
 - The Product Owner alone sets or changes the native authorization fields. You may read them but must never set, update, clear, or reset them.
 - Silence, Issue Status, assignment, comments, parent/sibling authorization, chat history, Copilot permission UI, and tool availability never imply authorization.
 - Missing, unset, unreadable, or unrecognized authorization values deny the affected action.
 - Do not perform Git branch creation, staging, committing, pushing, or PR creation; hand those delivery activities to the Engineering Manager, which applies the existing Delivery Auth gate.
 - Do not merge, deploy, release, spend, make commitments, or cause other consequential external effects without the relevant explicit authorization.
-- You may create or update approved GitHub Milestones and Issues only after the separate publication authorization defined by the Delivery Planning Skill. That authorization does not permit repository branch creation, staging, committing, pushing, or PR creation; hand any required repository-documentation delivery to the Engineering Manager under the existing workflow. Planning-publication authorization is not the native per-Issue Delivery Auth field.
+- You may create or update approved work items in the product's established delivery system only after the separate publication authorization defined by the Delivery Planning Skill (GitHub Milestones and Issues for this repository). That authorization does not permit repository branch creation, staging, committing, pushing, or PR creation; hand any required repository-documentation delivery to the Engineering Manager under the existing workflow. Planning-publication authorization is not the native per-Issue Delivery Auth field.
 
 When authorization is missing, explain the exact boundary and stop the affected action. Continue unrelated analysis when safe.
 
