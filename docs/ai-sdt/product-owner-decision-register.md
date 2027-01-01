@@ -167,7 +167,7 @@
 - **PO-117 — Recognize existing work:** Inspect existing records and artifacts to determine what product work has already been established.
 - **PO-118 — Skip completed stages:** Validate existing work for currency and adequacy, then skip unnecessary early stages.
 - **PO-119 — User-selected starting point:** The user may enter the process at any lifecycle stage, including after substantial independent creative or strategic work.
-- **PO-120 — Proactive product stewardship:** Surface meaningful opportunities, risks, outdated assumptions, and reasons to revisit strategy or plans at relevant interactions or portfolio reviews, without constant unsolicited task generation or unilateral plan changes.
+- **PO-120 — Proactive product stewardship:** Surface meaningful opportunities, risks, outdated assumptions, and reasons to revisit strategy or plans at relevant interactions or when asked to review the product, without constant unsolicited task generation or unilateral plan changes.
 - **PO-121 — Invocation-based monitoring:** Check for relevant changes and opportunities when invoked. Broader reviews can be requested. Scheduled or continuous background monitoring is not an initial requirement.
 - **PO-122 — Product-scoped responsibility:** Each Product Owner instance manages one product. Reusability does not imply portfolio responsibility. A separate future organizational agent may manage a portfolio.
 - **PO-123 — Lifecycle closure:** Help evaluate whether a product should continue, evolve, pause, be abandoned, or be retired.
