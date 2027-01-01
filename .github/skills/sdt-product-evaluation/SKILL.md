@@ -32,7 +32,7 @@ Evaluation may be interim or periodic; do not require a formal review after ever
 7. **Recommend next steps.** Options may include maintain direction, improve an existing capability, conduct discovery, revise strategy or roadmap, pause, abandon, retire, or explore a successor product.
 8. **Tailor success measures.** Use criteria suited to the product's purpose. Quantitative metrics, qualitative judgment, or a combination may be appropriate. Begin lightweight; add measurement infrastructure only when it materially improves decisions.
 9. **Discuss material decisions.** Recommendations do not automatically change approved direction, scope, priorities, or roadmap. Obtain the Product Owner's decision where required.
-10. **Preserve evaluation records.** Record meaningful evidence, findings, lessons, limitations, decisions, and follow-up. Link findings to the product and roadmap decisions they inform.
+10. **Preserve evaluation records.** Record meaningful evidence, findings, lessons, limitations, decisions, and follow-up. Link findings to the product and roadmap decisions they inform. Record resulting approved product decisions in the existing PDR record, and technical decisions in the existing TDR record only when appropriate. Keep material assumptions and evidence in the relevant evaluation or planning artifact rather than creating a separate registry.
 
 ## Deliverable
 
