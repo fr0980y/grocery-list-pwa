@@ -48,7 +48,7 @@ Provides the Product Owner agent with a discoverable index to product-specific a
 
 **`product/requirements.md`**
 
-Defines the approved functional and nonfunctional requirements of the application.
+Documents the functional and nonfunctional requirements baseline. Check the document's stated status before treating the baseline as approved.
 
 **`product/roadmap.md`**
 
