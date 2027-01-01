@@ -92,7 +92,7 @@ The planning record should support these sections, as relevant:
 - Validation findings and dispositions.
 - Milestone-definition version and status.
 - Approval decision/history tied to the exact version, including approving authority and date.
-- Later product work-item plan version, Deliverable Groups, Issue inventory, dependencies, and publication reconciliation.
+- Later product work-item plan version, Deliverable Groups, Issue inventory, dependencies, work-item approval, publication authorization, and publication reconciliation.
 
 Use meaningful checkpoints and distinguish Planning, Approved, and Published states. These describe the planning artifact; they are not authorization fields. Keep GitHub Milestone for operational delivery tracking and the richer planning record for context.
 
