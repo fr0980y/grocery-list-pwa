@@ -132,7 +132,7 @@ Require explicit approval of the exact complete delivery plan. Approval establis
 
 ### 8. Obtain separate publication authorization
 
-After plan approval, ask for explicit authorization to publish the approved milestone/work inventory to GitHub. Do not infer publication authorization from plan approval, a request to continue, or a status field.
+After plan approval, ask for explicit authorization to publish the approved milestone/work inventory to GitHub. Do not infer publication authorization from plan approval, a request to continue, or a status field. Record the explicit authorization, its date, approving authority, exact plan version, and authorized publication scope in the planning record. This is a planning-publication record, not a new native Issue authorization field.
 
 Publication authorization covers only the specified approved records and scope. If the plan changes materially after approval, present the revised plan for renewed approval and obtain publication authorization for the revised version.
 
