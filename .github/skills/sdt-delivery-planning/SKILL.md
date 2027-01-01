@@ -140,7 +140,7 @@ Require explicit approval of the exact complete work-item plan version, includin
 
 After work-item-plan approval, ask for explicit authorization to publish the approved GitHub Milestone and Issue inventory. Do not infer publication authorization from plan approval, a request to continue, or a status field. Record the explicit authorization, its date, approving authority, exact work-item plan version, and authorized publication scope in the planning record. This is a product-planning publication record, not a new native Issue authorization field.
 
-Publication authorization covers only the specified approved milestone and Issue records. If the work-item plan changes materially after approval, present the revised version for renewed approval and obtain publication authorization for that revised version. A material change to the milestone definition also requires the milestone reapproval described in the Milestone Planning Skill.
+Publication authorization covers only the specified approved milestone and Issue records. If the work-item plan changes materially after approval, present the revised version for renewed approval and obtain publication authorization for that revised version. A material change to the milestone definition also requires the milestone reapproval described in the Milestone Planning Skill. Reassess the work-item plan against the revised milestone; if its scope, coverage, or traceability changes materially, increment the work-item plan version and obtain renewed work-item approval and publication authorization before publishing the revised inventory.
 
 ### 9. Publish and reconcile
 
