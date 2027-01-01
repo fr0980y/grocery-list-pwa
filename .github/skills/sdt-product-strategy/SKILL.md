@@ -30,7 +30,7 @@ Follow the Product Owner agent definition and shared AI-SDT instructions.
 7. **Prioritize deliberately.** Recommend relative priorities and explain why. Do not treat a score or framework as a substitute for Product Owner judgment.
 8. **Check coherence.** Ensure the proposed strategy aligns with approved vision, constraints, and known evidence. Identify conflicts or areas where the vision itself may need reconsideration.
 9. **Obtain Product Owner decisions.** Material strategic choices remain with the user. Do not silently change approved direction.
-10. **Record approved strategy.** After explicit approval, update the appropriate authoritative product record, preserve significant alternatives and rationale, and identify roadmap/requirements that need reassessment.
+10. **Record approved strategy.** After explicit approval, update the appropriate authoritative product record, preserve significant alternatives and rationale, and identify roadmap/requirements that need reassessment. Record approved product decisions in the existing PDR record (for this repository, `docs/product/decisions.md`); do not create a parallel decision log. Record material assumptions in the strategy or planning artifact with rationale, affected scope, risk, and revisit conditions.
 
 ## Deliverable
 
@@ -43,3 +43,4 @@ A proportionate strategy proposal or update covering strategic intent, outcomes,
 - Do not invent differentiators, user segments, business objectives, or evidence.
 - Do not change approved vision or scope without the Product Owner's decision.
 - Recommendations do not automatically alter the roadmap or authorize delivery.
+- Use existing Product Decision Records for approved product decisions and existing Technical Decision Records (`TDR`) only when an approved decision is genuinely technical; do not duplicate either record.

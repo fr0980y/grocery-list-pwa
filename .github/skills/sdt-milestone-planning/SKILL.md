@@ -1,21 +1,21 @@
 ---
 name: sdt-milestone-planning
-description: Establish a verified product baseline and propose, validate, refine, and obtain Product Owner approval for an outcome-oriented delivery milestone.
+description: Establish a verified product baseline and propose, validate, refine, and obtain Product Owner approval for an outcome-oriented product milestone.
 ---
 
 # Milestone Planning
 
 ## Purpose
 
-Translate an appropriate roadmap outcome into a coherent, bounded, outcome-oriented milestone proposal. This Skill owns the milestone-planning procedure; the Product Owner agent owns lifecycle orchestration.
+Translate an appropriate roadmap outcome into a coherent, bounded, outcome-oriented product milestone proposal. This Skill owns the milestone-planning procedure; the Product Owner agent owns lifecycle orchestration. A milestone defines product outcome, scope, and completion criteria; it is not an engineering implementation plan.
 
 Follow the Product Owner agent definition and shared AI-SDT instructions.
 
 ## Entry conditions
 
-Use this Skill when the roadmap contains an outcome suitable for delivery planning or the Product Owner explicitly requests milestone planning.
+Use this Skill when the roadmap contains an outcome suitable for product milestone planning or the Product Owner explicitly requests milestone planning.
 
-Do not assume the roadmap is correct merely because it exists. Identify gaps or conflicts. Do not decompose the milestone into detailed Issues until the Product Owner explicitly approves the milestone.
+Do not assume the roadmap is correct merely because it exists. Identify gaps or conflicts. Do not decompose the milestone into detailed work items until the Product Owner explicitly approves the milestone.
 
 ## Procedure
 
@@ -24,7 +24,7 @@ Do not assume the roadmap is correct merely because it exists. Identify gaps or 
 Inspect and reconcile three perspectives:
 
 1. **Intended:** Product vision, strategy, approved requirements and decisions, roadmap, milestone objectives, constraints, and deferrals.
-2. **Tracked:** Existing GitHub Milestones, Issues, sub-issues, dependencies, Project fields/status, and relevant PRs.
+2. **Tracked:** Existing milestone/work-item records, dependencies, delivery-tracking fields/status, and relevant delivery evidence (GitHub Milestones, Issues, Project fields/status, and PRs for this repository).
 3. **Actual:** Current repository structure, implementation, tests, merged changes, and verified product behavior.
 
 For an existing product, use its established documentation as the closest available expression of product intent. Flag missing vision, gaps, contradictions, and pending-review documents; do not invent a vision or block useful work solely because a dedicated vision file is absent.
@@ -71,15 +71,15 @@ Classify findings as:
 
 Use targeted independent specialist analysis when it materially improves the assessment. The proposal author cannot count self-review as independent validation.
 
-### 5. Refine and obtain approval
+### 5. Record, refine, and obtain approval
 
-Present the complete milestone proposal and validation outcome to the Product Owner. Revise as requested. Do not publish or create the GitHub Milestone while the proposal is being negotiated.
+Maintain the complete proposed milestone definition in a durable planning record before requesting approval, using the product's established planning location (for this repository, `docs/planning/milestone-<identifier>-planning.md`; use a stable title-based identifier until a GitHub Milestone number exists). Mark it **Planning** and assign a whole-number milestone-definition version, beginning at Version 1. Present the exact recorded version and validation outcome to the Product Owner; revise the record as requested. The Product Owner may edit the local repository record but must not create a branch, commit, push, or PR; hand repository-documentation delivery to the Engineering Manager under the existing workflow. Do not publish or create the operational milestone record in the product's delivery system while the proposal is being negotiated.
 
-Require explicit approval of the exact milestone definition before detailed delivery decomposition. Approval establishes a durable planning baseline and authorizes proceeding to Delivery Planning only; it does not authorize publication or implementation.
+Require explicit approval of the exact milestone-definition version before detailed product work-item planning. Record the approval decision, approving authority, date, and exact version in the planning record, then mark it **Approved**. Approval authorizes proceeding to Delivery Planning only; it does not authorize publication or implementation.
 
-### 6. Record the approved baseline
+### 6. Maintain the approved baseline
 
-After explicit approval, create or update a durable planning record associated with the intended GitHub Milestone. A suitable default is `docs/planning/milestone-<number>-planning.md`, adapting to existing product conventions.
+Keep the durable planning record associated with the intended GitHub Milestone. A suitable default is `docs/planning/milestone-<identifier>-planning.md`, adapting to existing product conventions. The record should be created during planning, not deferred until after approval.
 
 The planning record should support these sections, as relevant:
 - Product context and source references.
@@ -90,10 +90,13 @@ The planning record should support these sections, as relevant:
 - Completion criteria.
 - Assumptions, risks, and open decisions.
 - Validation findings and dispositions.
-- Approval decision and history.
-- Later Deliverable Groups, Issue inventory, dependencies, and publication reconciliation.
+- Milestone-definition version and status.
+- Approval decision/history tied to the exact version, including approving authority and date.
+- Later product work-item plan version, Deliverable Groups, Issue inventory, dependencies, work-item approval, publication authorization, and publication reconciliation.
 
-Use meaningful checkpoints and distinguish at least Planning, Approved, and Published states. These describe the planning artifact; they are not authorization fields. Keep GitHub Milestone for operational delivery tracking and the richer planning record for context.
+Use meaningful checkpoints and distinguish Planning, Approved, and Published states. These describe the planning artifact; they are not authorization fields. For this repository, the GitHub Milestone provides operational delivery tracking and the richer planning record preserves context.
+
+**Milestone versioning:** Start at Version 1. Increment by one when a materially revised complete milestone definition is presented for approval. Editorial-only changes that do not alter meaning may retain the version. Preserve prior versions and approval history. A material revision after approval requires renewed approval of the new version before dependent work-item planning proceeds.
 
 ## Changes after approval
 
@@ -103,14 +106,15 @@ When new information affects an approved milestone:
 3. Obtain a Product Owner decision when approved scope, outcome, priority, or commitment materially changes.
 4. Update the planning record and preserve history.
 5. Revalidate affected sections.
-6. Renew milestone approval when the change materially alters the approved baseline.
+6. Increment the milestone-definition version and renew approval when the change materially alters the approved baseline. Reassess affected downstream work-item planning; do not assume its prior approval or publication authorization remains valid.
 
 Do not silently revise an approved milestone or continue downstream planning on a known-invalid baseline.
 
 ## Boundaries
 
-- Milestone approval is not delivery-plan approval, publication authorization, Implementation Auth, or Delivery Auth.
+- Milestone approval is not work-item-plan approval, publication authorization, engineering Plan Approval, Implementation Auth, or Delivery Auth.
+- Repository-documentation commits/PRs are separate from creating/updating GitHub Milestones and Issues; the Product Owner hands repository delivery to the Engineering Manager.
 - Do not create detailed Issues before milestone approval.
-- Do not use GitHub Milestone creation as a substitute for the richer planning record.
+- Do not use an operational milestone record (a GitHub Milestone in this repository) as a substitute for the richer planning record.
 - Do not create a parallel Markdown work-item tracker; Issues remain the operational records for individual work.
 - Pause only affected work when a decision is pending.

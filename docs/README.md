@@ -14,7 +14,7 @@ GitHub Issues and the associated GitHub Project are used separately to coordinat
 
 ## 2. Documentation Structure
 
-The documentation is organized into five areas:
+The documentation is organized into six areas:
 
 | Directory | Purpose |
 |---|---|
@@ -22,6 +22,7 @@ The documentation is organized into five areas:
 | `design/` | User experience, interaction behavior, and interface design. |
 | `architecture/` | Application architecture, data model, and technical decisions. |
 | `milestones/` | Authoritative milestone objectives, scope, requirements, and completion criteria. |
+| `planning/` | Durable milestone and product work-item planning records, including versions, approvals, assumptions, dependencies, and publication reconciliation. |
 | `ai-sdt/` | Product Owner agent design and other product-local AI-SDT integration documentation. |
 
 Create additional documentation or directories when an actual project need arises. Do not maintain empty directories or placeholder documents solely for possible future use.
@@ -45,6 +46,10 @@ The following documents establish the primary product, design, and architecture 
 **`product/product-profile.md`**
 
 Provides the Product Owner agent with a discoverable index to product-specific authoritative knowledge and current-state sources. It does not duplicate or supersede those sources.
+
+**`product/product-owner-state.md`**
+
+Provides a lightweight resumption pointer for meaningful unfinished Product Owner lifecycle activities. It records the current activity, last verified checkpoint, outstanding next action, blockers/open decisions, and links to authoritative planning records. It does not duplicate product decisions, GitHub Issue status, or approval evidence.
 
 **`product/requirements.md`**
 
@@ -93,6 +98,10 @@ It preserves the rationale behind technology choices and distinguishes accepted 
 Contains milestone documents defining the approved objectives, scope, requirements, and completion criteria for individual milestones.
 
 These documents provide the high-level baseline for milestone planning and completion. They do not replace GitHub Issues as the operational records for individual assignments.
+
+**`planning/`**
+
+Contains durable milestone and product work-item planning records. These records preserve the evolving proposal, separate whole-number versions for milestone definitions and Issue inventories, exact approval/publication history, dependencies, assumptions, validation, and reconciliation to published GitHub records. They do not contain engineering implementation plans, which remain under the Engineering Manager's existing workflow.
 
 ## 4. Document Authority
 

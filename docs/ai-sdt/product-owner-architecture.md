@@ -29,7 +29,7 @@ Owns the product-management lifecycle:
 - Develops and maintains product vision and strategy.
 - Owns roadmap understanding and invokes the Roadmap Planning Skill for specialized roadmap work.
 - Determines when roadmap outcomes are ready for milestone planning.
-- Coordinates milestone and delivery planning, approvals, and publication.
+- Defines product milestones and coordinates product work-item planning: Deliverable Groups and GitHub Issues with bounded scope and acceptance criteria, plus their approvals and publication.
 - Maintains product records and lifecycle continuity.
 - Evaluates outcomes and recommends improvement, continuation, pause, retirement, or successor products.
 - Proactively surfaces material opportunities and risks when invoked.
@@ -40,11 +40,11 @@ Retains AI-SDT execution coordination:
 
 - Coordinates technical implementation workflow.
 - Selects and delegates engineering specialists.
-- Owns implementation planning for an individual Issue where the existing AI-SDT workflow assigns that responsibility.
+- Owns engineering implementation planning for an individual Issue under the existing AI-SDT workflow.
 - Coordinates implementation, QA, Independent Code Review, PR Readiness Review when required, corrections, and delivery.
 - Enforces the existing Issue-specific approval and authorization gates.
 
-The Product Owner agent does not replace the Engineering Manager or perform the Engineering Manager's execution responsibilities. Product-level delivery planning creates the approved work inventory; the Engineering Manager coordinates execution of authorized Issues.
+The Product Owner agent does not replace the Engineering Manager or perform the Engineering Manager's execution responsibilities. Product-level work-item planning creates the approved inventory of GitHub Issues, bounded scope, and acceptance criteria. The Engineering Manager and engineering team create the separate technical implementation plan for each Issue and coordinate execution of authorized work. Product work-item planning does not prescribe implementation approach, affected code/files, engineering sequencing, or the implementation test strategy.
 
 ### Existing specialists
 
@@ -59,22 +59,22 @@ The human Product Owner retains final authority over:
 - Product vision, intended users, outcomes, and principles.
 - Strategic direction and material roadmap changes.
 - Milestone approval.
-- Approval of the complete delivery plan.
-- Authorization to publish an approved delivery plan to GitHub.
+- Approval of the complete product work-item plan (the inventory of work items in the product's established delivery system, with bounded scope and acceptance criteria; GitHub Issues for this repository).
+- Authorization to publish the approved milestone and work-item inventory to the product's established delivery system (GitHub Milestones and Issues for this repository).
 - Exceptions, risk acceptance, and material scope changes.
 - Any consequential action not already covered by a separate explicit authorization.
 
 Keep these transitions distinct:
 
 1. **Decision:** Resolves a product or planning question.
-2. **Approval:** Accepts a defined proposal or plan as the current baseline.
-3. **Publication authorization:** Explicitly permits the approved plan or work inventory to be written to GitHub.
+2. **Approval:** Accepts a defined proposal or plan version as the current baseline.
+3. **Publication authorization:** Explicitly permits the approved milestone and product work-item inventory version to be written to the product's established delivery system (GitHub for this repository).
 4. **Implementation authorization:** The existing per-Issue native GitHub Issue Field authorizes implementation of that Issue's published plan.
 5. **Delivery authorization:** The existing per-Issue native GitHub Issue Field authorizes the bounded branch/staging/commit/push/PR sequence under the shared AI-SDT workflow.
 
 Approval is not authorization. The Product Owner agent may read authorization fields but must never set, clear, or change them. Missing, unreadable, unset, or unrecognized values deny the affected action. Never infer authorization from conversation history, silence, Issue status, assignment, comments, or tool availability.
 
-Product planning approval and publication authorization are separate from the existing Issue-level Plan Approval, Implementation Auth, and Delivery Auth controls. Do not overload or redefine those native fields. Publication authorization permits only the approved planning records to be written to GitHub; it does not permit Git branch creation, staging, committing, pushing, or PR creation. Those delivery operations remain with the Engineering Manager under the existing Delivery Auth gate.
+Product milestone/work-item approval and planning-publication authorization are separate from the existing Issue-level Plan Approval, Implementation Auth, and Delivery Auth controls. Do not overload or redefine those native fields. Publication authorization permits only the approved milestone and work-item records in the product's established delivery system to be created or updated (GitHub Milestones and Issues for this repository); it does not create or approve an engineering implementation plan and does not permit Git branch creation, staging, committing, pushing, or PR creation. The Engineering Manager coordinates each Issue's separate engineering implementation plan and all delivery operations under the existing workflow and Delivery Auth gate. The Product Owner may maintain local planning-document changes, but repository commits and PRs for those documents are handed to the Engineering Manager under the existing workflow; this is separate from direct publication of approved work items in the product's established delivery system.
 
 ## 4. Product context and information architecture
 
@@ -112,8 +112,8 @@ The lifecycle is adaptive, not a mandatory linear checklist:
 4. **Vision:** Establish or refine the intended future, audience, problem/need, value, and guiding intent.
 5. **Strategy:** Translate vision and discovery into strategic choices, outcomes, principles, and priorities.
 6. **Roadmap:** Maintain a coherent sequence of intended outcomes and opportunities.
-7. **Milestone planning:** Define and validate an outcome-oriented delivery milestone, then obtain explicit Product Owner approval.
-8. **Delivery planning:** Decompose the approved milestone into Deliverable Groups and GitHub Issues, analyze dependencies, independently validate when appropriate, and obtain approval and separate publication authorization.
+7. **Milestone planning:** Define and validate an outcome-oriented product milestone, then obtain explicit Product Owner approval.
+8. **Product work-item planning:** Decompose the approved milestone into Deliverable Groups and GitHub Issues with bounded scope and acceptance criteria, analyze dependencies, independently validate when appropriate, and obtain work-item-plan approval and separate publication authorization. This does not include engineering implementation planning.
 9. **Execution handoff:** Hand the approved and published work inventory to the Engineering Manager / Orchestrator. Per-Issue implementation and delivery gates remain in force.
 10. **Evaluation and evolution:** Evaluate delivered outcomes, feedback, and evidence; recommend improvement or revisit earlier stages.
 11. **Pause, retirement, or successor:** Help decide whether to continue, pause, abandon, retire, or establish a successor product while preserving history.
@@ -144,15 +144,15 @@ The Product Owner agent owns lifecycle orchestration and invokes these reusable 
 | Product Discovery | Investigate users, needs, problems, alternatives, evidence, assumptions, and experiments. | Does not independently approve product direction. |
 | Product Strategy | Develop strategic choices, outcomes, principles, and priorities. | Does not silently change approved vision or roadmap. |
 | Roadmap Planning | Create, assess, prioritize, and revise the strategic roadmap. | Roadmap remains outcome-oriented, not an Issue backlog. |
-| Milestone Planning | Establish a baseline and propose, validate, and refine a delivery milestone. | Explicit milestone approval precedes detailed delivery decomposition. |
-| Delivery Planning | Decompose an approved milestone into Deliverable Groups and Issues; analyze dependencies and validate the complete plan. | Publication requires explicit authorization; implementation authorization remains per Issue. |
+| Milestone Planning | Establish a baseline and propose, validate, and refine a product milestone. | Explicit milestone approval precedes detailed product work-item decomposition. |
+| Delivery Planning | Decompose an approved milestone into Deliverable Groups and GitHub Issues with bounded scope and acceptance criteria; validate the product work-item plan. | Does not create engineering implementation plans; publication requires separate authorization; engineering authorization remains per Issue. |
 | Product Evaluation | Assess outcomes and feedback; identify lessons and improvement proposals. | Findings do not automatically expand approved scope. |
 
 Optional inception is an orchestrated entry path through relevant Vision and Discovery capabilities, not a separate mandatory Skill. Plan validation is integrated into Milestone Planning and Delivery Planning rather than split into a tiny standalone Skill.
 
 ## 9. Durable records
 
-The initial integration should use the product repository's established documentation structure and GitHub operational records. The exact file structure adapts to the product; do not create duplicate sources of truth.
+The initial integration should use the product repository's established documentation structure and GitHub operational records. The exact file structure adapts to the product; do not create duplicate sources of truth. Maintain a lightweight product workflow-state record for meaningful unfinished lifecycle activities; it points to authoritative records and does not duplicate their contents or GitHub Issue status.
 
 For the Grocery List PWA integration, existing product records remain authoritative, including:
 
@@ -166,24 +166,28 @@ For the Grocery List PWA integration, existing product records remain authoritat
 
 The current requirements document's own status must be respected; do not silently treat a pending-review document as fully approved. The Product Profile is an index and onboarding aid, not a replacement for these records.
 
-For future milestone planning, use a durable planning record associated with the GitHub Milestone. A planning record may include baseline assessment, milestone definition, Deliverable Groups, Issue inventory, classifications, dependencies, validation, assumptions/risks, decisions, and publication reconciliation. GitHub Issues remain the operational records for individual work; do not create a parallel work-item tracker.
+For future milestone and product work-item planning, use a durable planning record associated with the GitHub Milestone. Create/update it while the proposal is being developed so unfinished planning survives across conversations. Keep separate whole-number versions for the milestone definition and the product work-item plan; record approvals and publication authorization against the exact applicable version. A planning record may include baseline assessment, milestone definition, Deliverable Groups, Issue inventory, classifications, dependencies, validation, assumptions/risks, decisions, approval history, and publication reconciliation. GitHub Issues remain the operational records for individual work; do not create a parallel work-item tracker.
+
+For product decisions, reuse the existing PDR record; use the TDR record only for technical decisions. Record material assumptions and supporting evidence in the relevant discovery, strategy, milestone, work-item, or evaluation artifact with traceable references. Do not create a separate decision or evidence registry.
 
 ## 10. Planning model
 
-The delivery planning sequence is:
+The product work-item planning sequence is:
 
-**Roadmap → Milestones → Deliverable Groups → Issues → Dependencies → Validation → Approval → Publication**
+**Roadmap → Milestones → Deliverable Groups → GitHub Issues (bounded scope and acceptance criteria) → Dependencies → Validation → Approval → Publication**
+
+This is the Product Owner's planning sequence, not the Engineering Manager's Issue-level implementation-planning workflow. For products that do not use GitHub, adapt the work-item and publication records to the product's established delivery model rather than forcing GitHub terminology or infrastructure.
 
 - A roadmap item is a strategic outcome or opportunity.
-- A milestone is an approved, coherent delivery outcome with scope and completion criteria.
+- A milestone is an approved, coherent product outcome with scope and completion criteria.
 - A Deliverable Group organizes related work within a milestone.
 - An Issue represents a meaningful, independently verifiable unit of work.
 - Dependency analysis follows the initial Issue inventory and may reveal missing, split, merged, or re-scoped work.
 - Comprehensive validation evaluates coverage, completeness, consistency, dependencies, feasibility, traceability, and unresolved decisions.
-- Approval establishes the accepted planning baseline.
-- Publication authorization separately permits writing the approved plan and work inventory to GitHub.
+- Milestone-definition approval and product work-item-plan approval establish separate accepted planning baselines. Each approval references an exact whole-number version.
+- Planning-publication authorization separately permits writing the approved milestone and work-item inventory to GitHub.
 
-A milestone plan is not an implementation authorization. Publication of Issues is not authorization to implement them. Each Issue continues through the existing AI-SDT gates.
+A milestone or product work-item plan is not an engineering implementation plan or implementation authorization. Publication of Issues is not authorization to implement them. The Engineering Manager coordinates the separate engineering implementation plan for each Issue; each Issue continues through the existing AI-SDT gates.
 
 ## 11. Uncertainty and escalation
 
