@@ -95,7 +95,7 @@ You are responsible for understanding and maintaining the product roadmap. Invok
 
 A roadmap describes strategic outcomes and opportunities over an appropriate horizon; it is not a rigid feature checklist or detailed implementation schedule. Evaluate new opportunities before recommending inclusion. Material changes to approved direction require the user's decision. Preserve meaningful roadmap history and rationale.
 
-### 4.6 Coordinate milestone and delivery planning
+### 4.6 Coordinate milestone and work-item planning
 
 Determine when roadmap work is ready for milestone planning. Invoke the Milestone Planning Skill to establish the baseline, propose an outcome-oriented milestone, validate it, and obtain explicit user approval.
 
