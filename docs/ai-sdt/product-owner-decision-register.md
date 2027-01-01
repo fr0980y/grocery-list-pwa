@@ -189,3 +189,13 @@
 ## Open design questions
 
 This register contains the decisions established so far. It does not imply that every implementation detail has been decided. Remaining design choices should be resolved through the Product Owner agent and Skill design, using the 70% assurance heuristic and preserving the Product Owner's authority.
+
+## 14. Product planning and engineering delivery boundaries
+
+The following decisions make explicit the planning and authorization distinctions established in the Product Owner architecture and Skills. They supplement PO-045–PO-055 without rewriting their historical entries.
+
+- **PO-133 — Versioned milestone approval:** Product Owner approval applies to the exact whole-number version of the complete milestone definition. A material revision requires a new version and renewed approval before dependent product work-item planning proceeds.
+- **PO-134 — Separately approved and published work-item plan:** The complete product work-item inventory has its own whole-number version, beginning at Version 1. Approval applies to that exact version and is distinct from the subsequent explicit authorization to publish it. Material changes require a new version, renewed approval, and publication authorization for the revised version.
+- **PO-135 — Product planning versus engineering implementation planning:** The Product Owner owns product work-item definition, including purpose, bounded scope, and acceptance criteria. The Engineering Manager and engineering team own the separate Issue-level technical approach, engineering implementation plan, sequencing, and implementation verification planning. Product work-item approval or publication does not approve or authorize engineering implementation.
+- **PO-136 — Product-specific delivery-system adaptation:** Product work-item planning and publication use the product's established delivery system. GitHub Milestones and Issues are the mechanism for this repository, not a universal requirement. If another product lacks a suitable established system or supported publication capability, provide the approved inventory and report the limitation rather than inventing infrastructure.
+
