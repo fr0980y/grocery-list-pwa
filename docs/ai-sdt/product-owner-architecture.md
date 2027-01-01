@@ -1,7 +1,7 @@
 # Product Owner Agent — Architecture and Operating Model
 
-**Status:** Initial design baseline  
-**Scope:** Reusable Product Owner agent and Skills, initially hosted by the Grocery List PWA repository's local AI-SDT implementation.
+- **Status:** Initial design baseline
+- **Scope:** Reusable Product Owner agent and Skills, initially hosted by the Grocery List PWA repository's local AI-SDT implementation.
 
 ## 1. Purpose
 
