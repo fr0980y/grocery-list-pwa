@@ -9,7 +9,7 @@ description: Investigate product users, needs, problems, alternatives, opportuni
 
 Reduce material uncertainty about a product and the people or contexts it serves. Discovery informs vision, strategy, roadmap, and evaluation; it does not independently approve product direction.
 
-Follow the Product Owner agent definition and shared AI-SDT instructions.
+Follow the Product Owner agent definition and shared AI-SDT instructions. Product Discovery investigates whether and why a product should solve a problem or pursue an opportunity; it is not a substitute for the Requirements Analyst's work to elicit and formalize requirements for an approved scope.
 
 ## When to use
 
