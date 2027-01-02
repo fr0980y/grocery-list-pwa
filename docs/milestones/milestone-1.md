@@ -1,6 +1,6 @@
 # Grocery List PWA — Milestone 1 Implementation Plan
 
-**Status:** Approved planning baseline
+**Status:** Approved engineering implementation-planning baseline
 **Target location:** `docs/milestones/milestone-1.md`
 **Milestone:** 1 — Persistence and Domain Foundation
 
