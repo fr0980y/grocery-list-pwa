@@ -2,15 +2,15 @@
 
 ## 1. Purpose
 
-This directory contains the authoritative product, design, and technical documentation for the Grocery List PWA.
+This directory contains the authoritative product, design, technical, and planning documentation for the Grocery List PWA.
 
-The documentation establishes approved product behavior, requirements, user experience, data structures, application architecture, and milestone objectives. It provides the reference baseline for implementation, testing, maintenance, and future product decisions.
+The documentation establishes approved product behavior, requirements, user experience, data structures, application architecture, technical decisions, and milestone planning baselines. It provides the reference for implementation, testing, maintenance, and future product decisions.
 
-Documentation must remain consistent with current approved decisions. When a decision changes, all affected documents must be reviewed and updated.
+Documentation must remain consistent with current approved decisions. When a decision changes, all affected documents must be reviewed and updated while preserving relevant history.
 
-This documentation is part of the project's source of truth. It does not, by itself, authorize implementation or other consequential actions.
+This documentation is part of the project's source of truth. It does not, by itself, authorize implementation, publication, or other consequential actions.
 
-GitHub Issues and the associated GitHub Project are used separately to coordinate and track operational work. They do not replace the authoritative product and technical documentation maintained here.
+GitHub Issues and the associated GitHub Project are used separately to coordinate and track operational work. They do not replace the authoritative product, design, technical, and planning documentation maintained here.
 
 ## 2. Documentation Structure
 
@@ -18,14 +18,16 @@ The documentation is organized into six areas:
 
 | Directory | Purpose |
 |---|---|
-| `product/` | Product requirements, scope, roadmap, and approved product decisions. |
+| `product/` | Product requirements, scope, roadmap, approved product decisions, and Product Owner workflow context. |
 | `design/` | User experience, interaction behavior, and interface design. |
 | `architecture/` | Application architecture, data model, and technical decisions. |
-| `milestones/` | Authoritative milestone objectives, scope, requirements, and completion criteria. |
-| `planning/` | Durable milestone and product work-item planning records, including versions, approvals, assumptions, dependencies, and publication reconciliation. |
+| `milestones/` | Existing milestone-level documents retained from the earlier structure, including implementation-planning baselines where applicable. Verify each document's specific authority and status. |
+| `planning/` | Durable milestone and product work-item planning records, including separate versions, approvals, assumptions, dependencies, validation, and publication reconciliation. |
 | `ai-sdt/` | Product Owner agent design and other product-local AI-SDT integration documentation. |
 
 Create additional documentation or directories when an actual project need arises. Do not maintain empty directories or placeholder documents solely for possible future use.
+
+The `planning/` directory is the designated location for durable Product Owner milestone and product work-item planning records. No `docs/planning/` directory or such planning records currently exist in this repository. Create the directory and a durable record when the first applicable Product Owner milestone-planning activity is undertaken; do not create empty placeholders. Do not treat an existing `milestones/` document as a substitute for a PO-133 milestone definition or PO-134 product work-item plan, and do not reconstruct or imply historical approvals that were not recorded.
 
 ## 3. Current Authoritative Documents
 
@@ -39,7 +41,7 @@ Describes the Product Owner agent's responsibilities, relationship to the Engine
 
 Preserves the design decisions for the Product Owner agent and Skills. It governs this agent-design effort only and does not replace the product's Product Decision Records.
 
-The following documents establish the primary product, design, and architecture baseline.
+The following documents establish the primary product, design, architecture, and planning baseline.
 
 ### Product
 
@@ -91,17 +93,31 @@ Records technical and architectural decisions using Technical Decision Records (
 
 It preserves the rationale behind technology choices and distinguishes accepted decisions from deferred implementation questions.
 
-### Milestones
-
-**`milestones/`**
-
-Contains milestone documents defining the approved objectives, scope, requirements, and completion criteria for individual milestones.
-
-These documents provide the high-level baseline for milestone planning and completion. They do not replace GitHub Issues as the operational records for individual assignments.
+### Milestone and product work-item planning
 
 **`planning/`**
 
-Contains durable milestone and product work-item planning records. These records preserve the evolving proposal, separate whole-number versions for milestone definitions and Issue inventories, exact approval/publication history, dependencies, assumptions, validation, and reconciliation to published GitHub records. They do not contain engineering implementation plans, which remain under the Engineering Manager's existing workflow.
+Contains durable planning records for individual milestones. Each relevant record preserves the milestone definition and its history, along with the separately versioned product work-item plan when one has been developed.
+
+Records may include:
+
+- Milestone objectives, intended outcomes, scope, exclusions, and completion criteria.
+- Dependencies, prerequisites, constraints, assumptions, and risks.
+- Product work-item inventory and Deliverable Groups.
+- Product work-item purpose, bounded scope, and acceptance criteria.
+- Validation findings, unresolved questions, and approval history.
+- Exact milestone-definition and work-item-plan versions.
+- Publication authorization, published GitHub record references, and reconciliation history.
+
+Milestone-definition approval and product work-item plan approval are separate. Product work-item plan approval is also separate from explicit publication authorization. These approvals and authorizations must be recorded against the exact applicable versions.
+
+These records do not contain engineering implementation plans, which remain under the Engineering Manager's workflow.
+
+**`milestones/`**
+
+Contains existing milestone-level documents retained from the project's earlier documentation structure. Assess each document according to its actual purpose and stated authority.
+
+In particular, `milestones/milestone-1.md` is an approved engineering implementation-planning baseline. It is not, by itself, the Product Owner's versioned milestone definition under PO-133 or the separately versioned product work-item plan under PO-134. It does not establish either approval or publication-authorization history. No corresponding Product Owner planning record currently exists under `docs/planning/`; do not infer one or retroactively manufacture its approvals.
 
 ## 4. Document Authority
 
@@ -110,14 +126,14 @@ Each document has a defined area of authority based on its subject. Authority is
 The primary areas of authority are:
 
 - **Product Decisions:** Approved product behavior, scope, and MVP boundaries.
-- **Requirements:** What the application must satisfy.
+- **Requirements:** What the application must satisfy, subject to the requirements document's approval status.
 - **User Experience:** How approved behavior is presented and experienced.
 - **Data Model:** The logical structure and relationships of persistent application data.
 - **Architecture:** The overall technical structure, technology constraints, and system boundaries.
 - **Technical Decisions:** The rationale and status of specific engineering choices.
 - **Roadmap:** Planned implementation sequencing, priorities, dependencies, and high-level project direction.
-- **Milestones:** Approved milestone objectives, scope, requirements, and completion criteria.
-- **GitHub Issues:** Operational records for individually tracked assignments, including objectives, bounded scope, acceptance criteria, ownership, dependencies, implementation authorization, findings, progress, and verification.
+- **Milestone Planning Records:** The approved milestone definition and the separately approved product work-item plan, including their respective versions and approval histories.
+- **GitHub Issues:** Operational records for individually tracked assignments, including objectives, bounded scope, acceptance criteria, ownership, dependencies, engineering authorization, findings, progress, and verification.
 - **GitHub Project:** Operational organization and status views of tracked Issues.
 - **Pull Requests:** Proposed changes, review discussion, and associated verification evidence.
 - **Git History:** The historical record of committed and merged changes.
@@ -126,13 +142,13 @@ These sources are complementary, not independent specifications.
 
 A lower-level implementation plan must not silently override an approved product decision, requirement, or architectural constraint.
 
-The roadmap, milestone documents, and GitHub Issues have distinct responsibilities:
+The roadmap, milestone planning records, and GitHub Issues have distinct responsibilities:
 
 - The roadmap governs high-level sequencing, priorities, dependencies, and planned project progression.
-- Milestone documents govern the objectives, scope, requirements, and completion criteria of their respective milestones.
-- GitHub Issues govern the operational planning, execution, findings, and verification of individual tracked assignments.
+- Milestone planning records govern the approved milestone definition and the approved product work-item plan, including their respective scope and completion criteria.
+- GitHub Issues govern the operational planning, engineering execution, findings, and verification of individual tracked assignments.
 
-GitHub Issues may reference roadmap and milestone requirements, but must not silently redefine them. Milestone documents may reference related Issues, but must not duplicate their live execution status or history.
+GitHub Issues may reference roadmap, milestone, and product requirements, but must not silently redefine them. Milestone planning records may reference associated Issues, but must not duplicate their live execution status or history.
 
 The GitHub Project is a view and organizational mechanism for Issues. It does not supersede the Issue as the authoritative operational record.
 
@@ -175,7 +191,7 @@ When an approved decision changes:
 
 1. Identify the existing decision.
 2. Explain the reason for the proposed change.
-3. Obtain the required approval.
+3. Obtain the required approval from the authority responsible for that decision.
 4. Record the replacement decision.
 5. Mark the previous decision as superseded when historical context is useful.
 6. Update every document affected by the change.
@@ -189,26 +205,38 @@ Resulting actionable implementation or follow-up work should be tracked through 
 
 ## 6. Milestones and Operational Work Tracking
 
-Milestones and GitHub Issues support different levels of planning and execution. Neither replaces the other.
+Milestone planning records and GitHub Issues support different levels of planning and execution. Neither replaces the other.
 
-### Milestones
+### Milestone planning records
 
-`milestones/`
+`planning/`
 
-Milestone documents define the approved objectives and scope for individual roadmap milestones.
+Milestone planning records establish the approved milestone definition and the product work-item plan developed from it.
 
-They should be prepared before the corresponding milestone begins and must reflect the current approved requirements, product decisions, data model, and architecture.
+The milestone definition must be established and explicitly approved before detailed product work-item decomposition proceeds.
 
-A milestone document may contain:
+The milestone definition may contain:
 
-- Milestone objectives and scope.
-- Relevant requirements and acceptance criteria.
-- Architecture and design references.
-- Dependencies and constraints.
-- Milestone-level verification and completion criteria.
-- References to associated GitHub Issues.
+- Milestone objectives and intended outcomes.
+- Scope and exclusions.
+- Relevant requirements and product decisions.
+- Dependencies, prerequisites, and constraints.
+- Assumptions and risks.
+- Milestone-level completion criteria.
+- References to relevant design, architecture, and product records.
 
-Milestone documents remain authoritative for milestone scope and completion criteria. They should remain focused on milestone-level planning rather than becoming detailed execution trackers.
+The product work-item plan is developed separately and may contain:
+
+- Deliverable Groups and the complete product work-item inventory.
+- Each work item's purpose, bounded scope, and acceptance criteria.
+- Product-level dependencies and planning assumptions.
+- Validation findings and unresolved questions.
+- The exact work-item plan version and its approval history.
+- Publication authorization and reconciliation to operational records.
+
+Milestone definitions and product work-item plans use separate whole-number version histories. Approval applies to the exact version reviewed. Material changes require a new version and renewed approval. Publication authorization is separate from work-item plan approval and applies to the exact approved plan version and authorized publication scope.
+
+These records remain focused on product planning. They do not replace engineering implementation plans, which are developed through the Engineering Manager's workflow.
 
 ### GitHub Issues and Project
 
@@ -221,8 +249,8 @@ An Issue may contain or reference:
 - Objectives and bounded scope.
 - Acceptance criteria.
 - Accountable ownership and dependencies.
-- Explicit implementation authorization.
-- Implementation and verification plans appropriate to the assignment.
+- Explicit engineering authorization.
+- Engineering implementation and verification plans appropriate to the assignment.
 - Required quality gates and their outcomes.
 - Agent assignments and handoffs.
 - Findings, corrections, and correction-cycle history.
@@ -234,9 +262,11 @@ The GitHub Project organizes and displays these Issues through its configured fi
 
 Not every small maintenance task, routine step, or adaptive assignment requires an Issue. Work should be tracked at a level that supports meaningful independent management without creating unnecessary administrative overhead.
 
-Parent Issues may describe larger outcomes and organize independently manageable child Issues. Each independently managed implementation assignment must have its own appropriate scope, acceptance criteria, ownership, and explicit implementation authorization.
+Parent Issues may describe larger outcomes and organize independently manageable child Issues. Each independently managed implementation assignment must have its own appropriate scope, acceptance criteria, ownership, and explicit implementation authorization. Authorization for a parent Issue does not automatically authorize implementation of its child Issues.
 
-The `Status` field on an individual GitHub Project item is referred to as Issue Status. GitHub automation owns its transitions. Issue Status does not grant implementation authorization, which is controlled by the explicit authorization Issue Fields.
+The `Status` field on an individual GitHub Project item is referred to as Issue Status. It is an operational tracking field, not an authorization mechanism. Its value does not establish product approval, publication authorization, engineering Plan Approval, Implementation Auth, or Delivery Auth.
+
+AI-SDT agents must not change Issue Status or native authorization fields unless a separately defined and explicitly authorized workflow grants that specific action. The Product Owner agent does not use Issue Status as evidence of authorization.
 
 Repository documentation remains authoritative for product and technical decisions. Operational tracking must not silently redefine that baseline.
 
@@ -260,7 +290,11 @@ Documentation changes must be reviewed for consistency with other authoritative 
 
 Operational execution status and verification evidence belong in the appropriate GitHub Issue and pull request records, rather than being duplicated in product documentation.
 
-The existence of an approved plan does not imply implementation authorization. Implementation authorization does not imply authorization for consequential Git operations. The workflow permits an optional, Issue-specific authorization for branch creation, staging, committing, pushing, and creating one PR; updating an existing PR, merging, deployment, and publication remain separately authorized actions.
+An approved product plan does not imply engineering Plan Approval, Implementation Auth, or Delivery Auth. These are separate gates under the AI-SDT engineering workflow.
+
+The Product Owner may maintain local product-planning documentation within its granted authority, but this does not authorize repository Git operations or PR creation. Repository-document delivery must follow the established Engineering Manager workflow.
+
+Engineering authorization and Git-operation authorization must be interpreted according to the explicit Issue-specific gates in the AI-SDT workflow. Do not infer authorization for branch creation, staging, committing, pushing, PR creation or updates, merging, deployment, or other consequential actions from plan approval, Issue Status, completion, assignment, or tool permissions. Actions that require separate authorization must receive it before execution.
 
 ## 8. Current Documentation Baseline
 
@@ -268,13 +302,14 @@ The current authoritative documentation set establishes the approved baseline fo
 
 - Product requirements and MVP scope.
 - Product decisions.
-- Implementation roadmap and milestone objectives.
+- Implementation roadmap and milestone definitions.
+- Product work-item plans and their approval/publication history.
 - User experience and interaction behavior.
 - Logical data model and relationships.
 - Application architecture and technical decisions.
 
-The roadmap provides high-level implementation direction. Individual milestone documents provide milestone-level objectives and completion criteria. GitHub Issues and the GitHub Project provide operational execution tracking.
+The roadmap provides high-level implementation direction. Milestone planning records provide the approved milestone definitions and product work-item plans. GitHub Issues and the GitHub Project provide operational execution tracking.
 
 Contributors and AI development agents must reconcile changes across affected documents and retain PDR/TDR supersession history.
 
-No implementation or consequential-action authorization is implied by the existence of these documents.
+No implementation, publication, or consequential-action authorization is implied by the existence of these documents or by their approval alone.
