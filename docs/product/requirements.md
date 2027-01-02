@@ -24,7 +24,7 @@ Related authoritative documents:
 
 If a requirement is changed, the related decision and supporting documentation must also be reviewed for consistency.
 
-This document describes the approved product direction. It does not claim that any particular capability has already been implemented.
+This document records the current product requirements baseline, which remains pending review. Its contents describe the intended product direction but must not be treated as an approved requirements baseline until the document's review status is explicitly updated. It does not claim that any particular capability has already been implemented.
 
 ---
 
