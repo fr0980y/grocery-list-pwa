@@ -14,13 +14,14 @@
 
 | Subject | Source | Use |
 |---|---|---|
-| Product requirements and expected behavior | `docs/product/requirements.md` | Product scope and behavior. Read its document status; it has previously identified itself as pending review. Verify its current status before treating its contents as approved. |
+| Product requirements and expected behavior | `docs/product/requirements.md` | Product scope and behavior. Read its document status; it currently identifies itself as pending review. Verify its current status before treating its contents as approved. |
 | Approved product decisions and deferrals | `docs/product/decisions.md` | Product behavior decisions, rationale, superseded choices, and deferrals. Distinguish approved decisions from proposals and unresolved items. |
 | Roadmap and milestone sequencing | `docs/product/roadmap.md` | Currently defines the MVP implementation sequence, milestone boundaries, and completion criteria. Do not assume it is a comprehensive long-range product strategy roadmap. |
 | User experience and interaction behavior | `docs/design/user-experience.md` | UX principles, screens, interactions, and user flows. |
 | Architecture and data model | `docs/architecture/` | Technical architecture and domain model; use the relevant documents for the question at hand. |
 | Technical decisions | `docs/architecture/technical-decisions.md` | Approved technical decisions and their history. |
 | Product Owner milestone planning and product work-item plans | `docs/planning/` | Designated location for durable Product Owner planning records. No `docs/planning/` directory or such records currently exist; create the record when the first applicable planning activity is undertaken. Records will contain the milestone definition and, when developed, the separately versioned product work-item plan and its approval/publication history. Do not infer historical approvals from legacy milestone documents. |
+| Existing Milestone 1 implementation plan | `docs/milestones/milestone-1.md` | Approved engineering implementation-planning baseline. Use it for its stated implementation-planning purpose; it is not a PO-133 milestone definition, a PO-134 product work-item plan, or evidence of those approvals or publication authorization. |
 | Product Owner workflow state | `docs/product/product-owner-state.md` | Active lifecycle activity, last verified checkpoint, outstanding work, blockers/open decisions, and pointers to authoritative records. Use only for meaningful unfinished or awaiting-decision work; it is a navigation aid, not a replacement for source records or authorization. |
 | Operational delivery state | The product's established delivery system; for this repository, GitHub Issues, GitHub Project, PRs, commits, and checks | Current ownership, authorization, progress, implementation, and delivery evidence. Reconcile operational records with planning records and actual implementation evidence. |
 
