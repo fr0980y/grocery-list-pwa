@@ -21,13 +21,13 @@ The documentation is organized into six areas:
 | `product/` | Product requirements, scope, roadmap, approved product decisions, and Product Owner workflow context. |
 | `design/` | User experience, interaction behavior, and interface design. |
 | `architecture/` | Application architecture, data model, and technical decisions. |
-| `milestones/` | Existing milestone-level documents, where retained, defining approved objectives, scope, requirements, and completion criteria. |
+| `milestones/` | Existing milestone-level documents retained from the earlier structure, including implementation-planning baselines where applicable. Verify each document's specific authority and status. |
 | `planning/` | Durable milestone and product work-item planning records, including separate versions, approvals, assumptions, dependencies, validation, and publication reconciliation. |
 | `ai-sdt/` | Product Owner agent design and other product-local AI-SDT integration documentation. |
 
 Create additional documentation or directories when an actual project need arises. Do not maintain empty directories or placeholder documents solely for possible future use.
 
-The `planning/` directory is the established location for durable milestone planning records. Do not create a competing milestone-record structure or assume that historical documents in `milestones/` are the current planning authority without verifying their status and relationship to the planning records.
+The `planning/` directory is the designated location for durable Product Owner milestone and product work-item planning records. No `docs/planning/` directory or such planning records currently exist in this repository. Create the directory and a durable record when the first applicable Product Owner milestone-planning activity is undertaken; do not create empty placeholders. Do not treat an existing `milestones/` document as a substitute for a PO-133 milestone definition or PO-134 product work-item plan, and do not reconstruct or imply historical approvals that were not recorded.
 
 ## 3. Current Authoritative Documents
 
@@ -115,9 +115,9 @@ These records do not contain engineering implementation plans, which remain unde
 
 **`milestones/`**
 
-May contain existing milestone-level documents retained from the project's earlier documentation structure. Verify each document's current status, authority, and relationship to the corresponding `planning/` record before relying on it.
+Contains existing milestone-level documents retained from the project's earlier documentation structure. Assess each document according to its actual purpose and stated authority.
 
-Do not treat a historical milestone document as an independent competing authority or duplicate its live planning and approval history.
+In particular, `milestones/milestone-1.md` is an approved engineering implementation-planning baseline. It is not, by itself, the Product Owner's versioned milestone definition under PO-133 or the separately versioned product work-item plan under PO-134. It does not establish either approval or publication-authorization history. No corresponding Product Owner planning record currently exists under `docs/planning/`; do not infer one or retroactively manufacture its approvals.
 
 ## 4. Document Authority
 
