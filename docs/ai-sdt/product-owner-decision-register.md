@@ -3,15 +3,17 @@
 - **Status:** Design baseline for review
 - **Scope:** Reusable Product Owner agent and its Skills, initially integrated into the Grocery List PWA repository's local AI-SDT implementation.
 - **Decision IDs:** PO-001–PO-136
-**Authority:** The Product Owner retains final authority. This register records the current agreed design direction; it does not grant implementation, publication, or delivery authorization.
+- **Authority:** The Product Owner retains final authority. This register records the current agreed design direction; it does not grant implementation, publication, or delivery authorization.
 
 ## How to use this register
 
-- Preserve stable decision IDs. Do not renumber or silently rewrite history.
+- Preserve stable decision IDs. Do not renumber or silently rewrite decision history.
 - Treat these decisions as the current design baseline, not immutable policy. Revisit a decision when new evidence or an explicit Product Owner request warrants it.
 - Distinguish decisions from assumptions, recommendations, experiments, and implementation details.
 - The design process uses a practical **70% assurance heuristic**: make and record a decision when it is judged at least reasonably likely (approximately 70%) to be the best choice; ask the Product Owner when confidence is lower. This is a judgment aid, not a calibrated statistical probability.
 - The Product Owner may challenge any recorded decision.
+- Later decisions may clarify or supplement earlier decisions. Preserve the original decision history and identify the relationship rather than silently rewriting earlier entries.
+- This register records design decisions. It is not a substitute for the Product Owner agent definition, Skills, product records, approval records, or operational authorization fields.
 
 ## 1. Agent identity, responsibilities, and authority
 
@@ -184,18 +186,22 @@
 - **PO-131 — Purpose-driven success criteria:** Tailor success criteria to the product's intended purpose; use quantitative, qualitative, or combined measures as appropriate.
 - **PO-132 — Proportionate measurement:** Start with lightweight success evaluation and introduce more formal measurement only when warranted. Avoid unnecessary metrics, processes, and infrastructure.
 
----
+## 14. Product planning and engineering delivery boundaries
+
+The following decisions make explicit the planning and authorization distinctions established in the Product Owner architecture and Skills. They supplement PO-045–PO-055 without silently rewriting their historical entries.
+
+- **PO-133 — Versioned milestone approval:** Product Owner approval applies to the exact whole-number version of the complete milestone definition, including its objective, intended outcome, scope, exclusions, and completion criteria. The initial version is Version 1. A material revision requires a new version and renewed approval before dependent product work-item planning proceeds. Editorial-only changes that do not materially alter the approved definition may retain the existing version. Preserve prior versions and their approval history.
+
+- **PO-134 — Separately approved and published work-item plan:** The complete product work-item inventory has its own whole-number version, beginning at Version 1. It is separate from the milestone-definition version. Approval applies to the exact complete inventory version, including its Deliverable Groups, work-item scope, and acceptance criteria, and is distinct from the subsequent explicit authorization to publish it. Publication authorization identifies the exact approved version and authorized publication scope. Material changes to the complete inventory require a new version, renewed approval, and publication authorization for the revised version. Editorial-only changes that do not materially alter the approved plan may retain the existing version. Preserve prior versions and their approval and publication history.
+
+- **PO-135 — Product planning versus engineering implementation planning:** The Product Owner owns product work-item definition, including purpose, bounded scope, and product-specific acceptance criteria. The Engineering Manager and engineering team own the separate Issue-level technical approach, engineering implementation plan, engineering sequencing, and implementation verification planning. Product work-item approval or publication does not approve or authorize engineering implementation. Each Issue remains subject to its separate engineering Plan Approval, Implementation Auth, and Delivery Auth gates under the existing AI-SDT workflow.
+
+- **PO-136 — Product-specific delivery-system adaptation:** Product work-item planning and publication use the product's established delivery system and supported capabilities. GitHub Milestones and Issues are the mechanism for this repository, not a universal requirement. If another product lacks a suitable established system or supported publication capability, provide the approved work-item inventory and report the limitation rather than inventing infrastructure, a new operational tracker, or an unsupported authorization model.
 
 ## Open design questions
 
-This register contains the decisions established so far. It does not imply that every implementation detail has been decided. Remaining design choices should be resolved through the Product Owner agent and Skill design, using the 70% assurance heuristic and preserving the Product Owner's authority.
+This register records the design decisions established so far. It does not imply that every implementation detail, operational convention, or future capability has been decided.
 
-## 14. Product planning and engineering delivery boundaries
+Remaining design choices should be resolved through the Product Owner agent and relevant Skills, using the 70% assurance heuristic and preserving the human Product Owner's final authority.
 
-The following decisions make explicit the planning and authorization distinctions established in the Product Owner architecture and Skills. They supplement PO-045–PO-055 without rewriting their historical entries.
-
-- **PO-133 — Versioned milestone approval:** Product Owner approval applies to the exact whole-number version of the complete milestone definition. A material revision requires a new version and renewed approval before dependent product work-item planning proceeds.
-- **PO-134 — Separately approved and published work-item plan:** The complete product work-item inventory has its own whole-number version, beginning at Version 1. Approval applies to that exact version and is distinct from the subsequent explicit authorization to publish it. Material changes require a new version, renewed approval, and publication authorization for the revised version.
-- **PO-135 — Product planning versus engineering implementation planning:** The Product Owner owns product work-item definition, including purpose, bounded scope, and acceptance criteria. The Engineering Manager and engineering team own the separate Issue-level technical approach, engineering implementation plan, sequencing, and implementation verification planning. Product work-item approval or publication does not approve or authorize engineering implementation.
-- **PO-136 — Product-specific delivery-system adaptation:** Product work-item planning and publication use the product's established delivery system. GitHub Milestones and Issues are the mechanism for this repository, not a universal requirement. If another product lacks a suitable established system or supported publication capability, provide the approved inventory and report the limitation rather than inventing infrastructure.
-
+The register may be extended when new decisions are established. New entries must receive the next available stable PO identifier, preserve the history of existing decisions, and clearly distinguish a new decision from a clarification or supersession of an earlier one.
